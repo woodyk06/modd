@@ -21,5 +21,6 @@
   "block.adamantium.accelerator": "Craft Accelerator",
   "item.adamantium.faceless_stone": "Faceless Stone",
   "item.adamantium.dark_demon_spawn_egg": "Dark Demon Spawn Egg",
-  "entity.adamantium.dark_demon": "Dark Demon"
+  "entity.adamantium.dark_demon": "Dark Demon",
+  "container.adamantium.recipe_book": "Book"
 }

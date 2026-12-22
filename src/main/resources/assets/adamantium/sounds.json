@@ -1,0 +1,22 @@
+{
+  "entity.dark_demon.ambient": {
+    "sounds": [
+      "adamantium:demon/ambient"
+    ]
+  },
+  "entity.dark_demon.emerge": {
+    "sounds": [
+      "adamantium:demon/emerge"
+    ]
+  },
+  "entity.dark_demon.hurt": {
+    "sounds": [
+      "adamantium:demon/hurt"
+    ]
+  },
+  "entity.dark_demon.death": {
+    "sounds": [
+      "adamantium:demon/death"
+    ]
+  }
+}
