@@ -1,4 +1,4 @@
-package com.example.adamantium.elemental;
+package com.example.adamantium;
 
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.IArmorMaterial;
@@ -8,26 +8,27 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 
 public class ElementalArmorMaterial implements IArmorMaterial {
-    // порядок слотов в 1.16.5: boots, legs, chest, helmet
     private static final int[] DURABILITY = {13, 15, 16, 11};
 
     private final String id;
     private final int[] defense;
     private final int mult;
+    private final int enchantability;
 
     private ElementalArmorMaterial(String id, int[] defense, int mult) {
-        this.id = id;
-        this.defense = defense;
-        this.mult = mult;
+        this(id, mult, defense, 15);
     }
 
-    // Fire:  шлем 4, нагрудник 9, поножи 7, ботинки 4 -> 24
+    public ElementalArmorMaterial(String id, int mult, int[] defense, int enchantability) {
+        this.id = id;
+        this.mult = mult;
+        this.defense = defense;
+        this.enchantability = enchantability;
+    }
+
     public static final ElementalArmorMaterial FIRE   = new ElementalArmorMaterial("fire",   new int[]{4, 7, 9, 4}, 35);
-    // Ice:   24
     public static final ElementalArmorMaterial ICE    = new ElementalArmorMaterial("ice",    new int[]{4, 7, 9, 4}, 35);
-    // Storm: 23
     public static final ElementalArmorMaterial STORM  = new ElementalArmorMaterial("storm",  new int[]{4, 6, 9, 4}, 35);
-    // Nature: 25
     public static final ElementalArmorMaterial NATURE = new ElementalArmorMaterial("nature", new int[]{4, 7, 10, 4}, 40);
 
     private final LazyValue<Ingredient> repair = new LazyValue<>(
@@ -40,7 +41,7 @@ public class ElementalArmorMaterial implements IArmorMaterial {
     public int getDefenseForSlot(EquipmentSlotType slot) { return defense[slot.getIndex()]; }
 
     @Override
-    public int getEnchantmentValue() { return 15; }
+    public int getEnchantmentValue() { return enchantability; }
 
     @Override
     public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_DIAMOND; }
