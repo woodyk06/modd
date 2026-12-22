@@ -33,7 +33,7 @@ public final class ElementalShrines {
         @SubscribeEvent public static void biome(BiomeLoadingEvent event) {
             if (event.getCategory() == net.minecraft.world.biome.Biome.Category.NETHER || event.getCategory() == net.minecraft.world.biome.Biome.Category.THEEND || event.getCategory() == net.minecraft.world.biome.Biome.Category.MUSHROOM) return;
             ConfiguredFeature<?, ?> configured = SHRINE.configured(NoFeatureConfig.INSTANCE)
-                    .decorated(Placement.CHANCE.configure(new ChanceConfig(700))).spreadHorizontally().count(1);
+                    .decorated(Placement.CHANCE.configured(new ChanceConfig(700))).spreadHorizontally().count(1);
             event.getGeneration().addFeature(GenerationStage.Decoration.SURFACE_STRUCTURES, configured);
         }
     }
