@@ -93,7 +93,7 @@ public final class ElementalMagic {
             Item held = event.getItemStack().getItem();
             int element = held == FIRE_ARTIFACT ? 0 : held == ICE_ARTIFACT ? 1 : held == LIGHTNING_ARTIFACT ? 2 : held == NATURE_ARTIFACT ? 3 : -1;
             if (element < 0 || p.level.isClientSide) return;
-            event.setCancellationResult(ActionResult.success(event.getWorld().isRemote()));
+            event.setCancellationResult(ActionResult.success(event.getWorld().isClientSide));
             event.setCanceled(true);
             net.minecraft.nbt.CompoundNBT root = p.getPersistentData().getCompound(PlayerEntity.PERSISTED_NBT_TAG);
             net.minecraft.nbt.CompoundNBT data = root.getCompound(ROOT);
