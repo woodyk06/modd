@@ -76,7 +76,7 @@ processResources {
             g.dispose()
             javax.imageio.ImageIO.write(img, "png", f)
         }
-        def col = { int r, int gr, int b -> new java.awt.Color(r, gr, b) }
+        def col = { int r, int gr, int b, int a = 255 -> new java.awt.Color(r, gr, b, a) }
         def pad6 = { List<String> rows ->
             (0..<6).collect { int i ->
                 String s = i < rows.size() ? rows[i] : ""
