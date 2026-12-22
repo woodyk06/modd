@@ -25,8 +25,10 @@ public final class ElementalGuardians {
     private ElementalGuardians() {}
     public static EntityType<ElementalGuardianEntity> FIRE, ICE, LIGHTNING, NATURE;
     private static EntityType<ElementalGuardianEntity> make(String id, int element) {
-        return EntityType.Builder.of((type, world) -> new ElementalGuardianEntity(type, world, element), EntityClassification.MONSTER)
-                .sized(0.7F, 2.1F).clientTrackingRange(8).build(AdamantiumMod.MOD_ID + ":" + id);
+        return EntityType.Builder.<ElementalGuardianEntity>of(
+        (type, world) -> new ElementalGuardianEntity(type, world, element),
+        EntityClassification.MONSTER
+).sized(0.7F, 2.1F).clientTrackingRange(8).build(AdamantiumMod.MOD_ID + ":" + id);
     }
     @Mod.EventBusSubscriber(modid = AdamantiumMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class ForgeEvents {
