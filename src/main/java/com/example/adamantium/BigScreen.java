@@ -1,14 +1,25 @@
 package com.example.adamantium;
 
+import java.util.List;
+
 import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.screen.inventory.ContainerScreen;
+import net.minecraft.client.gui.widget.button.Button;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 
 public class BigScreen extends ContainerScreen<BigContainer> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/big_table.png");
+
+    private static final int BOOK_WIDTH = 58;
+    private boolean bookOpen;
+    private BigRecipe selected;
 
     public BigScreen(BigContainer container, PlayerInventory inv, ITextComponent title) {
         super(container, inv, title);
@@ -21,7 +32,80 @@ public class BigScreen extends ContainerScreen<BigContainer> {
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         renderBackground(stack);
         super.render(stack, mouseX, mouseY, partialTicks);
+        renderGhost(stack);
+        ItemStack hovered = bookOpen ? renderBook(stack, mouseX, mouseY) : ItemStack.EMPTY;
         renderTooltip(stack, mouseX, mouseY);
+        if (!hovered.isEmpty()) renderTooltip(stack, hovered, mouseX, mouseY);
+    }
+
+    @Override
+    protected void init() {
+        super.init();
+        addButton(new Button(leftPos + 122, topPos + 20, 48, 20,
+                new TranslationTextComponent("container.adamantium.recipe_book"), button -> {
+                    bookOpen = !bookOpen;
+                    if (!bookOpen) selected = null;
+                }));
+    }
+
+    private int bookX() {
+        return leftPos - BOOK_WIDTH - 2;
+    }
+
+    private boolean inBook(double x, double y) {
+        return bookOpen && x >= bookX() && x < bookX() + BOOK_WIDTH && y >= topPos && y < topPos + 130;
+    }
+
+    private ItemStack renderBook(MatrixStack stack, int mouseX, int mouseY) {
+        fill(stack, bookX(), topPos, bookX() + BOOK_WIDTH, topPos + 130, 0xFF373737);
+        fill(stack, bookX() + 1, topPos + 1, bookX() + BOOK_WIDTH - 1, topPos + 129, 0xFFC6C6C6);
+        ItemStack hovered = ItemStack.EMPTY;
+        List<BigRecipe> recipes = BigRecipe.all(minecraft.level);
+        for (int i = 0; i < recipes.size() && i < 21; i++) {
+            int x = bookX() + 2 + i % 3 * 18;
+            int y = topPos + 2 + i / 3 * 18;
+            boolean over = mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
+            int color = selected != null && selected.getId().equals(recipes.get(i).getId())
+                    ? 0xFFF07A1E : over ? 0xFFFFFFFF : 0xFF8B8B8B;
+            fill(stack, x, y, x + 18, y + 18, color);
+            itemRenderer.renderAndDecorateItem(recipes.get(i).getResultItem(), x + 1, y + 1);
+            if (over) hovered = recipes.get(i).getResultItem();
+        }
+        return hovered;
+    }
+
+    /** Faded items show where the missing ingredients go. */
+    private void renderGhost(MatrixStack stack) {
+        if (selected == null) return;
+        for (int i = 0; i < 36; i++) {
+            Ingredient need = selected.getCells().get(i);
+            if (need == Ingredient.EMPTY || need.getItems().length == 0 || menu.getSlot(i + 1).hasItem()) continue;
+            int x = leftPos + 8 + i % 6 * 18;
+            int y = topPos + 18 + i / 6 * 18;
+            itemRenderer.renderAndDecorateFakeItem(need.getItems()[0], x, y);
+            RenderSystem.depthFunc(516);
+            fill(stack, x, y, x + 16, y + 16, 0x90C6C6C6);
+            RenderSystem.depthFunc(515);
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (!inBook(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
+        List<BigRecipe> recipes = BigRecipe.all(minecraft.level);
+        int column = (int) (mouseX - bookX() - 2) / 18;
+        int row = (int) (mouseY - topPos - 2) / 18;
+        int index = row * 3 + column;
+        if (column >= 0 && column < 3 && row >= 0 && index < recipes.size() && index < 21) {
+            selected = recipes.get(index);
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
+        }
+        return true;
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int button) {
+        return !inBook(mouseX, mouseY) && super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, button);
     }
 
     @Override

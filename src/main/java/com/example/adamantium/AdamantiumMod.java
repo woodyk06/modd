@@ -87,6 +87,7 @@ public class AdamantiumMod {
         ITEMS.register(bus);
         BigCraft.register(bus);
         Demon.register(bus);
+        GuideBook.register();
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 

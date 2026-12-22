@@ -81,7 +81,7 @@ public class DemonEntity extends MonsterEntity {
         int emerge = getEmerge();
         if (level.isClientSide || emerge <= 0) return;
         ServerWorld world = (ServerWorld) level;
-        if (emerge == EMERGE_TICKS) playSound(SoundEvents.ENDERMAN_STARE, 1.0F, 0.5F);
+        if (emerge == EMERGE_TICKS) playSound(Demon.EMERGE.get(), 1.6F, 1.0F);
         BlockState ground = world.getBlockState(blockPosition().below());
         if (!ground.isAir()) {
             world.sendParticles(new BlockParticleData(ParticleTypes.BLOCK, ground),
@@ -91,7 +91,7 @@ public class DemonEntity extends MonsterEntity {
         world.sendParticles(ParticleTypes.PORTAL, getX(), getY() + 0.8, getZ(), 6, 0.3, 0.6, 0.3, 0.2);
         if (emerge % 8 == 0) playSound(SoundEvents.GRAVEL_BREAK, 1.0F, 0.6F);
         if (emerge == 1) {
-            playSound(SoundEvents.WITHER_AMBIENT, 0.8F, 0.7F);
+            playSound(Demon.AMBIENT.get(), 1.2F, 0.8F);
             world.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.0, getZ(), 30, 0.4, 0.8, 0.4, 0.05);
         }
         entityData.set(EMERGE, emerge - 1);
@@ -121,16 +121,16 @@ public class DemonEntity extends MonsterEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENDERMAN_AMBIENT;
+        return Demon.AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENDERMAN_HURT;
+        return Demon.HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDERMAN_DEATH;
+        return Demon.DEATH.get();
     }
 }

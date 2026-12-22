@@ -5,6 +5,8 @@ import net.minecraft.entity.EntitySpawnPlacementRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.item.Item;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.MobSpawnInfo;
 import net.minecraft.world.gen.Heightmap;
@@ -23,13 +25,26 @@ public class Demon {
 
     public static final RegistryObject<EntityType<DemonEntity>> TYPE = ENTITIES.register("dark_demon",
             () -> EntityType.Builder.of(DemonEntity::new, EntityClassification.MONSTER)
-                    .sized(0.6F, 1.95F).clientTrackingRange(8).build("adamantium:dark_demon"));
+                    .sized(0.6F, 2.25F).clientTrackingRange(8).build("adamantium:dark_demon"));
     public static final RegistryObject<Item> EGG = AdamantiumMod.ITEMS.register("dark_demon_spawn_egg",
             () -> new DemonEggItem(new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> FACELESS_STONE = AdamantiumMod.ITEMS.register("faceless_stone",
             () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB)));
 
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
+    public static final RegistryObject<SoundEvent> AMBIENT = sound("ambient");
+    public static final RegistryObject<SoundEvent> EMERGE = sound("emerge");
+    public static final RegistryObject<SoundEvent> HURT = sound("hurt");
+    public static final RegistryObject<SoundEvent> DEATH = sound("death");
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        String id = "entity.dark_demon." + name;
+        return SOUNDS.register(id, () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, id)));
+    }
+
     public static void register(IEventBus bus) {
+        SOUNDS.register(bus);
         ENTITIES.register(bus);
         bus.addListener(Demon::attributes);
         bus.addListener(Demon::setup);

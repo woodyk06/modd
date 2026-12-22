@@ -1,5 +1,9 @@
 package com.example.adamantium;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.minecraft.inventory.IInventory;
@@ -25,6 +29,17 @@ public class BigRecipe implements IRecipe<IInventory> {
         this.id = id;
         this.cells = cells;
         this.output = output;
+    }
+
+    public NonNullList<Ingredient> getCells() {
+        return cells;
+    }
+
+    /** All 6x6 recipes in the same order on the client and the server. */
+    public static List<BigRecipe> all(World world) {
+        List<BigRecipe> list = new ArrayList<>(world.getRecipeManager().getAllRecipesFor(BigCraft.TYPE));
+        list.sort(Comparator.comparing(recipe -> recipe.getId().toString()));
+        return list;
     }
 
     @Override

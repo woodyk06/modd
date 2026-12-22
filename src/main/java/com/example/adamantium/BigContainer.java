@@ -1,5 +1,7 @@
 package com.example.adamantium;
 
+import java.util.List;
+
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.IInventory;
@@ -7,6 +9,7 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.container.Container;
 import net.minecraft.inventory.container.Slot;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.crafting.Ingredient;
 import net.minecraft.util.IIntArray;
 import net.minecraft.util.IWorldPosCallable;
 import net.minecraft.util.IntArray;
@@ -55,6 +58,33 @@ public class BigContainer extends Container {
 
     public int getSpeed() {
         return Math.max(1, data.get(1));
+    }
+
+    /** Recipe book click: put the ingredients the player has into the grid. */
+    @Override
+    public boolean clickMenuButton(PlayerEntity player, int id) {
+        List<BigRecipe> recipes = BigRecipe.all(player.level);
+        if (id < 0 || id >= recipes.size()) return false;
+        BigRecipe recipe = recipes.get(id);
+        for (int i = 0; i < 36; i++) {
+            ItemStack old = table.getItem(i);
+            if (old.isEmpty()) continue;
+            player.inventory.add(old);
+            if (!old.isEmpty()) return true; // inventory is full, keep the rest in the table
+            table.setItem(i, ItemStack.EMPTY);
+        }
+        for (int i = 0; i < 36; i++) {
+            Ingredient need = recipe.getCells().get(i);
+            if (need == Ingredient.EMPTY) continue;
+            for (ItemStack stack : player.inventory.items) {
+                if (!stack.isEmpty() && need.test(stack)) {
+                    table.setItem(i, stack.split(1));
+                    break;
+                }
+            }
+        }
+        broadcastChanges();
+        return true;
     }
 
     @Override

@@ -21,10 +21,15 @@ public class DemonRenderer extends BipedRenderer<DemonEntity, DemonModel> {
         int emerge = demon.getEmerge();
         if (emerge > 0) {
             float left = Math.max(0.0F, emerge - partialTicks) / DemonEntity.EMERGE_TICKS;
-            stack.translate(0.0D, -2.1D * left, 0.0D);
+            stack.translate(0.0D, -2.5D * left, 0.0D);
         }
         super.render(demon, yaw, partialTicks, stack, buffer, light);
         stack.popPose();
+    }
+
+    @Override
+    protected void scale(DemonEntity demon, MatrixStack stack, float partialTicks) {
+        stack.scale(1.15F, 1.15F, 1.15F);
     }
 
     @Override
