@@ -54,7 +54,7 @@ tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
 
-// ==== AUTO ASSET & RECIPE GENERATOR ====
+// ==== AUTO ASSET & RECIPE GENERATOR (v3) ====
 tasks.named('processResources').configure {
     outputs.upToDateWhen { false }
     doLast {
@@ -77,7 +77,6 @@ tasks.named('processResources').configure {
             f.parentFile.mkdirs()
             def img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB)
             def g = img.createGraphics()
-            g.setRenderingHint(java.awt.RenderingHints.KEY_ANTIALIASING, java.awt.RenderingHints.VALUE_ANTIALIAS_OFF)
             c.call(g, w, h)
             g.dispose()
             javax.imageio.ImageIO.write(img, "png", f)
@@ -163,48 +162,44 @@ tasks.named('processResources').configure {
         writeShaped("accelerator", "adamantium:accelerator", 1,
                 ["AAA", "ASA", "AAA"], [A: "adamantium:adamantium_ingot", S: "minecraft:stone"])
 
-        // ---- ITEM / BLOCK LISTS ----
+        // ---- LISTS ----
         def blocks = ['adamantium_ore', 'big_table', 'accelerator', 'magic_altar']
-        def allItems = [
-            'adamantium_ingot',
-            'adamantium_sword','adamantium_pickaxe','adamantium_axe','adamantium_shovel','adamantium_hoe',
-            'adamantium_helmet','adamantium_chestplate','adamantium_leggings','adamantium_boots',
-            'reinforced_sword','reinforced_pickaxe','reinforced_axe','reinforced_shovel','reinforced_hoe',
-            'improved_adamantium_ingot',
-            'fire_crystal','ice_crystal','storm_crystal','nature_crystal',
-            'elemental_core','elemental_dust','elemental_adamantium_ingot','perfect_elemental_crystal',
-            'fire_sword','ice_sword','storm_sword','nature_sword',
-            'fire_helmet','fire_chestplate','fire_leggings','fire_boots',
-            'ice_helmet','ice_chestplate','ice_leggings','ice_boots',
-            'storm_helmet','storm_chestplate','storm_leggings','storm_boots',
-            'nature_helmet','nature_chestplate','nature_leggings','nature_boots',
-            'fire_artifact','ice_artifact','lightning_artifact','nature_artifact',
-            'fire_shard','ice_shard','lightning_shard','nature_shard',
-            'magic_dust','ancient_rune','magic_crystal',
-            'lightning_helmet','lightning_chestplate','lightning_leggings','lightning_boots',
-            'dark_demon_spawn_egg','faceless_stone'
-        ].unique()
-
-        def cAdam = col(230, 125, 35)
-        def cFire = col(235, 80, 35)
-        def cIce = col(90, 195, 255)
-        def cStorm = col(175, 120, 255)
-        def cNature = col(80, 200, 85)
-        def cLight = col(200, 160, 255)
-        def cDark = col(65, 65, 85)
+        def baseItems = ['adamantium_ingot','adamantium_sword','adamantium_pickaxe','adamantium_axe','adamantium_shovel','adamantium_hoe',
+                         'adamantium_helmet','adamantium_chestplate','adamantium_leggings','adamantium_boots']
+        def reinforced = ['reinforced_sword','reinforced_pickaxe','reinforced_axe','reinforced_shovel','reinforced_hoe']
+        def elemMaterials = ['improved_adamantium_ingot','fire_crystal','ice_crystal','storm_crystal','nature_crystal',
+                             'elemental_core','elemental_dust','elemental_adamantium_ingot','perfect_elemental_crystal']
+        def elemNames = ['fire', 'ice', 'storm', 'nature']
+        def elemColors = [fire: col(240,60,30), ice: col(90,200,255), storm: col(180,130,255), nature: col(80,200,70)]
+        def elemWeapons = []
+        def elemArmor = []
+        elemNames.each { String e ->
+            elemWeapons << "${e}_sword"
+            ['helmet','chestplate','leggings','boots'].each { s -> elemArmor << "${e}_${s}" }
+        }
+        def magicItems = ['fire_artifact','ice_artifact','lightning_artifact','nature_artifact',
+                          'fire_shard','ice_shard','lightning_shard','nature_shard',
+                          'magic_dust','ancient_rune','magic_crystal',
+                          'lightning_helmet','lightning_chestplate','lightning_leggings','lightning_boots']
+        def demonItems = ['dark_demon_spawn_egg','faceless_stone']
+        def oldItems = (baseItems + reinforced + elemMaterials + elemWeapons + elemArmor).unique()
+        def newItems = (magicItems + demonItems).unique()
+        def allItems = (oldItems + newItems).unique()
 
         def colorFor = { String id ->
-            if (id.startsWith('fire_')) return cFire
-            if (id.startsWith('ice_')) return cIce
-            if (id.startsWith('storm_') || id.startsWith('lightning_')) return cStorm
-            if (id.startsWith('nature_')) return cNature
-            if (id.contains('magic_') || id.contains('ancient_') || id.contains('artifact')) return cLight
-            if (id.startsWith('reinforced_')) return col(255, 190, 70)
-            if (id.contains('dark_demon') || id.contains('faceless')) return cDark
-            return cAdam
+            if (id.startsWith("fire_")) return elemColors.fire
+            if (id.startsWith("ice_")) return elemColors.ice
+            if (id.startsWith("storm_") || id.startsWith("lightning_")) return elemColors.storm
+            if (id.startsWith("nature_")) return elemColors.nature
+            if (id.startsWith("reinforced_")) return col(255,180,40)
+            if (id.contains("elemental")) return col(200,140,255)
+            if (id.contains("magic_") || id.contains("ancient_")) return col(200,160,255)
+            if (id.contains("dark_demon") || id.contains("faceless")) return col(65,65,85)
+            return col(230,120,20)
         }
-        def dark = { java.awt.Color c -> new java.awt.Color(Math.max(0, c.red - 80), Math.max(0, c.green - 80), Math.max(0, c.blue - 80), 255) }
-        def light = { java.awt.Color c -> new java.awt.Color(Math.min(255, c.red + 55), Math.min(255, c.green + 55), Math.min(255, c.blue + 55), 255) }
+        def isTool = { String id ->
+            id.endsWith("_sword") || id.endsWith("_pickaxe") || id.endsWith("_axe") || id.endsWith("_shovel") || id.endsWith("_hoe")
+        }
 
         // ---- BLOCKS ----
         blocks.each { String b ->
@@ -216,216 +211,134 @@ tasks.named('processResources').configure {
                     groovy.json.JsonOutput.toJson([parent: "adamantium:block/${b}"]))
             drawPngAlways("assets/adamantium/textures/block/${b}.png".toString(), 16, 16) { g, w, h ->
                 if (b == 'adamantium_ore') {
-                    g.setColor(col(115,115,120)); g.fillRect(0,0,16,16)
-                    g.setColor(col(90,90,95))
-                    [[1,1],[6,2],[12,4],[3,7],[9,9],[14,11],[5,13],[11,14]].each { p -> g.fillRect(p[0],p[1],2,1) }
-                    def ore = [[2,3],[9,2],[5,8],[11,9],[3,12],[12,13],[7,12]]
-                    ore.each { p ->
-                        g.setColor(col(150,70,20)); g.fillRect(p[0]-1,p[1]-1,4,4)
-                        g.setColor(col(235,125,30)); g.fillRect(p[0],p[1],2,2)
-                        g.setColor(col(255,190,80)); g.fillRect(p[0],p[1],1,1)
-                    }
+                    g.setColor(col(110,110,110)); g.fillRect(0,0,16,16)
+                    g.setColor(col(230,120,20))
+                    [[2,3],[9,2],[5,8],[11,9],[3,12],[12,13],[7,12]].each { p -> g.fillRect(p[0],p[1],2,2) }
                 } else if (b == 'big_table') {
-                    g.setColor(col(85,55,30)); g.fillRect(0,0,16,16)
-                    g.setColor(col(120,80,45)); g.fillRect(1,1,14,14)
-                    g.setColor(col(65,40,20)); g.fillRect(2,2,12,12)
-                    g.setColor(col(40,25,15))
-                    for (int i=2;i<14;i+=3) { g.drawLine(2,i,13,i); g.drawLine(i,2,i,13) }
-                    g.setColor(col(235,125,30)); g.drawRect(5,5,5,5)
-                    g.setColor(col(255,180,70)); g.fillRect(7,7,2,2)
+                    g.setColor(col(90,60,30)); g.fillRect(0,0,16,16)
+                    g.setColor(col(230,120,20)); g.drawRect(1,1,13,13); g.drawLine(1,8,14,8); g.drawLine(8,1,8,14)
                 } else if (b == 'accelerator') {
-                    g.setColor(col(45,48,60)); g.fillRect(0,0,16,16)
-                    g.setColor(col(75,80,95)); g.drawRect(1,1,13,13)
-                    g.setColor(col(25,180,230)); g.fillOval(3,3,10,10)
-                    g.setColor(col(120,235,255)); g.fillOval(5,5,6,6)
-                    g.setColor(col(255,220,90)); g.fillRect(7,2,2,12); g.fillRect(2,7,12,2)
-                    g.setColor(col(255,255,200)); g.fillRect(7,7,2,2)
+                    g.setColor(col(50,50,60)); g.fillRect(0,0,16,16)
+                    g.setColor(col(80,220,255)); g.fillOval(4,4,8,8); g.setColor(col(255,200,50)); g.fillRect(7,2,2,12)
                 } else {
-                    g.setColor(col(55,50,70)); g.fillRect(0,0,16,16)
-                    g.setColor(col(35,30,45))
-                    g.drawLine(0,5,15,5); g.drawLine(0,10,15,10); g.drawLine(5,0,5,15); g.drawLine(10,0,10,15)
+                    g.setColor(col(55,55,65)); g.fillRect(0,0,16,16)
+                    g.setColor(col(35,35,45)); g.drawRect(1,1,13,13)
                     g.setColor(col(180,140,255)); g.drawRect(3,3,9,9)
-                    g.setColor(col(235,210,255))
-                    g.drawLine(5,8,10,8); g.drawLine(8,5,8,10)
                     g.setColor(col(255,220,120)); g.fillRect(7,7,2,2)
                 }
             }
         }
 
-        // ---- ITEMS ----
-        def drawSword = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(col(75,50,25)); g.fillRect(2,12,2,2); g.fillRect(3,11,2,2)
-            g.setColor(col(50,35,15)); g.fillRect(1,14,2,1)
-            g.setColor(dc); g.fillRect(3,9,5,2)
-            g.setColor(c); g.fillRect(4,9,3,1)
-            for (int i=0;i<7;i++) {
-                int x = 5+i, y = 10-i
-                g.setColor(dc); g.fillRect(x, y-1, 3, 3)
-            }
-            for (int i=0;i<6;i++) {
-                int x = 6+i, y = 9-i
-                g.setColor(c); g.fillRect(x, y, 2, 2)
-                g.setColor(lc); g.fillRect(x, y, 1, 1)
-            }
-            g.setColor(col(255,255,255)); g.fillRect(12, 2, 1, 1)
-        }
-        def drawTool = { g, java.awt.Color c, String kind ->
-            def dc = dark(c); def lc = light(c)
-            for (int i=0;i<7;i++) {
-                g.setColor(col(85,55,30)); g.fillRect(3+i, 12-i, 2, 2)
-                g.setColor(col(120,80,45)); g.fillRect(3+i, 12-i, 1, 1)
-            }
-            if (kind == 'pickaxe') {
-                g.setColor(dc); g.fillRect(8,1,5,2); g.fillRect(11,3,3,3); g.fillRect(12,6,2,3); g.fillRect(6,3,2,2)
-                g.setColor(c); g.fillRect(9,1,4,1); g.fillRect(12,3,2,2); g.fillRect(13,6,1,2)
-                g.setColor(lc); g.fillRect(9,1,2,1)
-            } else if (kind == 'axe') {
-                g.setColor(dc); g.fillRect(7,2,5,6); g.fillRect(10,1,3,2); g.fillRect(10,8,3,2)
-                g.setColor(c); g.fillRect(8,3,4,4); g.fillRect(11,2,2,1)
-                g.setColor(lc); g.fillRect(8,3,2,2)
-            } else if (kind == 'shovel') {
-                g.setColor(dc); g.fillRect(8,1,5,6); g.fillRect(9,0,3,1)
-                g.setColor(c); g.fillRect(9,2,3,4)
-                g.setColor(lc); g.fillRect(9,2,1,2)
+        // ---- ICONS: old style ----
+        def drawOldIcon = { String id, g ->
+            def c = colorFor(id)
+            def dc = new java.awt.Color(Math.max(0,c.red-70), Math.max(0,c.green-70), Math.max(0,c.blue-70))
+            if (id.endsWith("_sword")) {
+                g.setColor(col(110,70,30)); g.fillRect(3,11,2,4)
+                g.setColor(c); g.fillRect(4,2,2,9)
+                g.setColor(dc); g.fillRect(5,2,1,9)
+            } else if (id.contains("_pickaxe") || id.contains("_axe") || id.contains("_shovel") || id.contains("_hoe")) {
+                g.setColor(col(110,70,30)); g.fillRect(7,7,2,8)
+                g.setColor(c)
+                if (id.contains("pickaxe")) { g.fillRect(4,3,8,2); g.fillRect(2,5,2,2); g.fillRect(12,5,2,2) }
+                else if (id.contains("axe")) { g.fillRect(4,3,7,5) }
+                else if (id.contains("shovel")) { g.fillRect(6,2,4,5) }
+                else { g.fillRect(4,3,8,2); g.fillRect(4,5,2,2) }
+            } else if (id.endsWith("_helmet")) {
+                g.setColor(c); g.fillRect(3,3,10,7); g.setColor(col(0,0,0,0)); g.fillRect(5,6,6,4)
+            } else if (id.endsWith("_chestplate")) {
+                g.setColor(c); g.fillRect(3,3,10,10); g.setColor(dc); g.fillRect(6,3,4,3)
+            } else if (id.endsWith("_leggings")) {
+                g.setColor(c); g.fillRect(4,2,8,5); g.fillRect(4,7,3,7); g.fillRect(9,7,3,7)
+            } else if (id.endsWith("_boots")) {
+                g.setColor(c); g.fillRect(3,9,4,5); g.fillRect(9,9,4,5)
+            } else if (id.contains("crystal")) {
+                g.setColor(c); g.fillPolygon([8,13,8,3] as int[], [2,8,14,8] as int[], 4)
+                g.setColor(col(255,255,255,180)); g.fillRect(7,5,2,5)
+            } else if (id.contains("ingot")) {
+                g.setColor(c); g.fillPolygon([3,13,11,5] as int[], [5,5,11,11] as int[], 4)
+                g.setColor(col(255,255,255,140)); g.drawLine(5,6,11,6)
             } else {
-                g.setColor(dc); g.fillRect(7,2,6,2); g.fillRect(10,4,3,2)
-                g.setColor(c); g.fillRect(8,2,5,1)
-                g.setColor(lc); g.fillRect(8,2,2,1)
+                g.setColor(c); g.fillOval(3,3,10,10)
+                g.setColor(col(255,255,255,160)); g.fillRect(6,5,3,3)
             }
-        }
-        def drawArmor = { g, java.awt.Color c, String slot ->
-            def dc = dark(c); def lc = light(c)
-            if (slot == 'helmet') {
-                g.setColor(dc); g.fillRect(3,4,10,6); g.fillRect(5,2,6,2); g.fillRect(2,7,2,4); g.fillRect(12,7,2,4)
-                g.setColor(c); g.fillRect(4,5,8,4); g.fillRect(6,3,4,2); g.fillRect(3,8,1,3); g.fillRect(12,8,1,3)
-                g.setColor(lc); g.fillRect(5,4,4,2)
-                g.setColor(col(15,15,20)); g.fillRect(5,7,6,4)
-            } else if (slot == 'chestplate') {
-                g.setColor(dc); g.fillRect(3,4,10,9); g.fillRect(1,5,3,4); g.fillRect(12,5,3,4)
-                g.setColor(c); g.fillRect(4,5,8,7); g.fillRect(2,6,2,2); g.fillRect(12,6,2,2)
-                g.setColor(lc); g.fillRect(4,5,3,2); g.fillRect(9,5,2,2)
-                g.setColor(dc); g.fillRect(7,4,2,3); g.fillRect(4,10,8,2)
-            } else if (slot == 'leggings') {
-                g.setColor(dc); g.fillRect(3,3,10,5); g.fillRect(3,8,4,7); g.fillRect(9,8,4,7)
-                g.setColor(c); g.fillRect(4,4,8,4); g.fillRect(4,8,3,6); g.fillRect(9,8,3,6)
-                g.setColor(lc); g.fillRect(4,4,4,1)
-                g.setColor(col(15,15,20)); g.fillRect(7,7,2,8)
-            } else {
-                g.setColor(dc); g.fillRect(2,8,5,6); g.fillRect(9,8,5,6); g.fillRect(1,12,6,2); g.fillRect(9,12,6,2)
-                g.setColor(c); g.fillRect(3,9,3,5); g.fillRect(10,9,3,5); g.fillRect(2,13,4,1); g.fillRect(10,13,4,1)
-                g.setColor(lc); g.fillRect(3,9,2,1); g.fillRect(10,9,2,1)
-            }
-        }
-        def drawIngot = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(dc); g.fillPolygon([2,13,11,4] as int[], [6,6,12,12] as int[], 4)
-            g.setColor(c); g.fillPolygon([3,12,10,5] as int[], [7,7,11,11] as int[], 4)
-            g.setColor(lc); g.fillRect(5,7,6,1); g.fillRect(4,8,2,1)
-            g.setColor(dc); g.drawLine(5,11,10,11)
-        }
-        def drawCrystal = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(dc); g.fillPolygon([8,13,8,3] as int[], [1,8,14,8] as int[], 4)
-            g.setColor(c); g.fillPolygon([8,11,8,5] as int[], [3,8,12,8] as int[], 4)
-            g.setColor(lc); g.fillPolygon([8,9,8,7] as int[], [4,8,10,8] as int[], 4)
-            g.setColor(col(255,255,255)); g.fillRect(7,6,2,2)
-        }
-        def drawCore = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(dc); g.fillOval(2,2,12,12)
-            g.setColor(c); g.fillOval(3,3,10,10)
-            g.setColor(lc); g.fillOval(5,4,5,5)
-            g.setColor(col(255,255,255)); g.fillRect(6,5,2,2)
-            g.setColor(dc); g.drawOval(4,4,8,8)
-        }
-        def drawDust = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(dc); g.fillRect(4,10,8,4); g.fillRect(3,12,10,2)
-            g.setColor(c); g.fillRect(5,10,6,2); g.fillRect(6,8,4,2)
-            g.setColor(lc); g.fillRect(7,8,2,1); g.fillRect(9,6,1,1); g.fillRect(5,6,1,1)
-            g.setColor(col(255,255,255)); g.fillRect(11,5,1,1); g.fillRect(4,8,1,1)
-        }
-        def drawRune = { g, java.awt.Color c ->
-            g.setColor(col(55,55,65)); g.fillRect(3,2,10,12)
-            g.setColor(col(85,85,100)); g.fillRect(4,3,8,10)
-            g.setColor(col(40,40,50)); g.drawRect(3,2,10,12)
-            g.setColor(c); g.drawLine(5,6,10,6); g.drawLine(8,4,8,10); g.drawLine(6,9,10,9)
-            g.setColor(light(c)); g.fillRect(8,6,1,4)
-        }
-        def drawArtifact = { g, java.awt.Color c ->
-            def dc = dark(c); def lc = light(c)
-            g.setColor(col(60,55,75)); g.fillRect(7,1,2,2); g.fillRect(7,13,2,2); g.fillRect(2,7,2,2); g.fillRect(12,7,2,2)
-            g.setColor(dc); g.fillPolygon([8,13,8,3] as int[], [2,8,14,8] as int[], 4)
-            g.setColor(c); g.fillPolygon([8,11,8,5] as int[], [4,8,12,8] as int[], 4)
-            g.setColor(lc); g.fillPolygon([8,9,8,7] as int[], [5,8,11,8] as int[], 4)
-            g.setColor(col(255,255,255)); g.fillRect(7,7,2,2)
-        }
-        def drawEgg = { g, java.awt.Color c ->
-            def dc = dark(c)
-            g.setColor(dc); g.fillOval(4,1,8,14)
-            g.setColor(c); g.fillOval(5,2,6,12)
-            g.setColor(dc); g.fillOval(6,5,2,2); g.fillOval(8,9,2,2); g.fillRect(6,11,2,1)
-            g.setColor(light(c)); g.fillRect(6,3,2,2)
-        }
-        def drawStone = { g, java.awt.Color c ->
-            g.setColor(col(50,50,60)); g.fillRect(3,3,10,10)
-            g.setColor(col(90,90,105)); g.fillRect(4,4,8,8)
-            g.setColor(col(70,70,80)); g.fillRect(5,5,2,2); g.fillRect(9,8,2,2); g.fillRect(6,10,3,1)
-            g.setColor(col(140,140,160)); g.fillRect(4,4,4,1)
         }
 
+        // ---- ICONS: new style (same flat look) ----
+        def drawNewIcon = { String id, g ->
+            def c = colorFor(id)
+            def dc = new java.awt.Color(Math.max(0,c.red-70), Math.max(0,c.green-70), Math.max(0,c.blue-70))
+            if (id.endsWith("_helmet")) { g.setColor(c); g.fillRect(3,3,10,7); g.setColor(col(0,0,0,0)); g.fillRect(5,6,6,4) }
+            else if (id.endsWith("_chestplate")) { g.setColor(c); g.fillRect(3,3,10,10); g.setColor(dc); g.fillRect(6,3,4,3) }
+            else if (id.endsWith("_leggings")) { g.setColor(c); g.fillRect(4,2,8,5); g.fillRect(4,7,3,7); g.fillRect(9,7,3,7) }
+            else if (id.endsWith("_boots")) { g.setColor(c); g.fillRect(3,9,4,5); g.fillRect(9,9,4,5) }
+            else if (id.contains("artifact")) {
+                g.setColor(dc); g.fillPolygon([8,13,8,3] as int[], [1,8,15,8] as int[], 4)
+                g.setColor(c); g.fillPolygon([8,11,8,5] as int[], [3,8,13,8] as int[], 4)
+                g.setColor(col(255,255,255,180)); g.fillRect(8,6,1,4)
+            } else if (id.contains("shard")) {
+                g.setColor(c); g.fillPolygon([8,11,8,5] as int[], [4,8,12,8] as int[], 4)
+                g.setColor(col(255,255,255,160)); g.fillRect(7,6,2,3)
+            } else if (id.contains("dust")) {
+                g.setColor(c); g.fillRect(5,10,6,4); g.fillRect(4,12,8,2); g.fillRect(6,8,4,2)
+                g.setColor(col(255,255,255,140)); g.fillRect(7,8,2,1)
+            } else if (id.contains("rune")) {
+                g.setColor(col(60,60,70)); g.fillRect(3,3,10,10)
+                g.setColor(c); g.drawRect(4,4,8,8); g.drawLine(6,8,10,8); g.drawLine(8,5,8,11)
+            } else if (id.contains("spawn_egg")) {
+                g.setColor(c); g.fillOval(4,2,8,12)
+                g.setColor(dc); g.fillOval(6,5,2,2); g.fillOval(8,9,2,2)
+            } else if (id.contains("stone")) {
+                g.setColor(col(90,90,100)); g.fillRect(3,3,10,10)
+                g.setColor(col(60,60,70)); g.fillRect(4,4,8,8)
+                g.setColor(col(130,130,140)); g.fillRect(5,5,2,2); g.fillRect(9,8,2,2)
+            } else {
+                g.setColor(c); g.fillPolygon([8,13,8,3] as int[], [2,8,14,8] as int[], 4)
+                g.setColor(col(255,255,255,180)); g.fillRect(7,5,2,5)
+            }
+        }
+
+        // ---- ITEM MODELS & TEXTURES ----
         allItems.each { String id ->
+            def parent = isTool(id) ? "item/handheld" : "item/generated"
             writeAlways("assets/adamantium/models/item/${id}.json".toString(),
-                    groovy.json.JsonOutput.toJson([parent: "item/generated", textures: [layer0: "adamantium:item/${id}"]]))
+                    groovy.json.JsonOutput.toJson([parent: parent, textures: [layer0: "adamantium:item/${id}"]]))
             drawPngAlways("assets/adamantium/textures/item/${id}.png".toString(), 16, 16) { g, w, h ->
-                def c = colorFor(id)
-                if (id.endsWith('_sword')) drawSword(g, c)
-                else if (id.endsWith('_pickaxe') || id.endsWith('_axe') || id.endsWith('_shovel') || id.endsWith('_hoe')) {
-                    drawTool(g, c, id.substring(id.lastIndexOf('_') + 1))
-                } else if (id.endsWith('_helmet') || id.endsWith('_chestplate') || id.endsWith('_leggings') || id.endsWith('_boots')) {
-                    drawArmor(g, c, id.substring(id.lastIndexOf('_') + 1))
-                } else if (id.contains('crystal') || id.endsWith('_shard')) drawCrystal(g, c)
-                else if (id.contains('core')) drawCore(g, c)
-                else if (id.contains('ingot')) drawIngot(g, c)
-                else if (id.contains('dust')) drawDust(g, c)
-                else if (id.contains('rune')) drawRune(g, c)
-                else if (id.contains('artifact')) drawArtifact(g, c)
-                else if (id.contains('spawn_egg')) drawEgg(g, c)
-                else if (id.contains('stone')) drawStone(g, c)
-                else drawCore(g, c)
+                if (oldItems.contains(id)) drawOldIcon(id, g)
+                else drawNewIcon(id, g)
             }
         }
 
         // ---- ARMOR LAYERS ----
-        def armorNames = [
-            'adamantium': cAdam,
-            'elemental_fire': cFire,
-            'elemental_ice': cIce,
-            'elemental_storm': cStorm,
-            'elemental_nature': cNature,
-            'elemental_lightning_armor': cStorm
-        ]
-        armorNames.each { String mat, java.awt.Color c ->
+        def armorLayers = new LinkedHashMap<String, java.awt.Color>()
+        armorLayers.put('adamantium', col(230,120,20))
+        elemColors.each { k, v -> armorLayers.put('elemental_' + k, v) }
+        armorLayers.put('elemental_lightning_armor', col(180,130,255))
+        armorLayers.each { String matName, java.awt.Color c ->
             [1,2].each { int layer ->
-                drawPngAlways("assets/adamantium/textures/models/armor/${mat}_layer_${layer}.png".toString(), 64, 32) { g, w, h ->
+                drawPngAlways("assets/adamantium/textures/models/armor/${matName}_layer_${layer}.png".toString(), 64, 32) { g, w, h ->
                     g.setColor(c); g.fillRect(0,0,64,32)
-                    g.setColor(dark(c)); g.drawRect(0,0,31,15); g.drawRect(0,16,15,15); g.drawRect(16,16,23,15); g.drawRect(40,16,23,15)
-                    g.setColor(light(c)); g.fillRect(2,2,4,2); g.fillRect(18,18,4,2); g.fillRect(42,18,4,2)
+                    g.setColor(new java.awt.Color(Math.max(0,c.red-60), Math.max(0,c.green-60), Math.max(0,c.blue-60)))
+                    g.drawRect(0,0,31,15); g.drawRect(0,16,15,15); g.drawRect(16,16,23,15); g.drawRect(40,16,23,15)
                 }
             }
         }
 
         // ---- ENTITY TEXTURES ----
         def entityTextures = [
-            'fire_guardian': cFire, 'ice_guardian': cIce, 'lightning_guardian': cStorm,
-            'nature_guardian': cNature, 'dark_demon': cDark, 'demon': cDark
+            'fire_guardian': col(240,60,30),
+            'ice_guardian': col(90,200,255),
+            'lightning_guardian': col(180,130,255),
+            'nature_guardian': col(80,200,70),
+            'dark_demon': col(65,65,85),
+            'demon': col(65,65,85)
         ]
         entityTextures.each { String name, java.awt.Color c ->
             drawPngAlways("assets/adamantium/textures/entity/${name}.png".toString(), 64, 32) { g, w, h ->
                 g.setColor(c); g.fillRect(0,0,64,32)
-                g.setColor(dark(c)); g.fillRect(0,0,32,8); g.fillRect(16,16,24,16)
-                g.setColor(light(c)); g.fillRect(2,2,3,2); g.fillRect(5,2,3,2)
+                g.setColor(new java.awt.Color(Math.max(0,c.red-50), Math.max(0,c.green-50), Math.max(0,c.blue-50)))
+                g.fillRect(0,0,32,8); g.fillRect(16,16,24,16)
+                g.setColor(col(255,255,255)); g.fillRect(2,2,2,1); g.fillRect(5,2,2,1)
                 if (name == 'dark_demon' || name == 'demon') {
                     g.setColor(col(230,40,40)); g.fillRect(2,4,2,1); g.fillRect(5,4,2,1)
                 }
@@ -451,123 +364,72 @@ tasks.named('processResources').configure {
             f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map))
         }
 
-        // ---- SMOOTH MAIN MENU PANORAMA ----
-        (0..5).each { int face ->
-            drawPngAlways("assets/minecraft/textures/gui/title/background/panorama_${face}.png".toString(), 256, 256) { g, w, h ->
-                int S = 256
-                def img = new java.awt.image.BufferedImage(S, S, java.awt.image.BufferedImage.TYPE_INT_ARGB)
-                for (int y = 0; y < S; y++) {
-                    for (int x = 0; x < S; x++) {
-                        float nx = x / (float) S
-                        float ny = y / (float) S
-                        boolean top = (face == 4)
-                        boolean bottom = (face == 5)
-                        float elev = top ? 1.0f : (bottom ? -1.0f : 1.0f - 2.0f * ny)
-                        float az = face * 1.5707963f
-
-                        float r, gr, b
-                        if (elev > -0.05f) {
-                            float t = Math.max(0f, Math.min(1f, (elev + 0.05f) / 1.05f))
-                            r = 4f + 10f * (1f - t)
-                            gr = 10f + 52f * (1f - t)
-                            b = 26f + 70f * (1f - t)
-                        } else {
-                            float t = Math.min(1f, (-elev - 0.05f) / 0.95f)
-                            r = 8f * (1f - t) + 2f * t
-                            gr = 16f * (1f - t) + 4f * t
-                            b = 28f * (1f - t) + 8f * t
-                        }
-
-                        if (!bottom && elev > 0.08f) {
-                            int hsh = (x * 73856093) ^ (y * 19349663) ^ (face * 83492791)
-                            hsh = (hsh ^ (hsh >>> 13)) * 1274126177
-                            int hv = hsh & 0x7FFFFFFF
-                            if (hv % 5200 == 0) {
-                                float star = 0.4f + ((hv >>> 8) & 7) / 14f
-                                r += 190f * star; gr += 200f * star; b += 230f * star
-                            }
-                        }
-
-                        if (!top && !bottom && elev > 0.04f && elev < 0.85f) {
-                            float wave = (float) Math.sin(az * 3.0f + elev * 9.0f + (float) Math.sin(nx * 6.0f + face) * 0.8f)
-                            wave = Math.max(0f, wave - 0.35f) * 1.5f
-                            r += 12f * wave; gr += 95f * wave; b += 78f * wave
-                            float wave2 = (float) Math.cos(az * 2.1f - elev * 7.0f + face * 0.7f)
-                            wave2 = Math.max(0f, wave2 - 0.45f) * 1.2f
-                            r += 45f * wave2; gr += 25f * wave2; b += 90f * wave2
-                        }
-
-                        if (face == 1 && elev > 0.1f) {
-                            float dx = nx - 0.68f; float dy = (1.0f - ny) - 0.72f
-                            float dist = (float) Math.sqrt(dx * dx + dy * dy)
-                            if (dist < 0.07f) {
-                                r += 210f * (1f - dist / 0.07f)
-                                gr += 220f * (1f - dist / 0.07f)
-                                b += 240f * (1f - dist / 0.07f)
-                            } else if (dist < 0.16f) {
-                                float gl = (1f - dist / 0.16f) * 40f
-                                r += gl; gr += gl; b += gl * 1.2f
-                            }
-                        }
-
-                        if (!top && !bottom && elev < 0.07f && elev > -0.35f) {
-                            float ridge1 = 0.03f + 0.035f * (float) Math.sin(az * 2.7f + face * 1.3f)
-                                    + 0.015f * (float) Math.sin(az * 7.3f + nx * 12.0f)
-                            if (elev < ridge1) {
-                                float m = Math.max(0f, Math.min(1f, (ridge1 - elev) / 0.12f))
-                                r = r * 0.32f + 4f * (1f - m)
-                                gr = gr * 0.38f + 10f * (1f - m)
-                                b = b * 0.45f + 22f * (1f - m)
-                            }
-                            float ridge2 = -0.03f + 0.05f * (float) Math.sin(az * 1.9f + face * 2.1f + 0.8f)
-                                    + 0.02f * (float) Math.sin(az * 5.1f + nx * 16.0f)
-                            if (elev < ridge2) {
-                                r *= 0.45f; gr *= 0.5f; b *= 0.55f
-                            }
-                        }
-
-                        if (!top && !bottom && elev > -0.04f && elev < 0.40f) {
-                            float colF = nx * 7.0f + face * 0.41f
-                            float frac = colF - (float) Math.floor(colF)
-                            float centerDist = Math.abs(frac - 0.5f)
-                            float hSpire = 0.08f + 0.20f * (float) Math.abs(Math.sin(Math.floor(colF) * 2.3f + face))
-                            if (elev < hSpire && centerDist < 0.075f * (1f - elev / hSpire * 0.6f)) {
-                                float glow = 1f - centerDist / 0.075f
-                                glow = Math.max(0f, Math.min(1f, glow))
-                                if (Math.floor(colF) % 2 == 0) {
-                                    r += 70f * glow; gr += 190f * glow; b += 240f * glow
-                                } else {
-                                    r += 245f * glow; gr += 140f * glow; b += 45f * glow
-                                }
-                            }
-                        }
-
-                        if (bottom) {
-                            float dx = nx - 0.5f; float dy = ny - 0.5f
-                            float d = (float) Math.sqrt(dx * dx + dy * dy)
-                            if (d < 0.35f) {
-                                float glow = (1f - d / 0.35f)
-                                r += 30f * glow; gr += 50f * glow; b += 90f * glow
-                            }
-                        }
-
-                        float vx = nx - 0.5f, vy = ny - 0.5f
-                        float vig = 1f - 0.45f * (vx * vx + vy * vy)
-                        r *= vig; gr *= vig; b *= vig
-
-                        int dither = (((x * 17 + y * 31 + face * 13) & 3) - 1)
-                        int ri = Math.max(0, Math.min(255, (int) r + dither))
-                        int gi = Math.max(0, Math.min(255, (int) gr + dither))
-                        int bi = Math.max(0, Math.min(255, (int) b + dither))
-                        img.setRGB(x, y, (255 << 24) | (ri << 16) | (gi << 8) | bi)
+        // ---- QUIET NIGHT PANORAMA ----
+        def savePano = { String rel, int face ->
+            def f = new File(out, rel)
+            f.parentFile.mkdirs()
+            int S = 256
+            def img = new java.awt.image.BufferedImage(S, S, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            boolean top = (face == 4), bottom = (face == 5)
+            for (int y=0; y<S; y++) {
+                for (int x=0; x<S; x++) {
+                    float ny = y / (float)(S-1)
+                    float nx = x / (float)(S-1)
+                    float elev = top ? 1f : (bottom ? -1f : 1f - 2f*ny)
+                    float r, g, b
+                    if (elev >= 0) {
+                        float t = Math.min(1f, elev)
+                        r = 25f*(1f-t) + 6f*t
+                        g = 40f*(1f-t) + 10f*t
+                        b = 85f*(1f-t) + 28f*t
+                    } else {
+                        float t = Math.min(1f, -elev)
+                        r = 12f*(1f-t) + 4f*t
+                        g = 18f*(1f-t) + 6f*t
+                        b = 30f*(1f-t) + 10f*t
                     }
+                    if (elev > 0.08f) {
+                        int h = (x*73856093) ^ (y*19349663) ^ (face*83492791)
+                        h = (h ^ (h >>> 13)) * 1274126177
+                        int hv = h & 0x7FFFFFFF
+                        if (hv % 3500 == 0) {
+                            float st = 0.5f + ((hv >>> 8) & 7) / 16f
+                            r += 200f*st; g += 210f*st; b += 230f*st
+                        }
+                    }
+                    if (face == 1 && elev > 0.15f) {
+                        float dx = nx - 0.7f
+                        float dy = (1f - ny) - 0.7f
+                        float d = (float) Math.sqrt(dx*dx + dy*dy)
+                        if (d < 0.06f) { r += 200f; g += 210f; b += 230f }
+                        else if (d < 0.12f) {
+                            float gl = (1f - d/0.12f) * 60f
+                            r += gl; g += gl; b += gl*1.2f
+                        }
+                    }
+                    if (!top && !bottom && elev < 0.06f) {
+                        float az = face * 1.5708f
+                        float ridge = 0.02f + 0.03f*(float)Math.sin(az*2.3f + face*1.7f)
+                                + 0.012f*(float)Math.sin(az*6.1f + nx*10f)
+                        if (elev < ridge) { r = 8f; g = 10f; b = 16f }
+                    }
+                    float vx = nx - 0.5f, vy = ny - 0.5f
+                    float vig = 1f - 0.35f*(vx*vx + vy*vy)
+                    r *= vig; g *= vig; b *= vig
+                    int ri = Math.max(0, Math.min(255, (int) r))
+                    int gi = Math.max(0, Math.min(255, (int) g))
+                    int bi = Math.max(0, Math.min(255, (int) b))
+                    img.setRGB(x, y, (255 << 24) | (ri << 16) | (gi << 8) | bi)
                 }
-                g.drawImage(img, 0, 0, null)
             }
+            javax.imageio.ImageIO.write(img, "png", f)
+        }
+        (0..5).each { int face ->
+            savePano("assets/minecraft/textures/gui/title/background/panorama_${face}.png".toString(), face)
         }
         writeAlways("assets/minecraft/texts/splashes.txt",
                 "Две судьбы адамантия!\nСтихийный или Совершенный?\nВыбери свой путь!\nAdamantium!\nTwo paths, one metal!\nElemental or Perfect?\nForged in adamantium!\n")
 
-        logger.lifecycle("Adamantium: assets & recipes generated (v2).")
+        logger.lifecycle("Adamantium: assets & recipes generated (v3).")
     }
 }
