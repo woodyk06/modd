@@ -93,7 +93,7 @@ public final class ElementalMagic {
             Item held = event.getItemStack().getItem();
             int element = held == FIRE_ARTIFACT ? 0 : held == ICE_ARTIFACT ? 1 : held == LIGHTNING_ARTIFACT ? 2 : held == NATURE_ARTIFACT ? 3 : -1;
             if (element < 0 || p.level.isClientSide) return;
-            event.setCancellationResult(ActionResult.SUCCESS);
+            event.setCancellationResult(ActionResult.success(event.getWorld().isRemote));
             event.setCanceled(true);
             net.minecraft.nbt.CompoundNBT root = p.getPersistentData().getCompound(PlayerEntity.PERSISTED_NBT_TAG);
             net.minecraft.nbt.CompoundNBT data = root.getCompound(ROOT);
@@ -123,7 +123,7 @@ public final class ElementalMagic {
         private static void castAbility(PlayerEntity p, int element, int ability) {
             World w = p.level;
             AxisAlignedBB area = p.getBoundingBox().inflate(ability == 3 ? 6.0D : 4.0D);
-            List<LivingEntity> targets = w.getEntitiesOfClass(LivingEntity.class, area, e -> e != p && e.isAlive() && p.hasLineOfSight(e));
+            List<LivingEntity> targets = w.getEntitiesOfClass(LivingEntity.class, area, e -> e != p && e.isAlive() && p.canSee(e));
             for (LivingEntity target : targets) {
                 if (element == 0) {
                     if (ability == 0 || ability == 3) { target.hurt(net.minecraft.util.DamageSource.playerAttack(p), ability == 3 ? 7.0F : 4.0F); target.setSecondsOnFire(ability == 3 ? 5 : 3); }
