@@ -17,5 +17,9 @@
   "item.adamantium.reinforced_pickaxe": "Усиленная адамантиевая кирка",
   "item.adamantium.reinforced_axe": "Усиленный адамантиевый топор",
   "item.adamantium.reinforced_shovel": "Усиленная адамантиевая лопата",
-  "item.adamantium.reinforced_hoe": "Усиленная адамантиевая мотыга"
+  "item.adamantium.reinforced_hoe": "Усиленная адамантиевая мотыга",
+  "block.adamantium.accelerator": "Ускоритель верстака",
+  "item.adamantium.faceless_stone": "Безликий камень",
+  "item.adamantium.dark_demon_spawn_egg": "Яйцо призыва демона тьмы",
+  "entity.adamantium.dark_demon": "Демон тьмы"
 }
