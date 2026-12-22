@@ -54,8 +54,8 @@ tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
 
-// ================= АВТО-ГЕНЕРАТОР РЕСУРСОВ =================
-processResources {
+// generate assets
+tasks.named('processResources').configure {
     outputs.upToDateWhen { false }
     doLast {
         def out = outputs.files.singleFile
