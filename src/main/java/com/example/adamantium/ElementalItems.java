@@ -1,4 +1,4 @@
-package com.example.adamantium.elemental;
+package com.example.adamantium;
 
 import com.example.adamantium.AdamantiumMod;
 import net.minecraft.inventory.EquipmentSlotType;
