@@ -1,4 +1,4 @@
-package com.example.adamantium.elemental;
+package com.example.adamantium;
 
 import net.minecraft.item.IItemTier;
 import net.minecraft.item.crafting.Ingredient;
