@@ -6,7 +6,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
 
-version = '2.9.0-alpha'
+version = '3.5.0-alpha'
 group = 'com.example.adamantium'
 archivesBaseName = 'Adamantium-Forge-1.16.5'
 
@@ -48,9 +48,265 @@ jar {
     }
 }
 
-
 jar.finalizedBy('reobfJar')
 
 tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
+}
+
+// ================= АВТО-ГЕНЕРАТОР РЕСУРСОВ =================
+processResources {
+    outputs.upToDateWhen { false }
+    doLast {
+        def out = outputs.files.singleFile
+        def writeIfMissing = { String rel, String text ->
+            def f = new File(out, rel)
+            if (!f.exists()) {
+                f.parentFile.mkdirs()
+                f.text = text
+            }
+        }
+        def drawPng = { String rel, int w, int h, Closure c ->
+            def f = new File(out, rel)
+            if (f.exists()) return
+            f.parentFile.mkdirs()
+            def img = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def g = img.createGraphics()
+            c.call(g, w, h)
+            g.dispose()
+            javax.imageio.ImageIO.write(img, "png", f)
+        }
+        def col = { int r, int gr, int b -> new java.awt.Color(r, gr, b) }
+        def pad6 = { List<String> rows ->
+            (0..<6).collect { int i ->
+                String s = i < rows.size() ? rows[i] : ""
+                while (s.length() < 6) s += " "
+                if (s.length() > 6) s = s.substring(0, 6)
+                s
+            }
+        }
+        def writeBig = { String name, String result, int count, List<String> rows, Map<String, String> keys ->
+            def keyMap = keys.collectEntries { k, v -> [(k): [item: v]] }
+            def obj = [type: "adamantium:big", pattern: pad6(rows), key: keyMap, result: [item: result, count: count]]
+            writeIfMissing("data/adamantium/recipes/${name}.json", groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(obj)))
+        }
+        def writeShaped = { String name, String result, int count, List<String> rows, Map<String, String> keys ->
+            def keyMap = keys.collectEntries { k, v -> [(k): [item: v]] }
+            def obj = [type: "minecraft:crafting_shaped", pattern: rows, key: keyMap, result: [item: result, count: count]]
+            writeIfMissing("data/adamantium/recipes/${name}.json", groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(obj)))
+        }
+
+        // ---- РЕЦЕПТЫ ----
+        writeBig("improved_adamantium_ingot", "adamantium:improved_adamantium_ingot", 1,
+                ["  AAA ", " A D A ", "  AAA "], [A: "adamantium:adamantium_ingot", D: "minecraft:diamond_block"])
+        writeBig("elemental_adamantium_ingot", "adamantium:elemental_adamantium_ingot", 1,
+                [" F  N ", "  EE  ", " I  S ", "  C   "],
+                [F: "adamantium:fire_crystal", I: "adamantium:ice_crystal", S: "adamantium:storm_crystal",
+                 N: "adamantium:nature_crystal", E: "adamantium:improved_adamantium_ingot", C: "adamantium:elemental_core"])
+        writeBig("fire_crystal", "adamantium:fire_crystal", 1,
+                ["  B   ", " B A B ", "  B   "], [A: "adamantium:adamantium_ingot", B: "minecraft:blaze_powder"])
+        writeBig("ice_crystal", "adamantium:ice_crystal", 1,
+                ["  B   ", " B A B ", "  B   "], [A: "adamantium:adamantium_ingot", B: "minecraft:snowball"])
+        writeBig("storm_crystal", "adamantium:storm_crystal", 1,
+                ["  B   ", " B A B ", "  B   "], [A: "adamantium:adamantium_ingot", B: "minecraft:gunpowder"])
+        writeBig("nature_crystal", "adamantium:nature_crystal", 1,
+                ["  B   ", " B A B ", "  B   "], [A: "adamantium:adamantium_ingot", B: "minecraft:oak_sapling"])
+        writeBig("elemental_core", "adamantium:elemental_core", 1,
+                [" A  C ", "  E   ", " B  D "],
+                [A: "adamantium:fire_crystal", B: "adamantium:ice_crystal", C: "adamantium:storm_crystal",
+                 D: "adamantium:nature_crystal", E: "minecraft:diamond_block"])
+        writeBig("elemental_dust", "adamantium:elemental_dust", 1,
+                ["  A   ", "  B   ", "  C   "],
+                [A: "adamantium:adamantium_ingot", B: "minecraft:redstone", C: "minecraft:glowstone_dust"])
+        writeBig("perfect_elemental_crystal", "adamantium:perfect_elemental_crystal", 1,
+                [" AAAA ", " A D A ", " AAAA "], [A: "adamantium:elemental_adamantium_ingot", D: "minecraft:diamond_block"])
+
+        ['fire', 'ice', 'storm', 'nature'].each { String e ->
+            writeBig("${e}_sword", "adamantium:${e}_sword", 1,
+                    ["  E   ", "  E   ", "  S   "], [E: "adamantium:elemental_adamantium_ingot", S: "minecraft:stick"])
+            writeBig("${e}_helmet", "adamantium:${e}_helmet", 1,
+                    ["  EEE ", "  E E "], [E: "adamantium:elemental_adamantium_ingot"])
+            writeBig("${e}_chestplate", "adamantium:${e}_chestplate", 1,
+                    ["  E E ", "  EEE ", "  EEE "], [E: "adamantium:elemental_adamantium_ingot"])
+            writeBig("${e}_leggings", "adamantium:${e}_leggings", 1,
+                    ["  EEE ", "  E E ", "  E E "], [E: "adamantium:elemental_adamantium_ingot"])
+            writeBig("${e}_boots", "adamantium:${e}_boots", 1,
+                    ["  E E ", "  E E "], [E: "adamantium:elemental_adamantium_ingot"])
+        }
+
+        // базовые рецепты (добавятся, только если их нет)
+        writeShaped("adamantium_sword", "adamantium:adamantium_sword", 1,
+                ["A", "A", "S"], [A: "adamantium:adamantium_ingot", S: "minecraft:stick"])
+        writeShaped("adamantium_pickaxe", "adamantium:adamantium_pickaxe", 1,
+                ["AAA", " S ", " S "], [A: "adamantium:adamantium_ingot", S: "minecraft:stick"])
+        writeShaped("adamantium_axe", "adamantium:adamantium_axe", 1,
+                ["AA", "AS", " S"], [A: "adamantium:adamantium_ingot", S: "minecraft:stick"])
+        writeShaped("adamantium_shovel", "adamantium:adamantium_shovel", 1,
+                ["A", "S", "S"], [A: "adamantium:adamantium_ingot", S: "minecraft:stick"])
+        writeShaped("adamantium_hoe", "adamantium:adamantium_hoe", 1,
+                ["AA", " S", " S"], [A: "adamantium:adamantium_ingot", S: "minecraft:stick"])
+        writeShaped("adamantium_helmet", "adamantium:adamantium_helmet", 1,
+                ["AAA", "A A"], [A: "adamantium:adamantium_ingot"])
+        writeShaped("adamantium_chestplate", "adamantium:adamantium_chestplate", 1,
+                ["A A", "AAA", "AAA"], [A: "adamantium:adamantium_ingot"])
+        writeShaped("adamantium_leggings", "adamantium:adamantium_leggings", 1,
+                ["AAA", "A A", "A A"], [A: "adamantium:adamantium_ingot"])
+        writeShaped("adamantium_boots", "adamantium:adamantium_boots", 1,
+                ["A A", "A A"], [A: "adamantium:adamantium_ingot"])
+        writeShaped("big_table", "adamantium:big_table", 1,
+                ["AAA", "ACA", "AAA"], [A: "adamantium:adamantium_ingot", C: "minecraft:crafting_table"])
+        writeShaped("accelerator", "adamantium:accelerator", 1,
+                ["AAA", "ASA", "AAA"], [A: "adamantium:adamantium_ingot", S: "minecraft:stone"])
+
+        // ---- МОДЕЛИ, ТЕКСТУРЫ, ЯЗЫК ----
+        def baseItems = ['adamantium_ingot','adamantium_sword','adamantium_pickaxe','adamantium_axe','adamantium_shovel','adamantium_hoe',
+                         'adamantium_helmet','adamantium_chestplate','adamantium_leggings','adamantium_boots']
+        def blocks = ['adamantium_ore', 'big_table', 'accelerator']
+        def reinforced = ['reinforced_sword','reinforced_pickaxe','reinforced_axe','reinforced_shovel','reinforced_hoe']
+        def elemMaterials = ['improved_adamantium_ingot','fire_crystal','ice_crystal','storm_crystal','nature_crystal',
+                             'elemental_core','elemental_dust','elemental_adamantium_ingot','perfect_elemental_crystal']
+        def elemNames = ['fire', 'ice', 'storm', 'nature']
+        def elemColors = [fire: col(240,60,30), ice: col(90,200,255), storm: col(180,130,255), nature: col(80,200,70)]
+        def elemWeapons = []
+        def elemArmor = []
+        elemNames.each { String e ->
+            elemWeapons << "${e}_sword"
+            ['helmet','chestplate','leggings','boots'].each { s -> elemArmor << "${e}_${s}" }
+        }
+        def allItems = baseItems + reinforced + elemMaterials + elemWeapons + elemArmor
+
+        def colorFor = { String id ->
+            if (id.startsWith("fire_")) return elemColors.fire
+            if (id.startsWith("ice_")) return elemColors.ice
+            if (id.startsWith("storm_")) return elemColors.storm
+            if (id.startsWith("nature_")) return elemColors.nature
+            if (id.startsWith("reinforced_")) return col(255,180,40)
+            if (id.contains("elemental")) return col(200,140,255)
+            return col(230,120,20)
+        }
+
+        // Блоки: blockstates + model + texture
+        blocks.each { String b ->
+            writeIfMissing("assets/adamantium/blockstates/${b}.json",
+                    groovy.json.JsonOutput.toJson([variants: ["": [model: "adamantium:block/${b}"]]]))
+            writeIfMissing("assets/adamantium/models/block/${b}.json",
+                    groovy.json.JsonOutput.toJson([parent: "block/cube_all", textures: [all: "adamantium:block/${b}"]]))
+            writeIfMissing("assets/adamantium/models/item/${b}.json",
+                    groovy.json.JsonOutput.toJson([parent: "adamantium:block/${b}"]))
+            drawPng("assets/adamantium/textures/block/${b}.png", 16, 16) { g, w, h ->
+                if (b == 'adamantium_ore') {
+                    g.setColor(col(110,110,110)); g.fillRect(0,0,16,16)
+                    g.setColor(col(230,120,20))
+                    [[2,3],[9,2],[5,8],[11,9],[3,12],[12,13],[7,12]].each { p -> g.fillRect(p[0],p[1],2,2) }
+                } else if (b == 'big_table') {
+                    g.setColor(col(90,60,30)); g.fillRect(0,0,16,16)
+                    g.setColor(col(230,120,20)); g.drawRect(1,1,13,13); g.drawLine(1,8,14,8); g.drawLine(8,1,8,14)
+                } else {
+                    g.setColor(col(50,50,60)); g.fillRect(0,0,16,16)
+                    g.setColor(col(80,220,255)); g.fillOval(4,4,8,8); g.setColor(col(255,200,50)); g.fillRect(7,2,2,12)
+                }
+            }
+        }
+
+        // Предметы: модели и текстуры
+        allItems.each { String id ->
+            writeIfMissing("assets/adamantium/models/item/${id}.json",
+                    groovy.json.JsonOutput.toJson([parent: "item/generated", textures: [layer0: "adamantium:item/${id}"]]))
+            drawPng("assets/adamantium/textures/item/${id}.png", 16, 16) { g, w, h ->
+                def c = colorFor(id)
+                def dark = new java.awt.Color(Math.max(0,c.red-70), Math.max(0,c.green-70), Math.max(0,c.blue-70))
+                if (id.endsWith("_sword")) {
+                    g.setColor(col(110,70,30)); g.fillRect(3,11,2,4)
+                    g.setColor(c); g.fillRect(4,2,2,9)
+                    g.setColor(dark); g.fillRect(5,2,1,9)
+                } else if (id.contains("_pickaxe") || id.contains("_axe") || id.contains("_shovel") || id.contains("_hoe")) {
+                    g.setColor(col(110,70,30)); g.fillRect(7,7,2,8)
+                    g.setColor(c)
+                    if (id.contains("pickaxe")) { g.fillRect(4,3,8,2); g.fillRect(2,5,2,2); g.fillRect(12,5,2,2) }
+                    else if (id.contains("axe")) { g.fillRect(4,3,7,5) }
+                    else if (id.contains("shovel")) { g.fillRect(6,2,4,5) }
+                    else { g.fillRect(4,3,8,2); g.fillRect(4,5,2,2) }
+                } else if (id.endsWith("_helmet")) {
+                    g.setColor(c); g.fillRect(3,3,10,7); g.setColor(col(0,0,0,0)); g.fillRect(5,6,6,4)
+                } else if (id.endsWith("_chestplate")) {
+                    g.setColor(c); g.fillRect(3,3,10,10); g.setColor(dark); g.fillRect(6,3,4,3)
+                } else if (id.endsWith("_leggings")) {
+                    g.setColor(c); g.fillRect(4,2,8,5); g.fillRect(4,7,3,7); g.fillRect(9,7,3,7)
+                } else if (id.endsWith("_boots")) {
+                    g.setColor(c); g.fillRect(3,9,4,5); g.fillRect(9,9,4,5)
+                } else if (id.contains("crystal")) {
+                    g.setColor(c); g.fillPolygon([8,13,8,3] as int[], [2,8,14,8] as int[], 4)
+                    g.setColor(col(255,255,255,180)); g.fillRect(7,5,2,5)
+                } else if (id.contains("ingot")) {
+                    g.setColor(c); g.fillPolygon([3,13,11,5] as int[], [5,5,11,11] as int[], 4)
+                    g.setColor(col(255,255,255,140)); g.drawLine(5,6,11,6)
+                } else {
+                    g.setColor(c); g.fillOval(3,3,10,10)
+                    g.setColor(col(255,255,255,160)); g.fillRect(6,5,3,3)
+                }
+            }
+        }
+
+        // Слои брони (чтобы надетые комплекты были цветными)
+        def armorLayers = [adamantium: col(230,120,20)] + elemColors.collectEntries { k, v -> ["elemental_${k}".toString(): v] }
+        armorLayers.each { String matName, java.awt.Color c ->
+            [1,2].each { int layer ->
+                drawPng("assets/adamantium/textures/models/armor/${matName}_layer_${layer}.png", 64, 32) { g, w, h ->
+                    g.setColor(c); g.fillRect(0,0,64,32)
+                    g.setColor(new java.awt.Color(Math.max(0,c.red-60), Math.max(0,c.green-60), Math.max(0,c.blue-60)))
+                    g.drawRect(0,0,31,15); g.drawRect(0,16,15,15); g.drawRect(16,16,23,15); g.drawRect(40,16,23,15)
+                }
+            }
+        }
+
+        // Локализация (RU + EN)
+        ['en_us','ru_ru'].each { String lang ->
+            def f = new File(out, "assets/adamantium/lang/${lang}.json")
+            def map = f.exists() ? new groovy.json.JsonSlurper().parse(f) as Map : [:]
+            map.putIfAbsent("itemGroup.adamantium", lang == "ru_ru" ? "Адамантий" : "Adamantium")
+            allItems.each { String id ->
+                def nice = id.split('_').collect { it.capitalize() }.join(' ')
+                map.putIfAbsent("item.adamantium.${id}", nice)
+            }
+            blocks.each { String id ->
+                def nice = id.split('_').collect { it.capitalize() }.join(' ')
+                map.putIfAbsent("block.adamantium.${id}", nice)
+            }
+            f.parentFile.mkdirs()
+            f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map))
+        }
+
+        // ---- ЗАСТАВКА ГЛАВНОГО МЕНЮ ----
+        (0..5).each { int face ->
+            drawPng("assets/minecraft/textures/gui/title/background/panorama_${face}.png", 256, 256) { g, w, h ->
+                g.setPaint(new java.awt.GradientPaint(0, 0, col(5,10,30), 0, 256, col(25,90,150)))
+                g.fillRect(0, 0, 256, 256)
+                // звёзды
+                g.setColor(col(255,255,255))
+                (0..40).each { i ->
+                    int sx = (i * 73 + face * 31) % 256
+                    int sy = (i * 37 + face * 17) % 140
+                    g.fillRect(sx, sy, 1, 1)
+                }
+                // аврора
+                g.setColor(new java.awt.Color(60, 255, 200, 70))
+                g.fillPolygon([0, 80+face*10, 170, 256] as int[], [90, 40+face*5, 70, 110] as int[], 4)
+                g.setColor(new java.awt.Color(80, 180, 255, 60))
+                g.fillPolygon([0, 120, 210-face*8, 256] as int[], [130, 80, 100, 140] as int[], 4)
+                // горы
+                g.setColor(col(10,14,26))
+                g.fillPolygon([0, 50, 110, 180, 256] as int[], [200, 150, 185, 145, 205] as int[], 5)
+                // кристаллы
+                g.setColor(col(240,130,30))
+                [[40,190],[100,175],[160,180],[210,195]].each { p ->
+                    int cx = p[0], cy = p[1]
+                    g.fillPolygon([cx,cx+6,cx+12] as int[], [cy,cy-28,cy] as int[], 3)
+                }
+            }
+        }
+        writeIfMissing("assets/minecraft/texts/splashes.txt",
+                "Две судьбы адамантия!\nСтихийный или Совершенный?\nВыбери свой путь!\nAdamantium!\nTwo paths, one metal!\nElemental or Perfect?\nForged in adamantium!\n")
+
+        logger.lifecycle("Adamantium: assets & recipes generated.")
+    }
 }
