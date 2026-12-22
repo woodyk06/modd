@@ -1,0 +1,22 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "AAAAAA",
+    "AA  AA",
+    "A    A",
+    "  T   ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "T": {
+      "item": "adamantium:adamantium_pickaxe"
+    }
+  },
+  "result": {
+    "item": "adamantium:reinforced_pickaxe"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "    AA",
+    "   AAA",
+    "A AAA ",
+    "AAAA  ",
+    " AA   ",
+    "S AA  "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "S": {
+      "item": "adamantium:adamantium_sword"
+    }
+  },
+  "result": {
+    "item": "adamantium:reinforced_sword"
+  }
+}

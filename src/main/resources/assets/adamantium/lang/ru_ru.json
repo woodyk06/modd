@@ -10,5 +10,12 @@
   "item.adamantium.adamantium_chestplate": "Адамантиевый нагрудник",
   "item.adamantium.adamantium_leggings": "Адамантиевые поножи",
   "item.adamantium.adamantium_boots": "Адамантиевые ботинки",
-  "itemGroup.adamantium": "Адамантий"
+  "itemGroup.adamantium": "Адамантий",
+  "block.adamantium.big_table": "Верстак 6×6",
+  "item.adamantium.reinforced_sword": "Усиленный адамантиевый меч",
+  "container.adamantium.big_table": "Верстак 6×6",
+  "item.adamantium.reinforced_pickaxe": "Усиленная адамантиевая кирка",
+  "item.adamantium.reinforced_axe": "Усиленный адамантиевый топор",
+  "item.adamantium.reinforced_shovel": "Усиленная адамантиевая лопата",
+  "item.adamantium.reinforced_hoe": "Усиленная адамантиевая мотыга"
 }

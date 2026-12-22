@@ -10,5 +10,12 @@
   "item.adamantium.adamantium_chestplate": "Adamantium Chestplate",
   "item.adamantium.adamantium_leggings": "Adamantium Leggings",
   "item.adamantium.adamantium_boots": "Adamantium Boots",
-  "itemGroup.adamantium": "Adamantium"
+  "itemGroup.adamantium": "Adamantium",
+  "block.adamantium.big_table": "6x6 Crafting Table",
+  "item.adamantium.reinforced_sword": "Reinforced Adamantium Sword",
+  "container.adamantium.big_table": "6x6 Crafting",
+  "item.adamantium.reinforced_pickaxe": "Reinforced Adamantium Pickaxe",
+  "item.adamantium.reinforced_axe": "Reinforced Adamantium Axe",
+  "item.adamantium.reinforced_shovel": "Reinforced Adamantium Shovel",
+  "item.adamantium.reinforced_hoe": "Reinforced Adamantium Hoe"
 }
