@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "adamantium:adamantium_ore"
+  },
+  "result": "adamantium:adamantium_ingot",
+  "experience": 1.0,
+  "cookingtime": 200
+}
