@@ -31,8 +31,9 @@ public class BigScreen extends ContainerScreen<BigContainer> {
         fill(stack, 118, 86, 170, 94, 0xFF373737);
         fill(stack, 119, 87, 119 + 50 * progress / BigTableTile.CRAFT_TICKS, 93, 0xFFF07A1E);
         if (progress > 0) {
-            int seconds = (BigTableTile.CRAFT_TICKS - progress + 19) / 20;
+            int seconds = (BigTableTile.CRAFT_TICKS - progress) / (20 * menu.getSpeed()) + 1;
             font.draw(stack, String.format("%d:%02d", seconds / 60, seconds % 60), 133, 98, 0x404040);
+            if (menu.getSpeed() > 1) font.draw(stack, "x" + menu.getSpeed(), 137, 109, 0xC4461A);
         }
     }
 

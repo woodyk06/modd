@@ -17,7 +17,7 @@ public class BigContainer extends Container {
     private final IWorldPosCallable access;
 
     public BigContainer(int id, PlayerInventory inv) {
-        this(id, inv, new Inventory(37), new IntArray(1), IWorldPosCallable.NULL);
+        this(id, inv, new Inventory(37), new IntArray(2), IWorldPosCallable.NULL);
     }
 
     public BigContainer(int id, PlayerInventory inv, IInventory table, IIntArray data, IWorldPosCallable access) {
@@ -51,6 +51,10 @@ public class BigContainer extends Container {
 
     public int getProgress() {
         return data.get(0);
+    }
+
+    public int getSpeed() {
+        return Math.max(1, data.get(1));
     }
 
     @Override

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "ASA",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "S": {
+      "item": "adamantium:faceless_stone"
+    }
+  },
+  "result": {
+    "item": "adamantium:accelerator"
+  }
+}

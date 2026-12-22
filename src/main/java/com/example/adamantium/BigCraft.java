@@ -65,6 +65,13 @@ public class BigCraft {
             () -> new HoeItem(REINFORCED_TIER, -3, 0.0F,
                     new Item.Properties().tab(AdamantiumMod.TAB)));
 
+    public static final RegistryObject<Block> ACCELERATOR = AdamantiumMod.BLOCKS.register("accelerator",
+            () -> new Block(AbstractBlock.Properties.of(Material.METAL)
+                    .strength(4.0F, 6.0F).sound(SoundType.METAL).lightLevel(state -> 10)
+                    .harvestTool(ToolType.PICKAXE).harvestLevel(1)));
+    public static final RegistryObject<Item> ACCELERATOR_ITEM = AdamantiumMod.ITEMS.register("accelerator",
+            () -> new BlockItem(ACCELERATOR.get(), new Item.Properties().tab(AdamantiumMod.TAB)));
+
     public static final RegistryObject<ContainerType<BigContainer>> CONTAINER = CONTAINERS.register("big_table",
             () -> IForgeContainerType.create((id, inv, data) -> new BigContainer(id, inv)));
     public static final RegistryObject<IRecipeSerializer<BigRecipe>> SERIALIZER =
