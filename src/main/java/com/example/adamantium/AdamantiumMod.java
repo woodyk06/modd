@@ -1,6 +1,5 @@
 package com.example.adamantium;
 
-import com.example.adamantium.elemental.ElementalItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.OreBlock;
@@ -89,7 +88,6 @@ public class AdamantiumMod {
         BigCraft.register(bus);
         Demon.register(bus);
         GuideBook.register();
-        ElementalItems.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
