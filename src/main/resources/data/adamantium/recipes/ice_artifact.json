@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " I ",
+    "ICI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "adamantium:ice_shard"
+    },
+    "C": {
+      "item": "adamantium:elemental_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:ice_artifact"
+  }
+}

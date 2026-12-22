@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "CRC",
+    "RBR",
+    "CRC"
+  ],
+  "key": {
+    "C": {
+      "item": "adamantium:magic_crystal"
+    },
+    "R": {
+      "item": "adamantium:ancient_rune"
+    },
+    "B": {
+      "item": "minecraft:enchanting_table"
+    }
+  },
+  "result": {
+    "item": "adamantium:magic_altar"
+  }
+}

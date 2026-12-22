@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "A A",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:lightning_shard"
+    }
+  },
+  "result": {
+    "item": "adamantium:lightning_leggings"
+  }
+}

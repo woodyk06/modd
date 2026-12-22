@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " L ",
+    "LCL",
+    " L "
+  ],
+  "key": {
+    "L": {
+      "item": "adamantium:lightning_shard"
+    },
+    "C": {
+      "item": "adamantium:elemental_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:lightning_artifact"
+  }
+}

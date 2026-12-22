@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "FCF",
+    " F "
+  ],
+  "key": {
+    "F": {
+      "item": "adamantium:fire_shard"
+    },
+    "C": {
+      "item": "adamantium:elemental_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:fire_artifact"
+  }
+}

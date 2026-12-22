@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " N ",
+    "NCN",
+    " N "
+  ],
+  "key": {
+    "N": {
+      "item": "adamantium:nature_shard"
+    },
+    "C": {
+      "item": "adamantium:elemental_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:nature_artifact"
+  }
+}
