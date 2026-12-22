@@ -522,10 +522,13 @@ tasks.named('processResources').configure {
         }
 
         // ---- SMOOTH 512x512 NIGHT PANORAMA (if missing) ----
-        def noise = { float x, float y, int seed ->
-            float v = (float) Math.sin(x * 1.7f + seed * 0.13f) * (float) Math.cos(y * 1.3f + seed * 0.29f)
-            v += 0.5f * (float) Math.sin(x * 3.9f - y * 2.7f + seed)
-            v += 0.25f * (float) Math.cos(x * 8.1f + y * 7.3f - seed * 0.7f)
+                def noise = { a, b, seed ->
+            float x = ((Number) a).floatValue()
+            float y = ((Number) b).floatValue()
+            int s = ((Number) seed).intValue()
+            float v = (float) Math.sin(x * 1.7f + s * 0.13f) * (float) Math.cos(y * 1.3f + s * 0.29f)
+            v += 0.5f * (float) Math.sin(x * 3.9f - y * 2.7f + s)
+            v += 0.25f * (float) Math.cos(x * 8.1f + y * 7.3f - s * 0.7f)
             v * 0.4f
         }
         (0..5).each { int face ->
