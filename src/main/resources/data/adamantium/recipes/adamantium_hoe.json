@@ -1,9 +1,9 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "ADA",
-    " S ",
-    " S "
+    "AD",
+    " S",
+    " S"
   ],
   "key": {
     "A": {

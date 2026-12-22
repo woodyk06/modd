@@ -47,3 +47,6 @@ jar {
         ])
     }
 }
+
+
+jar.finalizedBy('reobfJar')

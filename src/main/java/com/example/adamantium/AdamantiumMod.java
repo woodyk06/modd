@@ -4,6 +4,8 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.OreBlock;
 import net.minecraft.item.*;
+import net.minecraft.item.crafting.Ingredient;
+import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GenerationStage;
@@ -76,16 +78,15 @@ public class AdamantiumMod {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         BLOCKS.register(bus);
         ITEMS.register(bus);
-        ForgeRegistries.BIOMES.getValues().forEach(b -> { });
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
     public static class WorldGen {
         private static final ConfiguredFeature<?, ?> ADAMANTIUM_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
-                        OreFeatureConfig.FillerBlockType.BASE_STONE,
+                        OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
-                        .range(16).square().count(1);
+                        .range(16).squared().count(1);
 
         @SubscribeEvent
         public static void onBiomeLoading(BiomeLoadingEvent event) {
