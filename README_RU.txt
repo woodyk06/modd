@@ -39,3 +39,9 @@ ADAMANTIUM — Forge 1.16.5 — версия 2.1.0-alpha
 - Forge 36.2.39
 - Java 8
 - mod id: adamantium
+
+Adamantium 3.3 — Наследие стихий
+
+Дополнение к v2.9: четыре артефакта стихий, четыре набора способностей с отдельными XP и перезарядками, магический алтарь, материалы, четыре стихийных комплекта брони с бонусами, четыре хранителя и редкие святилища. Старые игровые системы сохранены отдельными исходными классами; новая логика находится в дополнительных классах ElementalMagic, ElementalArmorMaterial, ElementalGuardianEntity, ElementalGuardians и ElementalShrines.
+
+Сборка: Java 8 + Gradle + ForgeGradle 5.1, Minecraft 1.16.5 Forge 36.2.39. Выполнить `gradle build`; готовый jar появится в `build/libs`.
