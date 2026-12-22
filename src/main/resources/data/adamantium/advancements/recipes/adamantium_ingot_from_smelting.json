@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "adamantium:adamantium_ingot_from_smelting"
+    ]
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:adamantium_ore"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "adamantium:adamantium_ingot_from_smelting"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has",
+      "known"
+    ]
+  ]
+}

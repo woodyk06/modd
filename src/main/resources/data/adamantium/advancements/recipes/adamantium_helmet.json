@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "rewards": {
+    "recipes": [
+      "adamantium:adamantium_helmet"
+    ]
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:adamantium_ingot"
+          }
+        ]
+      }
+    },
+    "known": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "adamantium:adamantium_helmet"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has",
+      "known"
+    ]
+  ]
+}

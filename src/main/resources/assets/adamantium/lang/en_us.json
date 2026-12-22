@@ -9,5 +9,6 @@
   "item.adamantium.adamantium_helmet": "Adamantium Helmet",
   "item.adamantium.adamantium_chestplate": "Adamantium Chestplate",
   "item.adamantium.adamantium_leggings": "Adamantium Leggings",
-  "item.adamantium.adamantium_boots": "Adamantium Boots"
+  "item.adamantium.adamantium_boots": "Adamantium Boots",
+  "itemGroup.adamantium": "Adamantium"
 }

@@ -2,15 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "A A",
-    "ADA",
+    "AAA",
     "AAA"
   ],
   "key": {
     "A": {
       "item": "adamantium:adamantium_ingot"
-    },
-    "D": {
-      "item": "minecraft:diamond"
     }
   },
   "result": {

@@ -27,6 +27,13 @@ import net.minecraftforge.fml.RegistryObject;
 public class AdamantiumMod {
     public static final String MOD_ID = "adamantium";
 
+    public static final ItemGroup TAB = new ItemGroup(MOD_ID) {
+        @Override
+        public ItemStack makeIcon() {
+            return new ItemStack(ADAMANTIUM_INGOT.get());
+        }
+    };
+
     public static final DeferredRegister<Block> BLOCKS =
             DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
     public static final DeferredRegister<Item> ITEMS =
@@ -37,10 +44,10 @@ public class AdamantiumMod {
                     .harvestTool(ToolType.PICKAXE).harvestLevel(2)));
 
     public static final RegistryObject<Item> ADAMANTIUM_ORE_ITEM = ITEMS.register("adamantium_ore",
-            () -> new BlockItem(ADAMANTIUM_ORE.get(), new Item.Properties().tab(ItemGroup.TAB_BUILDING_BLOCKS)));
+            () -> new BlockItem(ADAMANTIUM_ORE.get(), new Item.Properties().tab(TAB)));
 
     public static final RegistryObject<Item> ADAMANTIUM_INGOT = ITEMS.register("adamantium_ingot",
-            () -> new Item(new Item.Properties().tab(ItemGroup.TAB_MATERIALS)));
+            () -> new Item(new Item.Properties().tab(TAB)));
 
     public static final IItemTier ADAMANTIUM_TIER = new IItemTier() {
         public int getUses() { return 2000; }
@@ -54,15 +61,15 @@ public class AdamantiumMod {
     public static final IArmorMaterial ADAMANTIUM_ARMOR = new AdamantiumArmorMaterial();
 
     public static final RegistryObject<Item> ADAMANTIUM_SWORD = ITEMS.register("adamantium_sword",
-            () -> new SwordItem(ADAMANTIUM_TIER, 4, -2.4F, new Item.Properties().tab(ItemGroup.TAB_COMBAT)));
+            () -> new SwordItem(ADAMANTIUM_TIER, 4, -2.4F, new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> ADAMANTIUM_PICKAXE = ITEMS.register("adamantium_pickaxe",
-            () -> new PickaxeItem(ADAMANTIUM_TIER, 1, -2.8F, new Item.Properties().tab(ItemGroup.TAB_TOOLS)));
+            () -> new PickaxeItem(ADAMANTIUM_TIER, 1, -2.8F, new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> ADAMANTIUM_AXE = ITEMS.register("adamantium_axe",
-            () -> new AxeItem(ADAMANTIUM_TIER, 5.0F, -3.0F, new Item.Properties().tab(ItemGroup.TAB_TOOLS)));
+            () -> new AxeItem(ADAMANTIUM_TIER, 5.0F, -3.0F, new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> ADAMANTIUM_SHOVEL = ITEMS.register("adamantium_shovel",
-            () -> new ShovelItem(ADAMANTIUM_TIER, 1.5F, -3.0F, new Item.Properties().tab(ItemGroup.TAB_TOOLS)));
+            () -> new ShovelItem(ADAMANTIUM_TIER, 1.5F, -3.0F, new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> ADAMANTIUM_HOE = ITEMS.register("adamantium_hoe",
-            () -> new HoeItem(ADAMANTIUM_TIER, -3, 0.0F, new Item.Properties().tab(ItemGroup.TAB_TOOLS)));
+            () -> new HoeItem(ADAMANTIUM_TIER, -3, 0.0F, new Item.Properties().tab(TAB)));
 
     public static final RegistryObject<Item> ADAMANTIUM_HELMET = armor("adamantium_helmet", EquipmentSlotType.HEAD);
     public static final RegistryObject<Item> ADAMANTIUM_CHESTPLATE = armor("adamantium_chestplate", EquipmentSlotType.CHEST);
@@ -71,7 +78,7 @@ public class AdamantiumMod {
 
     private static RegistryObject<Item> armor(String name, EquipmentSlotType slot) {
         return ITEMS.register(name, () -> new ArmorItem(ADAMANTIUM_ARMOR, slot,
-                new Item.Properties().tab(ItemGroup.TAB_COMBAT)));
+                new Item.Properties().tab(TAB)));
     }
 
     public AdamantiumMod() {
