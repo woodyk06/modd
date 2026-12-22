@@ -22,7 +22,6 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.fml.RegistryObject;
-import com.example.adamantium.elemental.ElementalItems;
 
 
 @Mod(AdamantiumMod.MOD_ID)
