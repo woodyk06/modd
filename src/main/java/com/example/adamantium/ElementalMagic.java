@@ -12,7 +12,6 @@ import net.minecraft.item.Item;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.ActionResultType;
-import net.minecraft.util.Hand;
 import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraft.world.World;
@@ -39,13 +38,13 @@ public final class ElementalMagic {
 
     private static Item item(String id) {
         Item i = new Item(new Item.Properties().tab(AdamantiumMod.TAB));
-        i.setRegistryName(id);
+        i.setRegistryName(AdamantiumMod.MOD_ID, id);
         return i;
     }
 
     private static BlockItem blockItem(String id, Block b) {
         BlockItem i = new BlockItem(b, new Item.Properties().tab(AdamantiumMod.TAB));
-        i.setRegistryName(id);
+        i.setRegistryName(AdamantiumMod.MOD_ID, id);
         return i;
     }
 
