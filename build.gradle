@@ -267,13 +267,13 @@ tasks.named('processResources').configure {
             def map = f.exists() ? new groovy.json.JsonSlurper().parse(f) as Map : [:]
             map.putIfAbsent("itemGroup.adamantium", lang == "ru_ru" ? "Адамантий" : "Adamantium")
             allItems.each { String id ->
-                def nice = id.split('_').collect { it.capitalize() }.join(' ')
-                map.putIfAbsent("item.adamantium.${id}", nice)
-            }
-            blocks.each { String id ->
-                def nice = id.split('_').collect { it.capitalize() }.join(' ')
-                map.putIfAbsent("block.adamantium.${id}", nice)
-            }
+    def nice = id.split('_').collect { it.capitalize() }.join(' ')
+    map.putIfAbsent(("item.adamantium." + id).toString(), nice.toString())
+}
+blocks.each { String id ->
+    def nice = id.split('_').collect { it.capitalize() }.join(' ')
+    map.putIfAbsent(("block.adamantium." + id).toString(), nice.toString())
+}
             f.parentFile.mkdirs()
             f.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(map))
         }
