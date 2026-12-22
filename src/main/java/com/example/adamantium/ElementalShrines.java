@@ -33,9 +33,9 @@ public final class ElementalShrines {
     @Mod.EventBusSubscriber(modid = AdamantiumMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
     public static class ForgeEvents {
         @SubscribeEvent public static void biome(BiomeLoadingEvent event) {
-            if (event.getCategory() == net.minecraft.world.biome.Biome.Category.NETHER || event.getCategory() == net.minecraft.world.biome.Biome.Category.THEEND || event.getCategory() == net.minecraft.world.biome.Biome.Category.MUSHROOM) return;
-            ConfiguredFeature<?, ?> configured = SHRINE.configured(NoFeatureConfig.INSTANCE)
-                    .decorated(Placement.CHANCE.configured(new ChanceConfig(700)))
+        .decorated(Placement.CHANCE.configured(new ChanceConfig(700)))
+.decorated(Placement.SQUARE.configured(NoPlacementConfig.INSTANCE))
+.decorated(Placement.COUNT.configured(new FrequencyConfig(1)));
 .decorated(Placement.SQUARE.configured(NoPlacementConfig.INSTANCE))
 .decorated(Placement.COUNT.configured(NoPlacementConfig.INSTANCE));
             event.getGeneration().addFeature(GenerationStage.Decoration.SURFACE_STRUCTURES, configured);
