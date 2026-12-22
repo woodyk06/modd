@@ -2,7 +2,7 @@ buildscript {
     repositories { maven { url = 'https://maven.minecraftforge.net' }; mavenCentral() }
     dependencies { classpath 'net.minecraftforge.gradle:ForgeGradle:5.1.+' }
 }
-gradle --gradle-version 6.8.1
+
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
