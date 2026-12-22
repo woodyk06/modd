@@ -248,7 +248,9 @@ tasks.named('processResources').configure {
         }
 
         // Слои брони (чтобы надетые комплекты были цветными)
-        def armorLayers = [adamantium: col(230,120,20)] + elemColors.collectEntries { k, v -> ["elemental_${k}".toString(): v] }
+                def armorLayers = [:]
+        armorLayers.put('adamantium', col(230,120,20))
+        elemColors.each { k, v -> armorLayers.put('elemental_' + k, v) }
         armorLayers.each { String matName, java.awt.Color c ->
             [1,2].each { int layer ->
                 drawPng("assets/adamantium/textures/models/armor/${matName}_layer_${layer}.png", 64, 32) { g, w, h ->
