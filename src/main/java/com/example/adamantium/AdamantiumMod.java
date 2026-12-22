@@ -1,6 +1,5 @@
 package com.example.adamantium;
 
-import com.example.adamantium.elemental.ElementalItems;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.OreBlock;
