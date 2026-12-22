@@ -37,7 +37,7 @@ public final class ElementalGuardians {
         ElementalGuardianEntity guardian = (ElementalGuardianEntity) event.getEntityLiving();
         net.minecraft.item.Item shard = guardian.getType() == FIRE ? ElementalMagic.FIRE_SHARD : guardian.getType() == ICE ? ElementalMagic.ICE_SHARD : guardian.getType() == LIGHTNING ? ElementalMagic.LIGHTNING_SHARD : ElementalMagic.NATURE_SHARD;
         event.getDrops().add(new net.minecraft.entity.item.ItemEntity(guardian.level, guardian.getX(), guardian.getY(), guardian.getZ(), new ItemStack(shard, 1 + guardian.getRandom().nextInt(2))));
-        if (guardian.getRandom().nextFloat() < 0.25F) event.getDrops().add(new net.minecraft.entity.item.ItemEntity(guardian.level, guardian.getX(), guardian.getY(), guardian.getZ(), new ItemStack(ElementalMagic.ELEMENTAL_CORE)));
+        ElementalItems.ELEMENTAL_CORE.get()
     }
     }
     @SubscribeEvent public static void register(RegistryEvent.Register<EntityType<?>> event) {
