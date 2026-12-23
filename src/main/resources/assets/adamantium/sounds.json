@@ -18,5 +18,25 @@
     "sounds": [
       "adamantium:demon/death"
     ]
+  },
+  "item.reinforced.equip": {
+    "sounds": [
+      "adamantium:item/reinforced_equip"
+    ]
+  },
+  "item.perfect.equip": {
+    "sounds": [
+      "adamantium:item/perfect_equip"
+    ]
+  },
+  "item.absolute.equip": {
+    "sounds": [
+      "adamantium:item/absolute_equip"
+    ]
+  },
+  "block.absolute.craft": {
+    "sounds": [
+      "adamantium:block/absolute_craft"
+    ]
   }
 }
