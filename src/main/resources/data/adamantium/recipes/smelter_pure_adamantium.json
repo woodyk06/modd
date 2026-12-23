@@ -1,0 +1,11 @@
+{
+  "type": "adamantium:smelter",
+  "ingredient": {
+    "item": "adamantium:adamantium_ingot"
+  },
+  "count": 3,
+  "result": {
+    "item": "adamantium:pure_adamantium"
+  },
+  "time": 1200
+}
