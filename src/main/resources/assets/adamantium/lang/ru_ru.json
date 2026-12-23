@@ -79,5 +79,11 @@
   "advancements.adamantium.unbreakable.title": "Несокрушимый",
   "advancements.adamantium.unbreakable.description": "Соберите полный совершенный комплект",
   "advancements.adamantium.absolute_power.title": "Абсолютная мощь",
-  "advancements.adamantium.absolute_power.description": "Создайте абсолютный адамантий"
+  "advancements.adamantium.absolute_power.description": "Создайте абсолютный адамантий",
+  "entity.adamantium.adamantium_golem": "Адамантиевый голем",
+  "entity.adamantium.cave_guardian": "Страж пещер",
+  "item.adamantium.adamantium_golem_spawn_egg": "Яйцо призыва адамантиевого голема",
+  "item.adamantium.cave_guardian_spawn_egg": "Яйцо призыва стража пещер",
+  "block.adamantium.adamantium_bricks": "Адамантиевые кирпичи",
+  "block.adamantium.golem_lamp": "Лампа голема"
 }

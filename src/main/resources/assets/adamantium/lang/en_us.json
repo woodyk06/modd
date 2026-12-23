@@ -79,5 +79,11 @@
   "advancements.adamantium.unbreakable.title": "Unbreakable",
   "advancements.adamantium.unbreakable.description": "Get a full perfect set",
   "advancements.adamantium.absolute_power.title": "Absolute Power",
-  "advancements.adamantium.absolute_power.description": "Craft absolute adamantium"
+  "advancements.adamantium.absolute_power.description": "Craft absolute adamantium",
+  "entity.adamantium.adamantium_golem": "Adamantium Golem",
+  "entity.adamantium.cave_guardian": "Cave Guardian",
+  "item.adamantium.adamantium_golem_spawn_egg": "Adamantium Golem Spawn Egg",
+  "item.adamantium.cave_guardian_spawn_egg": "Cave Guardian Spawn Egg",
+  "block.adamantium.adamantium_bricks": "Adamantium Bricks",
+  "block.adamantium.golem_lamp": "Golem Lamp"
 }

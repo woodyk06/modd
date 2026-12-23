@@ -38,5 +38,55 @@
     "sounds": [
       "adamantium:block/absolute_craft"
     ]
+  },
+  "entity.adamantium_golem.ambient": {
+    "sounds": [
+      "adamantium:adamantium_golem/ambient"
+    ]
+  },
+  "entity.adamantium_golem.step": {
+    "sounds": [
+      "adamantium:adamantium_golem/step"
+    ]
+  },
+  "entity.adamantium_golem.hurt": {
+    "sounds": [
+      "adamantium:adamantium_golem/hurt"
+    ]
+  },
+  "entity.adamantium_golem.death": {
+    "sounds": [
+      "adamantium:adamantium_golem/death"
+    ]
+  },
+  "entity.adamantium_golem.attack": {
+    "sounds": [
+      "adamantium:adamantium_golem/attack"
+    ]
+  },
+  "entity.cave_guardian.ambient": {
+    "sounds": [
+      "adamantium:cave_guardian/ambient"
+    ]
+  },
+  "entity.cave_guardian.step": {
+    "sounds": [
+      "adamantium:cave_guardian/step"
+    ]
+  },
+  "entity.cave_guardian.hurt": {
+    "sounds": [
+      "adamantium:cave_guardian/hurt"
+    ]
+  },
+  "entity.cave_guardian.death": {
+    "sounds": [
+      "adamantium:cave_guardian/death"
+    ]
+  },
+  "entity.cave_guardian.attack": {
+    "sounds": [
+      "adamantium:cave_guardian/attack"
+    ]
   }
 }
