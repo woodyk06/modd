@@ -85,5 +85,17 @@
   "item.adamantium.adamantium_golem_spawn_egg": "Яйцо призыва адамантиевого голема",
   "item.adamantium.cave_guardian_spawn_egg": "Яйцо призыва стража пещер",
   "block.adamantium.adamantium_bricks": "Адамантиевые кирпичи",
-  "block.adamantium.golem_lamp": "Лампа голема"
+  "block.adamantium.golem_lamp": "Лампа голема",
+  "block.adamantium.smeltery": "Адамантиевая плавильня",
+  "container.adamantium.smelter": "Адамантиевая плавильня",
+  "path.adamantium.title": "Путь меча",
+  "path.adamantium.kills": "Убито мечом: %s",
+  "path.adamantium.next": "%s / %s",
+  "path.adamantium.done": "Путь пройден",
+  "path.adamantium.stage": "Стадия %s",
+  "path.adamantium.need": "Нужно убийств: %s",
+  "path.adamantium.bonus": "+%s%% урона мечом",
+  "path.adamantium.open": "Открыто",
+  "path.adamantium.locked": "Закрыто",
+  "path.adamantium.unlocked": "Открыта стадия %s!"
 }

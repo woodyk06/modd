@@ -1,0 +1,8 @@
+{
+  "parent": "block/orientable",
+  "textures": {
+    "top": "adamantium:block/smeltery_top",
+    "front": "adamantium:block/smeltery_front",
+    "side": "adamantium:block/smeltery_side"
+  }
+}

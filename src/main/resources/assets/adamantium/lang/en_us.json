@@ -85,5 +85,17 @@
   "item.adamantium.adamantium_golem_spawn_egg": "Adamantium Golem Spawn Egg",
   "item.adamantium.cave_guardian_spawn_egg": "Cave Guardian Spawn Egg",
   "block.adamantium.adamantium_bricks": "Adamantium Bricks",
-  "block.adamantium.golem_lamp": "Golem Lamp"
+  "block.adamantium.golem_lamp": "Golem Lamp",
+  "block.adamantium.smeltery": "Adamantium Smeltery",
+  "container.adamantium.smelter": "Adamantium Smeltery",
+  "path.adamantium.title": "Path of the Sword",
+  "path.adamantium.kills": "Sword kills: %s",
+  "path.adamantium.next": "%s / %s",
+  "path.adamantium.done": "Path complete",
+  "path.adamantium.stage": "Stage %s",
+  "path.adamantium.need": "Kills needed: %s",
+  "path.adamantium.bonus": "+%s%% sword damage",
+  "path.adamantium.open": "Unlocked",
+  "path.adamantium.locked": "Locked",
+  "path.adamantium.unlocked": "Stage %s unlocked!"
 }
