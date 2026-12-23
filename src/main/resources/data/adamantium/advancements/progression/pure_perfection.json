@@ -1,0 +1,32 @@
+{
+  "parent": "adamantium:progression/path_perfect",
+  "display": {
+    "icon": {
+      "item": "adamantium:perfect_adamantium_ingot"
+    },
+    "title": {
+      "translate": "advancements.adamantium.pure_perfection.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.pure_perfection.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "perfect_adamantium_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_adamantium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_adamantium_ingot"
+    ]
+  ]
+}

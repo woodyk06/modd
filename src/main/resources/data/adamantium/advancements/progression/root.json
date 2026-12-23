@@ -1,0 +1,28 @@
+{
+  "display": {
+    "icon": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "title": {
+      "translate": "advancements.adamantium.root.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.root.description"
+    },
+    "background": "minecraft:textures/block/stone.png",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:adamantium_ingot"
+          }
+        ]
+      }
+    }
+  }
+}

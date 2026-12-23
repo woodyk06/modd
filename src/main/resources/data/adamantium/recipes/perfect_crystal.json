@@ -1,0 +1,26 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  LL  ",
+    " LQQL ",
+    " LQDL ",
+    " LQQL ",
+    "  LL  ",
+    "      "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    }
+  },
+  "result": {
+    "item": "adamantium:perfect_crystal"
+  },
+  "time": 1200
+}

@@ -1,0 +1,30 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " AA   ",
+    " PCP  ",
+    " AKA  ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    },
+    "C": {
+      "item": "adamantium:perfect_crystal"
+    },
+    "K": {
+      "item": "adamantium:perfection_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:perfect_adamantium_ingot",
+    "count": 4
+  },
+  "time": 3000
+}

@@ -1,0 +1,120 @@
+{
+  "parent": "adamantium:progression/root",
+  "display": {
+    "icon": {
+      "item": "adamantium:reinforced_chestplate"
+    },
+    "title": {
+      "translate": "advancements.adamantium.new_stage.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.new_stage.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "reinforced_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_sword"
+          }
+        ]
+      }
+    },
+    "reinforced_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_pickaxe"
+          }
+        ]
+      }
+    },
+    "reinforced_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_axe"
+          }
+        ]
+      }
+    },
+    "reinforced_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_shovel"
+          }
+        ]
+      }
+    },
+    "reinforced_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_hoe"
+          }
+        ]
+      }
+    },
+    "reinforced_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_helmet"
+          }
+        ]
+      }
+    },
+    "reinforced_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_chestplate"
+          }
+        ]
+      }
+    },
+    "reinforced_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_leggings"
+          }
+        ]
+      }
+    },
+    "reinforced_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:reinforced_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "reinforced_sword",
+      "reinforced_pickaxe",
+      "reinforced_axe",
+      "reinforced_shovel",
+      "reinforced_hoe",
+      "reinforced_helmet",
+      "reinforced_chestplate",
+      "reinforced_leggings",
+      "reinforced_boots"
+    ]
+  ]
+}

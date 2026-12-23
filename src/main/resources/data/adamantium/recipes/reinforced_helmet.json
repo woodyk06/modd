@@ -1,0 +1,22 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " AAAA ",
+    "AA  AA",
+    "A T  A",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "T": {
+      "item": "adamantium:adamantium_helmet"
+    }
+  },
+  "result": {
+    "item": "adamantium:reinforced_helmet"
+  }
+}

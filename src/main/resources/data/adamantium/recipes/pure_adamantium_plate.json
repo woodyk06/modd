@@ -1,0 +1,20 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "PPP   ",
+    "PPP   ",
+    "      ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    }
+  },
+  "result": {
+    "item": "adamantium:pure_adamantium_plate"
+  },
+  "time": 1200
+}

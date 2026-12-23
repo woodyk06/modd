@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " XXX  ",
+    "   T  ",
+    "      ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:perfect_adamantium_ingot"
+    },
+    "T": {
+      "item": "adamantium:reinforced_hoe"
+    }
+  },
+  "result": {
+    "item": "adamantium:perfect_hoe"
+  },
+  "time": 7200
+}

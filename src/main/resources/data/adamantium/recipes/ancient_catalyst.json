@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  P   ",
+    " PNP  ",
+    "  P   ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    },
+    "N": {
+      "item": "minecraft:netherite_scrap"
+    }
+  },
+  "result": {
+    "item": "adamantium:ancient_catalyst"
+  },
+  "time": 1800
+}

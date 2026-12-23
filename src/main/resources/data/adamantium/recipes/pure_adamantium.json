@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  Q   ",
+    " QAQ  ",
+    "QAAAQ ",
+    " QAQ  ",
+    "  Q   ",
+    "      "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "result": {
+    "item": "adamantium:pure_adamantium"
+  },
+  "time": 1200
+}

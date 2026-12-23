@@ -1,0 +1,26 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " TET  ",
+    " EKE  ",
+    " TET  ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "T": {
+      "item": "adamantium:ancient_catalyst"
+    },
+    "E": {
+      "item": "adamantium:eternal_crystal"
+    },
+    "K": {
+      "item": "adamantium:perfected_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:absolute_core"
+  },
+  "time": 4800
+}

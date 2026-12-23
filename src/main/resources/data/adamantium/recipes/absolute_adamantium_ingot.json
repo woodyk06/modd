@@ -1,0 +1,27 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " III  ",
+    " LKL  ",
+    " ILI  ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "I": {
+      "item": "adamantium:refined_perfect_adamantium_ingot"
+    },
+    "K": {
+      "item": "adamantium:absolute_core"
+    },
+    "L": {
+      "item": "adamantium:pure_adamantium_plate"
+    }
+  },
+  "result": {
+    "item": "adamantium:absolute_adamantium_ingot",
+    "count": 6
+  },
+  "time": 6000
+}

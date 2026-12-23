@@ -1,0 +1,26 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " GGGG ",
+    " GCPG ",
+    " GPCG ",
+    " GGGG ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "C": {
+      "item": "adamantium:perfect_crystal"
+    },
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    }
+  },
+  "result": {
+    "item": "adamantium:perfection_core"
+  },
+  "time": 1800
+}

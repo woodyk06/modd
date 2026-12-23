@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " XXXX ",
+    " X  X ",
+    "  T   ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:refined_perfect_adamantium_ingot"
+    },
+    "T": {
+      "item": "adamantium:perfect_pickaxe"
+    }
+  },
+  "result": {
+    "item": "adamantium:refined_pickaxe"
+  },
+  "time": 12000
+}

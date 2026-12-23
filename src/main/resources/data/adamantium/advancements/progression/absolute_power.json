@@ -1,0 +1,131 @@
+{
+  "parent": "adamantium:progression/unbreakable",
+  "display": {
+    "icon": {
+      "item": "adamantium:absolute_sword"
+    },
+    "title": {
+      "translate": "advancements.adamantium.absolute_power.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.absolute_power.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "absolute_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_sword"
+          }
+        ]
+      }
+    },
+    "absolute_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_pickaxe"
+          }
+        ]
+      }
+    },
+    "absolute_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_axe"
+          }
+        ]
+      }
+    },
+    "absolute_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_shovel"
+          }
+        ]
+      }
+    },
+    "absolute_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_hoe"
+          }
+        ]
+      }
+    },
+    "absolute_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_helmet"
+          }
+        ]
+      }
+    },
+    "absolute_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_chestplate"
+          }
+        ]
+      }
+    },
+    "absolute_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_leggings"
+          }
+        ]
+      }
+    },
+    "absolute_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_boots"
+          }
+        ]
+      }
+    },
+    "absolute_adamantium_ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_adamantium_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "absolute_sword",
+      "absolute_pickaxe",
+      "absolute_axe",
+      "absolute_shovel",
+      "absolute_hoe",
+      "absolute_helmet",
+      "absolute_chestplate",
+      "absolute_leggings",
+      "absolute_boots",
+      "absolute_adamantium_ingot"
+    ]
+  ]
+}

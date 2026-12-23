@@ -1,0 +1,26 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  P   ",
+    " PRP  ",
+    " PNP  ",
+    "  P   ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    },
+    "R": {
+      "item": "adamantium:refined_perfect_crystal"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    }
+  },
+  "result": {
+    "item": "adamantium:eternal_crystal"
+  },
+  "time": 3600
+}

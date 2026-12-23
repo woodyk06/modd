@@ -1,0 +1,120 @@
+{
+  "parent": "adamantium:progression/new_stage",
+  "display": {
+    "icon": {
+      "item": "adamantium:perfect_adamantium_ingot"
+    },
+    "title": {
+      "translate": "advancements.adamantium.first_step.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.first_step.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "perfect_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_sword"
+          }
+        ]
+      }
+    },
+    "perfect_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_pickaxe"
+          }
+        ]
+      }
+    },
+    "perfect_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_axe"
+          }
+        ]
+      }
+    },
+    "perfect_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_shovel"
+          }
+        ]
+      }
+    },
+    "perfect_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_hoe"
+          }
+        ]
+      }
+    },
+    "perfect_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_helmet"
+          }
+        ]
+      }
+    },
+    "perfect_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_chestplate"
+          }
+        ]
+      }
+    },
+    "perfect_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_leggings"
+          }
+        ]
+      }
+    },
+    "perfect_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_sword",
+      "perfect_pickaxe",
+      "perfect_axe",
+      "perfect_shovel",
+      "perfect_hoe",
+      "perfect_helmet",
+      "perfect_chestplate",
+      "perfect_leggings",
+      "perfect_boots"
+    ]
+  ]
+}

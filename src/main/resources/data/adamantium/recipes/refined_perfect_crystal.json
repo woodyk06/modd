@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  D   ",
+    " DCD  ",
+    "  D   ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "adamantium:perfect_crystal"
+    }
+  },
+  "result": {
+    "item": "adamantium:refined_perfect_crystal"
+  },
+  "time": 2400
+}

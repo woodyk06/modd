@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " XX   ",
+    " XX   ",
+    "  T   ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:absolute_adamantium_ingot"
+    },
+    "T": {
+      "item": "adamantium:refined_axe"
+    }
+  },
+  "result": {
+    "item": "adamantium:absolute_axe"
+  },
+  "time": 24000
+}

@@ -1,0 +1,318 @@
+{
+  "parent": "adamantium:progression/new_stage",
+  "display": {
+    "icon": {
+      "item": "adamantium:perfect_sword"
+    },
+    "title": {
+      "translate": "advancements.adamantium.path_perfect.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.path_perfect.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "perfect_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_sword"
+          }
+        ]
+      }
+    },
+    "perfect_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_pickaxe"
+          }
+        ]
+      }
+    },
+    "perfect_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_axe"
+          }
+        ]
+      }
+    },
+    "perfect_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_shovel"
+          }
+        ]
+      }
+    },
+    "perfect_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_hoe"
+          }
+        ]
+      }
+    },
+    "perfect_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_helmet"
+          }
+        ]
+      }
+    },
+    "perfect_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_chestplate"
+          }
+        ]
+      }
+    },
+    "perfect_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_leggings"
+          }
+        ]
+      }
+    },
+    "perfect_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_boots"
+          }
+        ]
+      }
+    },
+    "refined_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_sword"
+          }
+        ]
+      }
+    },
+    "refined_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_pickaxe"
+          }
+        ]
+      }
+    },
+    "refined_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_axe"
+          }
+        ]
+      }
+    },
+    "refined_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_shovel"
+          }
+        ]
+      }
+    },
+    "refined_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_hoe"
+          }
+        ]
+      }
+    },
+    "refined_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_helmet"
+          }
+        ]
+      }
+    },
+    "refined_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_chestplate"
+          }
+        ]
+      }
+    },
+    "refined_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_leggings"
+          }
+        ]
+      }
+    },
+    "refined_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:refined_boots"
+          }
+        ]
+      }
+    },
+    "absolute_sword": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_sword"
+          }
+        ]
+      }
+    },
+    "absolute_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_pickaxe"
+          }
+        ]
+      }
+    },
+    "absolute_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_axe"
+          }
+        ]
+      }
+    },
+    "absolute_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_shovel"
+          }
+        ]
+      }
+    },
+    "absolute_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_hoe"
+          }
+        ]
+      }
+    },
+    "absolute_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_helmet"
+          }
+        ]
+      }
+    },
+    "absolute_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_chestplate"
+          }
+        ]
+      }
+    },
+    "absolute_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_leggings"
+          }
+        ]
+      }
+    },
+    "absolute_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:absolute_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_sword",
+      "perfect_pickaxe",
+      "perfect_axe",
+      "perfect_shovel",
+      "perfect_hoe",
+      "perfect_helmet",
+      "perfect_chestplate",
+      "perfect_leggings",
+      "perfect_boots",
+      "refined_sword",
+      "refined_pickaxe",
+      "refined_axe",
+      "refined_shovel",
+      "refined_hoe",
+      "refined_helmet",
+      "refined_chestplate",
+      "refined_leggings",
+      "refined_boots",
+      "absolute_sword",
+      "absolute_pickaxe",
+      "absolute_axe",
+      "absolute_shovel",
+      "absolute_hoe",
+      "absolute_helmet",
+      "absolute_chestplate",
+      "absolute_leggings",
+      "absolute_boots"
+    ]
+  ]
+}

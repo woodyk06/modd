@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    " TTT  ",
+    " TKT  ",
+    " TTT  ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "T": {
+      "item": "adamantium:ancient_catalyst"
+    },
+    "K": {
+      "item": "adamantium:perfection_core"
+    }
+  },
+  "result": {
+    "item": "adamantium:perfected_core"
+  },
+  "time": 2400
+}

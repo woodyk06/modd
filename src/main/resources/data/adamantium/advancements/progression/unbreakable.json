@@ -1,0 +1,71 @@
+{
+  "parent": "adamantium:progression/path_perfect",
+  "display": {
+    "icon": {
+      "item": "adamantium:perfect_chestplate"
+    },
+    "title": {
+      "translate": "advancements.adamantium.unbreakable.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.unbreakable.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "perfect_helmet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_helmet"
+          }
+        ]
+      }
+    },
+    "perfect_chestplate": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_chestplate"
+          }
+        ]
+      }
+    },
+    "perfect_leggings": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_leggings"
+          }
+        ]
+      }
+    },
+    "perfect_boots": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:perfect_boots"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "perfect_helmet"
+    ],
+    [
+      "perfect_chestplate"
+    ],
+    [
+      "perfect_leggings"
+    ],
+    [
+      "perfect_boots"
+    ]
+  ]
+}
