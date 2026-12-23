@@ -1,5 +1,6 @@
 package com.example.adamantium;
 
+import com.example.adamantium.perfect.PerfectRegistry;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.IInventory;
@@ -26,11 +27,12 @@ public class BigTableTile extends TileEntity implements ITickableTileEntity, IIn
     private String recipeId = "";
     private int speed = 1;
     private int age;
+    private int total = CRAFT_TICKS;
 
     public final IIntArray data = new IIntArray() {
-        @Override public int get(int index) { return index == 0 ? progress : speed; }
-        @Override public void set(int index, int value) { if (index == 0) progress = value; else speed = value; }
-        @Override public int getCount() { return 2; }
+        @Override public int get(int index) { return index == 0 ? progress : index == 1 ? speed : total; }
+        @Override public void set(int index, int value) { if (index == 0) progress = value; else if (index == 1) speed = value; else total = value; }
+        @Override public int getCount() { return 3; }
     };
 
     public BigTableTile() {
@@ -61,12 +63,25 @@ public class BigTableTile extends TileEntity implements ITickableTileEntity, IIn
             if (speed < 5 && level.getBlockState(worldPosition.relative(side)).is(BigCraft.ACCELERATOR.get())) speed++;
         }
         if (progress == 0) sound(SoundEvents.BEACON_ACTIVATE, 0.6F, 1.4F);
+        total = recipe.getTime();
+        boolean absolute = recipe.getResultItem().getItem().getRegistryName().getPath().startsWith("absolute_");
         progress += speed;
+        if (absolute) {
+            // its own animation: two rings of light spiralling above the table
+            double angle = age * 0.3;
+            for (int side = 0; side < 2; side++) {
+                double a = angle + side * Math.PI;
+                ((ServerWorld) level).sendParticles(ParticleTypes.END_ROD, worldPosition.getX() + 0.5 + Math.cos(a) * 0.8,
+                        worldPosition.getY() + 1.0 + (age % 40) * 0.035, worldPosition.getZ() + 0.5 + Math.sin(a) * 0.8,
+                        1, 0.0, 0.0, 0.0, 0.0);
+            }
+            if (age % 60 == 0) sound(PerfectRegistry.ABSOLUTE_CRAFT.get(), 0.8F, 1.0F);
+        }
         age++;
         if (age % 4 == 0) particles(ParticleTypes.ENCHANT, 6, 0.4, 0.2);
         if (age % 10 == 0) particles(ParticleTypes.FLAME, speed, 0.3, 0.01);
         if (age % Math.max(10, 40 / speed) == 0) sound(SoundEvents.SMITHING_TABLE_USE, 0.35F, 0.9F + level.random.nextFloat() * 0.3F);
-        if (progress >= CRAFT_TICKS) {
+        if (progress >= total) {
             ItemStack out = recipe.assemble(this);
             for (int i = 0; i < 36; i++) {
                 if (!items.get(i).isEmpty()) items.get(i).shrink(1);

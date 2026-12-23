@@ -88,6 +88,8 @@ public class AdamantiumMod {
         BigCraft.register(bus);
         Demon.register(bus);
         GuideBook.register();
+        com.example.adamantium.progression.ProgressionRegistry.register(bus);
+        com.example.adamantium.perfect.PerfectRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 

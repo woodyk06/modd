@@ -19,6 +19,7 @@ public class BigScreen extends ContainerScreen<BigContainer> {
 
     private static final int BOOK_WIDTH = 58;
     private boolean bookOpen;
+    private int page;
     private BigRecipe selected;
 
     public BigScreen(BigContainer container, PlayerInventory inv, ITextComponent title) {
@@ -53,25 +54,33 @@ public class BigScreen extends ContainerScreen<BigContainer> {
     }
 
     private boolean inBook(double x, double y) {
-        return bookOpen && x >= bookX() && x < bookX() + BOOK_WIDTH && y >= topPos && y < topPos + 130;
+        return bookOpen && x >= bookX() && x < bookX() + BOOK_WIDTH && y >= topPos && y < topPos + 146;
     }
 
     private ItemStack renderBook(MatrixStack stack, int mouseX, int mouseY) {
-        fill(stack, bookX(), topPos, bookX() + BOOK_WIDTH, topPos + 130, 0xFF373737);
-        fill(stack, bookX() + 1, topPos + 1, bookX() + BOOK_WIDTH - 1, topPos + 129, 0xFFC6C6C6);
+        fill(stack, bookX(), topPos, bookX() + BOOK_WIDTH, topPos + 146, 0xFF373737);
+        fill(stack, bookX() + 1, topPos + 1, bookX() + BOOK_WIDTH - 1, topPos + 145, 0xFFC6C6C6);
         ItemStack hovered = ItemStack.EMPTY;
         List<BigRecipe> recipes = BigRecipe.all(minecraft.level);
-        for (int i = 0; i < recipes.size() && i < 21; i++) {
+        font.draw(stack, "<", bookX() + 5, topPos + 133, 0x202020);
+        font.draw(stack, (page + 1) + "/" + pages(recipes), bookX() + 19, topPos + 133, 0x404040);
+        font.draw(stack, ">", bookX() + BOOK_WIDTH - 10, topPos + 133, 0x202020);
+        for (int i = 0; i < 21 && page * 21 + i < recipes.size(); i++) {
+            BigRecipe recipe = recipes.get(page * 21 + i);
             int x = bookX() + 2 + i % 3 * 18;
             int y = topPos + 2 + i / 3 * 18;
             boolean over = mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
-            int color = selected != null && selected.getId().equals(recipes.get(i).getId())
+            int color = selected != null && selected.getId().equals(recipe.getId())
                     ? 0xFFF07A1E : over ? 0xFFFFFFFF : 0xFF8B8B8B;
             fill(stack, x, y, x + 18, y + 18, color);
-            itemRenderer.renderAndDecorateItem(recipes.get(i).getResultItem(), x + 1, y + 1);
-            if (over) hovered = recipes.get(i).getResultItem();
+            itemRenderer.renderAndDecorateItem(recipe.getResultItem(), x + 1, y + 1);
+            if (over) hovered = recipe.getResultItem();
         }
         return hovered;
+    }
+
+    private static int pages(List<BigRecipe> recipes) {
+        return Math.max(1, (recipes.size() + 20) / 21);
     }
 
     /** Faded items show where the missing ingredients go. */
@@ -93,10 +102,16 @@ public class BigScreen extends ContainerScreen<BigContainer> {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!inBook(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
         List<BigRecipe> recipes = BigRecipe.all(minecraft.level);
+        if (mouseY >= topPos + 130) {
+            int step = mouseX < bookX() + BOOK_WIDTH / 2 ? -1 : 1;
+            page = (page + step + pages(recipes)) % pages(recipes);
+            return true;
+        }
         int column = (int) (mouseX - bookX() - 2) / 18;
         int row = (int) (mouseY - topPos - 2) / 18;
         int index = row * 3 + column;
-        if (column >= 0 && column < 3 && row >= 0 && index < recipes.size() && index < 21) {
+        if (column >= 0 && column < 3 && row >= 0 && index < 21 && page * 21 + index < recipes.size()) {
+            index += page * 21;
             selected = recipes.get(index);
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
         }
@@ -113,9 +128,9 @@ public class BigScreen extends ContainerScreen<BigContainer> {
         super.renderLabels(stack, mouseX, mouseY);
         int progress = menu.getProgress();
         fill(stack, 118, 86, 170, 94, 0xFF373737);
-        fill(stack, 119, 87, 119 + 50 * progress / BigTableTile.CRAFT_TICKS, 93, 0xFFF07A1E);
+        fill(stack, 119, 87, 119 + 50 * progress / menu.getTotal(), 93, 0xFFF07A1E);
         if (progress > 0) {
-            int seconds = (BigTableTile.CRAFT_TICKS - progress) / (20 * menu.getSpeed()) + 1;
+            int seconds = (menu.getTotal() - progress) / (20 * menu.getSpeed()) + 1;
             font.draw(stack, String.format("%d:%02d", seconds / 60, seconds % 60), 133, 98, 0x404040);
             if (menu.getSpeed() > 1) font.draw(stack, "x" + menu.getSpeed(), 137, 109, 0xC4461A);
         }

@@ -20,7 +20,7 @@ public class BigContainer extends Container {
     private final IWorldPosCallable access;
 
     public BigContainer(int id, PlayerInventory inv) {
-        this(id, inv, new Inventory(37), new IntArray(2), IWorldPosCallable.NULL);
+        this(id, inv, new Inventory(37), new IntArray(3), IWorldPosCallable.NULL);
     }
 
     public BigContainer(int id, PlayerInventory inv, IInventory table, IIntArray data, IWorldPosCallable access) {
@@ -54,6 +54,10 @@ public class BigContainer extends Container {
 
     public int getProgress() {
         return data.get(0);
+    }
+
+    public int getTotal() {
+        return data.get(2) > 0 ? data.get(2) : BigTableTile.CRAFT_TICKS;
     }
 
     public int getSpeed() {

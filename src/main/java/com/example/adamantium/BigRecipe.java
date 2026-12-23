@@ -24,8 +24,10 @@ public class BigRecipe implements IRecipe<IInventory> {
     private final ResourceLocation id;
     private final NonNullList<Ingredient> cells;
     private final ItemStack output;
+    private final int time;
 
-    public BigRecipe(ResourceLocation id, NonNullList<Ingredient> cells, ItemStack output) {
+    public BigRecipe(ResourceLocation id, NonNullList<Ingredient> cells, ItemStack output, int time) {
+        this.time = time;
         this.id = id;
         this.cells = cells;
         this.output = output;
@@ -40,6 +42,11 @@ public class BigRecipe implements IRecipe<IInventory> {
         List<BigRecipe> list = new ArrayList<>(world.getRecipeManager().getAllRecipesFor(BigCraft.TYPE));
         list.sort(Comparator.comparing(recipe -> recipe.getId().toString()));
         return list;
+    }
+
+    /** Craft time in ticks. */
+    public int getTime() {
+        return time;
     }
 
     @Override
@@ -101,20 +108,22 @@ public class BigRecipe implements IRecipe<IInventory> {
                 }
             }
             ItemStack output = CraftingHelper.getItemStack(JSONUtils.getAsJsonObject(json, "result"), true);
-            return new BigRecipe(id, cells, output);
+            return new BigRecipe(id, cells, output, JSONUtils.getAsInt(json, "time", BigTableTile.CRAFT_TICKS));
         }
 
         @Override
         public BigRecipe fromNetwork(ResourceLocation id, PacketBuffer buf) {
             NonNullList<Ingredient> cells = NonNullList.withSize(36, Ingredient.EMPTY);
             for (int i = 0; i < 36; i++) cells.set(i, Ingredient.fromNetwork(buf));
-            return new BigRecipe(id, cells, buf.readItem());
+            ItemStack output = buf.readItem();
+            return new BigRecipe(id, cells, output, buf.readVarInt());
         }
 
         @Override
         public void toNetwork(PacketBuffer buf, BigRecipe recipe) {
             for (Ingredient ingredient : recipe.cells) ingredient.toNetwork(buf);
             buf.writeItem(recipe.output);
+            buf.writeVarInt(recipe.time);
         }
     }
 }
