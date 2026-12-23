@@ -1,0 +1,107 @@
+package com.example.adamantium.golem;
+
+import com.example.adamantium.AdamantiumMod;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.SoundType;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.EntityClassification;
+import net.minecraft.entity.EntityType;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
+import net.minecraft.util.registry.Registry;
+import net.minecraft.util.registry.WorldGenRegistries;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.GenerationStage;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.NoFeatureConfig;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.common.ToolType;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.world.BiomeLoadingEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.RegistryObject;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+
+public class GolemRegistry {
+    public static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITIES, AdamantiumMod.MOD_ID);
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
+    public static final DeferredRegister<net.minecraft.world.gen.feature.Feature<?>> FEATURES =
+            DeferredRegister.create(ForgeRegistries.FEATURES, AdamantiumMod.MOD_ID);
+
+    public static final RegistryObject<EntityType<AdamantiumGolemEntity>> GOLEM = ENTITIES.register("adamantium_golem",
+            () -> EntityType.Builder.of(AdamantiumGolemEntity::new, EntityClassification.MONSTER)
+                    .sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10).build("adamantium:adamantium_golem"));
+    public static final RegistryObject<EntityType<CaveGuardianEntity>> GUARDIAN = ENTITIES.register("cave_guardian",
+            () -> EntityType.Builder.of(CaveGuardianEntity::new, EntityClassification.MONSTER)
+                    .sized(1.0F, 1.5F).clientTrackingRange(8).build("adamantium:cave_guardian"));
+
+    // order: ambient, step, hurt, death, attack
+    public static final List<RegistryObject<SoundEvent>> GOLEM_SOUNDS = sounds("adamantium_golem");
+    public static final List<RegistryObject<SoundEvent>> GUARDIAN_SOUNDS = sounds("cave_guardian");
+
+    public static final RegistryObject<Block> BRICKS = block("adamantium_bricks", 0);
+    public static final RegistryObject<Block> LAMP = block("golem_lamp", 15);
+    public static final RegistryObject<Item> GOLEM_EGG = AdamantiumMod.ITEMS.register("adamantium_golem_spawn_egg",
+            () -> new GolemEggItem(GOLEM, new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<Item> GUARDIAN_EGG = AdamantiumMod.ITEMS.register("cave_guardian_spawn_egg",
+            () -> new GolemEggItem(GUARDIAN, new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<GolemDungeonFeature> DUNGEON =
+            FEATURES.register("golem_dungeon", GolemDungeonFeature::new);
+
+    private static ConfiguredFeature<?, ?> configuredDungeon;
+
+    private static RegistryObject<Block> block(String name, int light) {
+        RegistryObject<Block> block = AdamantiumMod.BLOCKS.register(name, () -> new Block(
+                AbstractBlock.Properties.of(Material.STONE).strength(3.0F, 8.0F).sound(SoundType.STONE)
+                        .lightLevel(state -> light).harvestTool(ToolType.PICKAXE).harvestLevel(1)));
+        AdamantiumMod.ITEMS.register(name,
+                () -> new BlockItem(block.get(), new Item.Properties().tab(AdamantiumMod.TAB)));
+        return block;
+    }
+
+    private static List<RegistryObject<SoundEvent>> sounds(String mob) {
+        List<RegistryObject<SoundEvent>> list = new ArrayList<>();
+        for (String kind : new String[] {"ambient", "step", "hurt", "death", "attack"}) {
+            String id = "entity." + mob + "." + kind;
+            list.add(SOUNDS.register(id, () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, id))));
+        }
+        return list;
+    }
+
+    public static void register(IEventBus bus) {
+        ENTITIES.register(bus);
+        SOUNDS.register(bus);
+        FEATURES.register(bus);
+        bus.addListener(GolemRegistry::attributes);
+        bus.addListener(GolemRegistry::setup);
+        MinecraftForge.EVENT_BUS.addListener(GolemRegistry::biomes);
+    }
+
+    private static void attributes(EntityAttributeCreationEvent event) {
+        event.put(GOLEM.get(), AdamantiumGolemEntity.createAttributes().build());
+        event.put(GUARDIAN.get(), CaveGuardianEntity.createAttributes().build());
+    }
+
+    private static void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> configuredDungeon = Registry.register(WorldGenRegistries.CONFIGURED_FEATURE,
+                new ResourceLocation(AdamantiumMod.MOD_ID, "golem_dungeon"),
+                DUNGEON.get().configured(NoFeatureConfig.INSTANCE)));
+    }
+
+    private static void biomes(BiomeLoadingEvent event) {
+        Biome.Category category = event.getCategory();
+        if (category != Biome.Category.NETHER && category != Biome.Category.THEEND
+                && category != Biome.Category.OCEAN && configuredDungeon != null) {
+            event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_STRUCTURES, configuredDungeon);
+        }
+    }
+}

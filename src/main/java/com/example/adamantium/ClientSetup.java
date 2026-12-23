@@ -1,5 +1,7 @@
 package com.example.adamantium;
 
+import com.example.adamantium.golem.GolemRegistry;
+import com.example.adamantium.golem.GolemRenderer;
 import net.minecraft.client.gui.ScreenManager;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
@@ -13,5 +15,9 @@ public class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         RenderingRegistry.registerEntityRenderingHandler(Demon.TYPE.get(), DemonRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GOLEM.get(),
+                manager -> new GolemRenderer<>(manager, "adamantium_golem", 1.1F));
+        RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),
+                manager -> new GolemRenderer<>(manager, "cave_guardian", 0.95F));
     }
 }

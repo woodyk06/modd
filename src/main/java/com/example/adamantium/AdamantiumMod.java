@@ -90,6 +90,7 @@ public class AdamantiumMod {
         GuideBook.register();
         com.example.adamantium.progression.ProgressionRegistry.register(bus);
         com.example.adamantium.perfect.PerfectRegistry.register(bus);
+        com.example.adamantium.golem.GolemRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
