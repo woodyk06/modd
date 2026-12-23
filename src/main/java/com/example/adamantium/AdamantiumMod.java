@@ -91,6 +91,8 @@ public class AdamantiumMod {
         com.example.adamantium.progression.ProgressionRegistry.register(bus);
         com.example.adamantium.perfect.PerfectRegistry.register(bus);
         com.example.adamantium.golem.GolemRegistry.register(bus);
+        com.example.adamantium.path.SwordPath.register();
+        com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
@@ -101,12 +103,21 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(16).squared().count(1);
 
+        // one extra vein in every fourth chunk
+        private static final ConfiguredFeature<?, ?> EXTRA_ORE_FEATURE =
+                Feature.ORE.configured(new OreFeatureConfig(
+                        OreFeatureConfig.FillerBlockType.NATURAL_STONE,
+                        ADAMANTIUM_ORE.get().defaultBlockState(), 4))
+                        .range(16).squared().chance(4);
+
         @SubscribeEvent
         public static void onBiomeLoading(BiomeLoadingEvent event) {
             if (event.getCategory() != Biome.Category.NETHER &&
                 event.getCategory() != Biome.Category.THEEND) {
                 event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
                         ADAMANTIUM_ORE_FEATURE);
+                event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
+                        EXTRA_ORE_FEATURE);
             }
         }
     }
