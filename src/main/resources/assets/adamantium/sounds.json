@@ -88,5 +88,50 @@
     "sounds": [
       "adamantium:cave_guardian/attack"
     ]
+  },
+  "item.sword.storm": {
+    "sounds": [
+      "adamantium:item/sword_storm"
+    ]
+  },
+  "entity.armored_beetle.ambient": {
+    "sounds": [
+      "adamantium:armored_beetle/ambient"
+    ]
+  },
+  "entity.armored_beetle.step": {
+    "sounds": [
+      "adamantium:armored_beetle/step"
+    ]
+  },
+  "entity.armored_beetle.hurt": {
+    "sounds": [
+      "adamantium:armored_beetle/hurt"
+    ]
+  },
+  "entity.armored_beetle.death": {
+    "sounds": [
+      "adamantium:armored_beetle/death"
+    ]
+  },
+  "entity.spider_eater.ambient": {
+    "sounds": [
+      "adamantium:spider_eater/ambient"
+    ]
+  },
+  "entity.spider_eater.step": {
+    "sounds": [
+      "adamantium:spider_eater/step"
+    ]
+  },
+  "entity.spider_eater.hurt": {
+    "sounds": [
+      "adamantium:spider_eater/hurt"
+    ]
+  },
+  "entity.spider_eater.death": {
+    "sounds": [
+      "adamantium:spider_eater/death"
+    ]
   }
 }
