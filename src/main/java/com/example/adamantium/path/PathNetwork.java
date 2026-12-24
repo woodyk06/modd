@@ -43,7 +43,56 @@ public class PathNetwork {
         }
     }
 
+    public static class UseStorm {
+        static void encode(UseStorm message, PacketBuffer buffer) { }
+
+        static UseStorm decode(PacketBuffer buffer) {
+            return new UseStorm();
+        }
+
+        static void handle(UseStorm message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player != null) SwordStorm.cast(player);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void useStorm() {
+        CHANNEL.sendToServer(new UseStorm());
+    }
+
+    /** Server to clients: this player starts the storm animation. */
+    public static class Animate {
+        private final int entity;
+
+        public Animate(int entity) {
+            this.entity = entity;
+        }
+
+        static void encode(Animate message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.entity);
+        }
+
+        static Animate decode(PacketBuffer buffer) {
+            return new Animate(buffer.readVarInt());
+        }
+
+        static void handle(Animate message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> StormAnimation.start(message.entity)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void playStorm(ServerPlayerEntity player) {
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Animate(player.getId()));
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(2, Animate.class, Animate::encode, Animate::decode, Animate::handle);
+        CHANNEL.registerMessage(1, UseStorm.class, UseStorm::encode, UseStorm::decode, UseStorm::handle);
         CHANNEL.registerMessage(0, Sync.class, Sync::encode, Sync::decode, Sync::handle);
     }
 

@@ -4,7 +4,11 @@ import com.example.adamantium.golem.GolemRegistry;
 import com.example.adamantium.golem.GolemRenderer;
 import com.example.adamantium.smeltery.SmelterScreen;
 import com.example.adamantium.smeltery.SmelteryRegistry;
+import com.example.adamantium.path.StormKeys;
+import com.example.adamantium.creature.CreatureRegistry;
+import com.example.adamantium.creature.CreatureRenderer;
 import net.minecraft.client.gui.ScreenManager;
+import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -15,9 +19,14 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> ClientRegistry.registerKeyBinding(StormKeys.STORM));
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
         RenderingRegistry.registerEntityRenderingHandler(Demon.TYPE.get(), DemonRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.BEETLE.get(),
+                manager -> new CreatureRenderer<>(manager, "armored_beetle", false));
+        RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.EATER.get(),
+                manager -> new CreatureRenderer<>(manager, "spider_eater", true));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GOLEM.get(),
                 manager -> new GolemRenderer<>(manager, "adamantium_golem", 1.1F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),

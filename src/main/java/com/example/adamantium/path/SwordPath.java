@@ -1,7 +1,7 @@
 package com.example.adamantium.path;
 
 import com.example.adamantium.AdamantiumMod;
-import net.minecraft.entity.MobEntity;
+import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -21,6 +21,7 @@ public class SwordPath {
 
     public static void register() {
         PathNetwork.register();
+        SwordStorm.register();
         MinecraftForge.EVENT_BUS.addListener(SwordPath::onDeath);
         MinecraftForge.EVENT_BUS.addListener(SwordPath::onHurt);
         MinecraftForge.EVENT_BUS.addListener(SwordPath::onLogin);
@@ -39,12 +40,12 @@ public class SwordPath {
         return stack.getItem() instanceof SwordItem && name != null && name.getNamespace().equals(AdamantiumMod.MOD_ID);
     }
 
-    private static int kills(PlayerEntity player) {
+    static int kills(PlayerEntity player) {
         return player.getPersistentData().getCompound(PlayerEntity.PERSISTED_NBT_TAG).getInt(TAG);
     }
 
     private static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntityLiving() instanceof MobEntity)) return;
+        if (!(event.getEntityLiving() instanceof IMob)) return; // hostile mobs only
         if (!(event.getSource().getDirectEntity() instanceof ServerPlayerEntity)) return;
         ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getDirectEntity();
         if (!isAdamantiumSword(player.getMainHandItem())) return;

@@ -92,7 +92,9 @@ public class AdamantiumMod {
         com.example.adamantium.perfect.PerfectRegistry.register(bus);
         com.example.adamantium.golem.GolemRegistry.register(bus);
         com.example.adamantium.path.SwordPath.register();
+        com.example.adamantium.path.SwordStorm.registerSounds(bus);
         com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
+        com.example.adamantium.creature.CreatureRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
@@ -101,7 +103,7 @@ public class AdamantiumMod {
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
-                        .range(16).squared().count(1);
+                        .range(16).squared().count(3);
 
         // one extra vein in every fourth chunk
         private static final ConfiguredFeature<?, ?> EXTRA_ORE_FEATURE =

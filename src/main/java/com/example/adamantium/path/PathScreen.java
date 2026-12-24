@@ -108,6 +108,9 @@ public class PathScreen extends Screen {
             if (mouseX >= x && mouseX < x + 34 && mouseY >= y && mouseY < y + 34) hovered = i;
         }
 
+        drawCenteredString(stack, font, new TranslationTextComponent("path.adamantium.storm.line"),
+                width / 2, top() + 116, open >= 5 ? 0xFF9A30 : 0x8A8098);
+
         // progress to the next stage
         int barLeft = left() + 28;
         int barTop = top() + 128;
@@ -126,6 +129,12 @@ public class PathScreen extends Screen {
             lines.add(new TranslationTextComponent("path.adamantium.stage", hovered + 1).withStyle(TextFormatting.GOLD));
             lines.add(new TranslationTextComponent("path.adamantium.need", SwordPath.KILLS[hovered]));
             lines.add(new TranslationTextComponent("path.adamantium.bonus", SwordPath.BONUS[hovered]));
+            if (hovered == 4) {
+                for (int i = 1; i <= 4; i++) {
+                    lines.add(new TranslationTextComponent("path.adamantium.storm." + i)
+                            .withStyle(i == 1 ? TextFormatting.RED : TextFormatting.YELLOW));
+                }
+            }
             lines.add(new TranslationTextComponent(hovered < open ? "path.adamantium.open" : "path.adamantium.locked")
                     .withStyle(hovered < open ? TextFormatting.GREEN : TextFormatting.GRAY));
             renderComponentTooltip(stack, lines, mouseX, mouseY);
