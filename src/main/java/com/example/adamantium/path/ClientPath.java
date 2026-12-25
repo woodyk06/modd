@@ -8,6 +8,17 @@ import net.minecraft.util.SoundEvents;
 public class ClientPath {
     public static int kills;
 
+    public static int bowKills;
+
+    public static void acceptBow(int newKills, boolean unlocked) {
+        bowKills = newKills;
+        if (unlocked) {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.getToasts().addToast(new ArcherToast());
+            minecraft.getSoundManager().play(SimpleSound.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
+        }
+    }
+
     public static void accept(int newKills, int unlocked) {
         kills = newKills;
         if (unlocked > 0) {

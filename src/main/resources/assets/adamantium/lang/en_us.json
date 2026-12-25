@@ -111,5 +111,14 @@
   "entity.adamantium.spider_eater": "Spider Eater",
   "item.adamantium.armored_carapace": "Armored Carapace",
   "item.adamantium.armored_beetle_spawn_egg": "Armored Beetle Spawn Egg",
-  "item.adamantium.spider_eater_spawn_egg": "Spider Eater Spawn Egg"
+  "item.adamantium.spider_eater_spawn_egg": "Spider Eater Spawn Egg",
+  "item.adamantium.radiant_bow": "Radiant Bow",
+  "path.adamantium.tab.sword": "Sword",
+  "path.adamantium.tab.bow": "Bow",
+  "path.adamantium.bow.title": "Path of the Archer",
+  "path.adamantium.bow.need": "Kill hostile mobs with the Radiant Bow: %s",
+  "path.adamantium.bow.bonus": "+5%% damage and draw speed",
+  "path.adamantium.bow.unlocked": "Archer path: stage 1!",
+  "path.adamantium.bow.done": "Stage 1 unlocked",
+  "path.adamantium.bow.soon": "More stages coming later"
 }

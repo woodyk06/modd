@@ -72,6 +72,7 @@ public class StormParticle extends SpriteTexturedParticle {
         @SubscribeEvent
         public static void onRegister(ParticleFactoryRegisterEvent event) {
             Minecraft.getInstance().particleEngine.register(SwordStorm.SPARK.get(), sprites -> factory(sprites, 0.17F, 14));
+            Minecraft.getInstance().particleEngine.register(ArcherPath.TRAIL.get(), sprites -> factory(sprites, 0.09F, 7));
             Minecraft.getInstance().particleEngine.register(SwordStorm.SHARD.get(), sprites -> factory(sprites, 0.45F, 9));
         }
     }

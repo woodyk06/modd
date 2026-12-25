@@ -90,7 +90,38 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), new Animate(player.getId()));
     }
 
+    public static class BowSync {
+        private final int kills;
+        private final boolean unlocked;
+
+        public BowSync(int kills, boolean unlocked) {
+            this.kills = kills;
+            this.unlocked = unlocked;
+        }
+
+        static void encode(BowSync message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.kills);
+            buffer.writeBoolean(message.unlocked);
+        }
+
+        static BowSync decode(PacketBuffer buffer) {
+            int kills = buffer.readVarInt();
+            return new BowSync(kills, buffer.readBoolean());
+        }
+
+        static void handle(BowSync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> ClientPath.acceptBow(message.kills, message.unlocked)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendBow(ServerPlayerEntity player, int kills, boolean unlocked) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BowSync(kills, unlocked));
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(3, BowSync.class, BowSync::encode, BowSync::decode, BowSync::handle);
         CHANNEL.registerMessage(2, Animate.class, Animate::encode, Animate::decode, Animate::handle);
         CHANNEL.registerMessage(1, UseStorm.class, UseStorm::encode, UseStorm::decode, UseStorm::handle);
         CHANNEL.registerMessage(0, Sync.class, Sync::encode, Sync::decode, Sync::handle);

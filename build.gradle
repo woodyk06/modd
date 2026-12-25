@@ -6,7 +6,7 @@ apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 apply plugin: 'maven-publish'
 
-version = '4.0.0-alpha'
+version = '4.1.0-alpha'
 group = 'com.example.adamantium'
 archivesBaseName = 'Adamantium-Forge-1.16.5'
 

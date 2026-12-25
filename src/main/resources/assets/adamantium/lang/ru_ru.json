@@ -111,5 +111,14 @@
   "entity.adamantium.spider_eater": "Пожиратель пауков",
   "item.adamantium.armored_carapace": "Панцирь броненосного жука",
   "item.adamantium.armored_beetle_spawn_egg": "Яйцо призыва броненосного жука",
-  "item.adamantium.spider_eater_spawn_egg": "Яйцо призыва пожирателя пауков"
+  "item.adamantium.spider_eater_spawn_egg": "Яйцо призыва пожирателя пауков",
+  "item.adamantium.radiant_bow": "Сияющий лук",
+  "path.adamantium.tab.sword": "Меч",
+  "path.adamantium.tab.bow": "Лук",
+  "path.adamantium.bow.title": "Путь лучника",
+  "path.adamantium.bow.need": "Убить врагов Сияющим луком: %s",
+  "path.adamantium.bow.bonus": "+5%% урон и скорострельность",
+  "path.adamantium.bow.unlocked": "Путь лучника: стадия 1!",
+  "path.adamantium.bow.done": "Стадия 1 открыта",
+  "path.adamantium.bow.soon": "Следующие стадии появятся позже"
 }

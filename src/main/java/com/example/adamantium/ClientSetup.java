@@ -7,6 +7,7 @@ import com.example.adamantium.smeltery.SmelteryRegistry;
 import com.example.adamantium.path.StormKeys;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
+import com.example.adamantium.path.BowClient;
 import net.minecraft.client.gui.ScreenManager;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.api.distmarker.Dist;
@@ -19,6 +20,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public class ClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(BowClient::registerModel);
         event.enqueueWork(() -> ClientRegistry.registerKeyBinding(StormKeys.STORM));
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));

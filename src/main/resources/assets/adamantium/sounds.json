@@ -133,5 +133,10 @@
     "sounds": [
       "adamantium:spider_eater/death"
     ]
+  },
+  "item.radiant_bow.shoot": {
+    "sounds": [
+      "adamantium:item/bow_shoot"
+    ]
   }
 }

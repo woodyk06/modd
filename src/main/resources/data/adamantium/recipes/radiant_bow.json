@@ -1,0 +1,29 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  CCA ",
+    " C  S ",
+    " C  S ",
+    " CB S ",
+    " C  S ",
+    "  CCA "
+  ],
+  "key": {
+    "C": {
+      "item": "adamantium:armored_carapace"
+    },
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "B": {
+      "item": "minecraft:bow"
+    }
+  },
+  "result": {
+    "item": "adamantium:radiant_bow"
+  },
+  "time": 6000
+}

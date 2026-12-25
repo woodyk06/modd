@@ -93,6 +93,7 @@ public class AdamantiumMod {
         com.example.adamantium.golem.GolemRegistry.register(bus);
         com.example.adamantium.path.SwordPath.register();
         com.example.adamantium.path.SwordStorm.registerSounds(bus);
+        com.example.adamantium.path.ArcherPath.register(bus);
         com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
         com.example.adamantium.creature.CreatureRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
