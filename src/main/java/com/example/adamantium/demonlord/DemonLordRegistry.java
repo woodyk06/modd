@@ -5,6 +5,7 @@ import com.example.adamantium.golem.GolemEggItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.advancements.Advancement;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
@@ -116,9 +117,14 @@ public class DemonLordRegistry {
             }
             for (int i = 0; i < OBELISKS; i++) {
                 double angle = Math.toRadians(22.5D + i * 45.0D);
-                double px = arena.getX() + 0.5D + Math.cos(angle) * OBELISK_RING;
-                double pz = arena.getZ() + 0.5D + Math.sin(angle) * OBELISK_RING;
-                double py = arena.getY() + 12.5D;
+                int bx = (int) Math.floor(arena.getX() + 0.5D + Math.cos(angle) * OBELISK_RING);
+                int bz = (int) Math.floor(arena.getZ() + 0.5D + Math.sin(angle) * OBELISK_RING);
+                // only an obelisk that is really there gets the halo: arenas built before the obelisks existed stay bare
+                int topY = obeliskTop(world, bx, bz, arena.getY());
+                if (topY == Integer.MIN_VALUE) continue;
+                double px = bx + 0.5D;
+                double pz = bz + 0.5D;
+                double py = topY + 0.9D;
                 world.sendParticles(sp, new RedstoneParticleData(0.72F, 0.2F, 1.0F, 1.5F), true,
                         px, py, pz, 2, 0.12D, 1.3D, 0.12D, 0.01D);
                 if (i % 2 == 0) {
@@ -126,6 +132,16 @@ public class DemonLordRegistry {
                 }
             }
         }
+    }
+
+    /** Y of the crying obsidian tip of an obelisk at this column, or MIN_VALUE if there is none. */
+    private static int obeliskTop(ServerWorld world, int x, int z, int arenaY) {
+        BlockPos.Mutable pos = new BlockPos.Mutable(x, arenaY + 26, z);
+        for (int dy = 0; dy <= 30; dy++) {
+            if (world.getBlockState(pos).getBlock() == Blocks.CRYING_OBSIDIAN) return pos.getY();
+            pos.move(0, -1, 0);
+        }
+        return Integer.MIN_VALUE;
     }
 
     private static void awardArena(ServerPlayerEntity player) {
