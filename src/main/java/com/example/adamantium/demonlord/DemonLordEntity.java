@@ -22,7 +22,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -41,17 +40,15 @@ import net.minecraft.util.math.AxisAlignedBB;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
-import net.minecraft.world.BossInfo;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
-import net.minecraft.world.server.ServerBossInfo;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
- * Demon Lord: the boss of the dark arena. He fights in melee, throws demonic bolts,
+ * Demon Lord: the master of the dark arena. He fights in melee, throws demonic bolts,
  * raises up to three dark demons and three dark bats, and calls down a dark rain
  * that withers everyone caught in it.
  */
@@ -85,9 +82,6 @@ public class DemonLordEntity extends MonsterEntity {
     private int castTicks;
     private int summonTicks;
     private int rainTicks;
-
-    private final ServerBossInfo bossInfo =
-            new ServerBossInfo(getDisplayName(), BossInfo.Color.PURPLE, BossInfo.Overlay.PROGRESS);
 
     // server only
     private int summonCooldown = 60;
@@ -214,7 +208,6 @@ public class DemonLordEntity extends MonsterEntity {
         if (level.isClientSide) return;
 
         ServerWorld world = (ServerWorld) level;
-        bossInfo.setPercent(getHealth() / getMaxHealth());
 
         if (summonCooldown > 0) summonCooldown--;
         if (rangedCooldown > 0) rangedCooldown--;
@@ -444,25 +437,7 @@ public class DemonLordEntity extends MonsterEntity {
         }
     }
 
-    // ------------------------------------------------------------------ boss bar & data
-
-    @Override
-    public void startSeenByPlayer(ServerPlayerEntity player) {
-        super.startSeenByPlayer(player);
-        bossInfo.addPlayer(player);
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayerEntity player) {
-        super.stopSeenByPlayer(player);
-        bossInfo.removePlayer(player);
-    }
-
-    @Override
-    public void die(DamageSource source) {
-        bossInfo.setPercent(0.0F);
-        super.die(source);
-    }
+    // ------------------------------------------------------------------ saved data
 
     @Override
     public void addAdditionalSaveData(CompoundNBT nbt) {
