@@ -4,10 +4,12 @@ license="All Rights Reserved"
 
 [[mods]]
 modId="adamantium"
-version="1.0.0"
+version="4.3.0-alpha"
 displayName="Adamantium"
 description='''
-Adds rare Adamantium ore, ingots, armor, and tools.
+Adds Adamantium ore, ingots, tools, armor and its upgrade branches,
+plus the 6x6 crafting table, accelerator, smeltery, new creatures,
+ruins and golem dungeon structures, progression paths, lore and a guide.
 '''
 
 [[dependencies.adamantium]]
