@@ -143,5 +143,10 @@
     "sounds": [
       "adamantium:adamantium_golem/throw"
     ]
+  },
+  "lore.discover": {
+    "sounds": [
+      "adamantium:lore/discover"
+    ]
   }
 }

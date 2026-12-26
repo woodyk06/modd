@@ -1,6 +1,7 @@
 package com.example.adamantium.path;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.lore.LoreClient;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.PacketBuffer;
@@ -120,7 +121,38 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BowSync(kills, unlocked));
     }
 
+    public static class LoreSync {
+        private final int mask;
+        private final int found;
+
+        public LoreSync(int mask, int found) {
+            this.mask = mask;
+            this.found = found;
+        }
+
+        static void encode(LoreSync message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.mask);
+            buffer.writeVarInt(message.found);
+        }
+
+        static LoreSync decode(PacketBuffer buffer) {
+            int mask = buffer.readVarInt();
+            return new LoreSync(mask, buffer.readVarInt());
+        }
+
+        static void handle(LoreSync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> LoreClient.accept(message.mask, message.found)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendLore(ServerPlayerEntity player, int mask, int found) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LoreSync(mask, found));
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(4, LoreSync.class, LoreSync::encode, LoreSync::decode, LoreSync::handle);
         CHANNEL.registerMessage(3, BowSync.class, BowSync::encode, BowSync::decode, BowSync::handle);
         CHANNEL.registerMessage(2, Animate.class, Animate::encode, Animate::decode, Animate::handle);
         CHANNEL.registerMessage(1, UseStorm.class, UseStorm::encode, UseStorm::decode, UseStorm::handle);

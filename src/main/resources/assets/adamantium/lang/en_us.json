@@ -127,5 +127,11 @@
   "block.adamantium.adamantium_tiles": "Adamantium Tiles",
   "block.adamantium.adamantium_crystal_block": "Adamantium Crystal Block",
   "container.adamantium.recipes": "Smelting recipes",
-  "container.adamantium.smelt_time": "Time: %s s"
+  "container.adamantium.smelt_time": "Time: %s s",
+  "item.adamantium.record_warriors": "Warriors’ Record",
+  "item.adamantium.record_keepers": "Keepers’ Record",
+  "item.adamantium.record_faceless": "Faceless Record",
+  "item.adamantium.chronicle": "Chronicle",
+  "lore.adamantium.new": "New record",
+  "lore.adamantium.complete": "You have read every record of this faction"
 }

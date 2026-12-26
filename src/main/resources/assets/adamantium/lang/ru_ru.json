@@ -127,5 +127,11 @@
   "block.adamantium.adamantium_tiles": "Адамантиевая плитка",
   "block.adamantium.adamantium_crystal_block": "Блок адамантиевых кристаллов",
   "container.adamantium.recipes": "Рецепты плавки",
-  "container.adamantium.smelt_time": "Время: %s сек"
+  "container.adamantium.smelt_time": "Время: %s сек",
+  "item.adamantium.record_warriors": "Запись воинов",
+  "item.adamantium.record_keepers": "Запись Хранителей",
+  "item.adamantium.record_faceless": "Запись Безликих",
+  "item.adamantium.chronicle": "Летопись",
+  "lore.adamantium.new": "Новая запись",
+  "lore.adamantium.complete": "Все записи этой фракции уже прочитаны"
 }
