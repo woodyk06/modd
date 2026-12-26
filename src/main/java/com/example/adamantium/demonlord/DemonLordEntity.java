@@ -3,7 +3,6 @@ package com.example.adamantium.demonlord;
 import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.Demon;
 import com.example.adamantium.DemonEntity;
-import com.example.adamantium.lore.Lore;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -25,7 +24,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -516,7 +514,6 @@ public class DemonLordEntity extends MonsterEntity {
         if (!level.isClientSide) {
             ServerWorld world = (ServerWorld) level;
             dispelSummons(world);
-            awardFinale(world);
             world.sendParticles(new RedstoneParticleData(0.8F, 0.2F, 1.0F, 1.6F),
                     getX(), getY() + 1.4D, getZ(), 90, 1.0D, 1.4D, 1.0D, 0.35D);
             world.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.0D, getZ(), 30, 0.8D, 1.0D, 0.8D, 0.05D);
@@ -537,15 +534,6 @@ public class DemonLordEntity extends MonsterEntity {
             world.sendParticles(ParticleTypes.SOUL, minion.getX(), y, minion.getZ(),
                     10, 0.3D, 0.5D, 0.3D, 0.05D);
             minion.remove();
-        }
-    }
-
-    /** Everyone who stood within 64 blocks of the fallen Lord unlocks the closing page of the Chronicle. */
-    private void awardFinale(ServerWorld world) {
-        for (ServerPlayerEntity player : world.players()) {
-            if (player.distanceToSqr(this) <= 64.0D * 64.0D) {
-                Lore.discoverFinale(player);
-            }
         }
     }
 

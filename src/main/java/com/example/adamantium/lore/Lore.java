@@ -21,10 +21,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 /** Progress of the lost civilisation: which records each player has read. */
 public class Lore {
     public static final int RECORDS = 10;
-    /** Bit of the closing entry of the chronicle, unlocked by defeating the Demon Lord. */
-    public static final int FINALE = RECORDS * 3;
-    /** Bits 0..29 are the records of the three factions, bit 30 is the closing entry. */
-    public static final int ALL = Integer.MAX_VALUE;
+    /** Number of record bits: ten records for each of the three factions. */
+    public static final int RECORD_BITS = RECORDS * 3;
+    /** Mask with every record bit set. The closing entry opens once all of them are read. */
+    public static final int ALL = (1 << RECORD_BITS) - 1;
+    /** Pseudo-index of the closing entry of the chronicle: never stored as a bit, shown once ALL is read. */
+    public static final int FINALE = RECORD_BITS;
     private static final String TAG = "AdamantiumChronicle";
 
     public static final DeferredRegister<SoundEvent> SOUNDS =
@@ -67,25 +69,19 @@ public class Lore {
         for (int index = 0; index < RECORDS; index++) {
             int bit = 1 << (faction * RECORDS + index);
             if ((mask & bit) != 0) continue;
-            saveMask(player, mask | bit);
+            int newMask = mask | bit;
+            saveMask(player, newMask);
             giveChronicle(player);
-            player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS, 0.7F, 1.0F);
-            PathNetwork.sendLore(player, mask | bit, faction * RECORDS + index);
+            // The record that completes all three chronicles opens the closing entry instead of a regular page.
+            boolean completes = (newMask & ALL) == ALL && (mask & ALL) != ALL;
+            int found = completes ? FINALE : faction * RECORDS + index;
+            player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS,
+                    completes ? 0.9F : 0.7F, completes ? 0.7F : 1.0F);
+            PathNetwork.sendLore(player, newMask & ALL, found);
             return true;
         }
         player.displayClientMessage(new TranslationTextComponent("lore.adamantium.complete"), true);
         return false;
-    }
-
-    /** Unlocks the closing entry of the chronicle for everyone who stood against the Demon Lord. */
-    public static void discoverFinale(ServerPlayerEntity player) {
-        int mask = mask(player);
-        int bit = 1 << FINALE;
-        if ((mask & bit) != 0) return;
-        saveMask(player, mask | bit);
-        giveChronicle(player);
-        player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS, 0.9F, 0.7F);
-        PathNetwork.sendLore(player, mask | bit, FINALE);
     }
 
     private static void giveChronicle(PlayerEntity player) {
@@ -105,6 +101,8 @@ public class Lore {
     }
 
     private static void sync(PlayerEntity player) {
-        if (player instanceof ServerPlayerEntity) PathNetwork.sendLore((ServerPlayerEntity) player, mask(player), -1);
+        if (player instanceof ServerPlayerEntity) {
+            PathNetwork.sendLore((ServerPlayerEntity) player, mask(player) & ALL, -1);
+        }
     }
 }

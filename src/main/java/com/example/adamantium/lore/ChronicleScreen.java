@@ -53,7 +53,7 @@ public class ChronicleScreen extends Screen {
     }
 
     private boolean finaleKnown() {
-        return (LoreClient.mask & 1 << Lore.FINALE) != 0;
+        return (LoreClient.mask & Lore.ALL) == Lore.ALL;
     }
 
     private boolean open(int index) {
@@ -73,7 +73,7 @@ public class ChronicleScreen extends Screen {
         String text;
         if (!readable()) {
             text = entry == Lore.RECORDS
-                    ? "Последняя страница ещё не написана.\n\nОна откроется тому, кто победит Повелителя демонов в его арене."
+                    ? "Последняя страница ещё не написана.\n\nОна откроется тому, кто соберёт все записи трёх фракций."
                     : "Эта страница ещё не найдена.\n\nЗаписи выпадают из существ этой фракции и лежат в сундуках её руин.";
         } else {
             text = entry == Lore.RECORDS ? Story.FINAL_TEXT : Story.TEXTS[faction][entry];
