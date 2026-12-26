@@ -7,6 +7,9 @@ import com.example.adamantium.smeltery.SmelteryRegistry;
 import com.example.adamantium.path.StormKeys;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
+import com.example.adamantium.demonlord.DarkBatRenderer;
+import com.example.adamantium.demonlord.DemonLordRegistry;
+import com.example.adamantium.demonlord.DemonLordRenderer;
 import com.example.adamantium.path.BowClient;
 import net.minecraft.client.gui.ScreenManager;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
@@ -33,5 +36,7 @@ public class ClientSetup {
                 manager -> new GolemRenderer<>(manager, "adamantium_golem", 1.1F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),
                 manager -> new GolemRenderer<>(manager, "cave_guardian", 0.95F));
+        RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.LORD.get(), DemonLordRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.BAT.get(), DarkBatRenderer::new);
     }
 }

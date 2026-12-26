@@ -148,5 +148,45 @@
     "sounds": [
       "adamantium:lore/discover"
     ]
+  },
+  "entity.demon_lord.ambient": {
+    "sounds": [
+      "adamantium:demon_lord/ambient"
+    ]
+  },
+  "entity.demon_lord.emerge": {
+    "sounds": [
+      "adamantium:demon_lord/emerge"
+    ]
+  },
+  "entity.demon_lord.hurt": {
+    "sounds": [
+      "adamantium:demon_lord/hurt"
+    ]
+  },
+  "entity.demon_lord.death": {
+    "sounds": [
+      "adamantium:demon_lord/death"
+    ]
+  },
+  "entity.demon_lord.attack": {
+    "sounds": [
+      "adamantium:demon_lord/attack"
+    ]
+  },
+  "entity.dark_bat.ambient": {
+    "sounds": [
+      "adamantium:dark_bat/ambient"
+    ]
+  },
+  "entity.dark_bat.hurt": {
+    "sounds": [
+      "adamantium:dark_bat/hurt"
+    ]
+  },
+  "entity.dark_bat.death": {
+    "sounds": [
+      "adamantium:dark_bat/death"
+    ]
   }
 }

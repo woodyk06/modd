@@ -133,5 +133,9 @@
   "item.adamantium.record_faceless": "Faceless Record",
   "item.adamantium.chronicle": "Chronicle",
   "lore.adamantium.new": "New record",
-  "lore.adamantium.complete": "You have read every record of this faction"
+  "lore.adamantium.complete": "You have read every record of this faction",
+  "entity.adamantium.demon_lord": "Demon Lord",
+  "entity.adamantium.dark_bat": "Dark Bat",
+  "item.adamantium.demon_lord_spawn_egg": "Demon Lord Spawn Egg",
+  "item.adamantium.dark_bat_spawn_egg": "Dark Bat Spawn Egg"
 }

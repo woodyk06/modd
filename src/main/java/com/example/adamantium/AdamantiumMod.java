@@ -97,6 +97,7 @@ public class AdamantiumMod {
         com.example.adamantium.lore.Lore.register(bus);
         com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
         com.example.adamantium.creature.CreatureRegistry.register(bus);
+        com.example.adamantium.demonlord.DemonLordRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 

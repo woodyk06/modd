@@ -133,5 +133,9 @@
   "item.adamantium.record_faceless": "Запись Безликих",
   "item.adamantium.chronicle": "Летопись",
   "lore.adamantium.new": "Новая запись",
-  "lore.adamantium.complete": "Все записи этой фракции уже прочитаны"
+  "lore.adamantium.complete": "Все записи этой фракции уже прочитаны",
+  "entity.adamantium.demon_lord": "Повелитель демонов",
+  "entity.adamantium.dark_bat": "Тёмная летучая мышь",
+  "item.adamantium.demon_lord_spawn_egg": "Яйцо призыва повелителя демонов",
+  "item.adamantium.dark_bat_spawn_egg": "Яйцо призыва тёмной летучей мыши"
 }
