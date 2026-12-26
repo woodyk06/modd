@@ -139,7 +139,10 @@ public class ChronicleScreen extends Screen {
         }
         if (pages() > 1) {
             font.draw(stack, "<", left + 176, top + 181, page > 0 ? 0x8A2E10 : 0xB8A488);
-            drawCenteredString(stack, font, (page + 1) + " / " + pages(), left + 211, top + 181, 0x6A4028);
+            // Plain drawing without the drop shadow: on parchment the shadow sat right next to every glyph
+            // and made the page numbers look doubled.
+            String counter = (page + 1) + " / " + pages();
+            font.draw(stack, counter, left + 211 - font.width(counter) / 2, top + 181, 0x6A4028);
             font.draw(stack, ">", left + 241, top + 181, page < pages() - 1 ? 0x8A2E10 : 0xB8A488);
         }
         super.render(stack, mouseX, mouseY, partialTicks);
