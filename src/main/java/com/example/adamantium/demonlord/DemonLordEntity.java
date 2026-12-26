@@ -84,10 +84,10 @@ public class DemonLordEntity extends MonsterEntity {
     private int rainTicks;
 
     // server only
-    private int summonCooldown = 60;
+    private int summonCooldown = 100;
     private int summonDelay = -1;
-    private int rangedCooldown = 40;
-    private int rainCooldown = 160;
+    private int rangedCooldown = 60;
+    private int rainCooldown = 260;
     private Vector3d bolt;
     private Vector3d boltMotion;
     private int boltAge;
@@ -100,11 +100,11 @@ public class DemonLordEntity extends MonsterEntity {
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return MonsterEntity.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 220.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.27D)
-                .add(Attributes.ATTACK_DAMAGE, 16.0D)
-                .add(Attributes.ARMOR, 10.0D)
-                .add(Attributes.KNOCKBACK_RESISTANCE, 1.0D)
+                .add(Attributes.MAX_HEALTH, 180.0D)
+                .add(Attributes.MOVEMENT_SPEED, 0.26D)
+                .add(Attributes.ATTACK_DAMAGE, 13.0D)
+                .add(Attributes.ARMOR, 8.0D)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 0.6D)
                 .add(Attributes.FOLLOW_RANGE, 40.0D);
     }
 
@@ -255,7 +255,7 @@ public class DemonLordEntity extends MonsterEntity {
         playSound(DemonLordRegistry.LORD_SOUNDS.get(4).get(), 1.0F, 0.75F);
         boolean hit = super.doHurtTarget(target);
         if (hit) {
-            target.setDeltaMovement(target.getDeltaMovement().add(0.0D, 0.45D, 0.0D));
+            target.setDeltaMovement(target.getDeltaMovement().add(0.0D, 0.28D, 0.0D));
         }
         return hit;
     }
@@ -282,7 +282,7 @@ public class DemonLordEntity extends MonsterEntity {
         bolt = from;
         boltMotion = aim.subtract(from).normalize().scale(0.8D);
         boltAge = 0;
-        rangedCooldown = 55;
+        rangedCooldown = 75;
     }
 
     private void moveBolt(ServerWorld world) {
@@ -296,7 +296,7 @@ public class DemonLordEntity extends MonsterEntity {
                 bolt.x + 0.7, bolt.y + 0.7, bolt.z + 0.7);
         for (LivingEntity hit : world.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e != this && !isAlly(e) && e.isAlive())) {
-            hit.hurt(DamageSource.indirectMagic(this, this), 8.0F);
+            hit.hurt(DamageSource.indirectMagic(this, this), 6.0F);
             burstBolt(world);
             return;
         }
@@ -315,7 +315,7 @@ public class DemonLordEntity extends MonsterEntity {
     private void beginSummon(ServerWorld world) {
         summonTicks = SUMMON_TIME;
         summonDelay = SUMMON_RELEASE;
-        summonCooldown = 280;
+        summonCooldown = 360;
         level.broadcastEntityEvent(this, (byte) 6);
         playSound(DemonLordRegistry.LORD_SOUNDS.get(1).get(), 1.6F, 0.72F);
         getNavigation().stop();
@@ -427,7 +427,7 @@ public class DemonLordEntity extends MonsterEntity {
             List<LivingEntity> victims = world.getEntitiesOfClass(LivingEntity.class, area,
                     e -> e.isAlive() && !isAlly(e) && e != this);
             for (LivingEntity victim : victims) {
-                victim.addEffect(new EffectInstance(Effects.WITHER, 70, 1));
+                victim.addEffect(new EffectInstance(Effects.WITHER, 60, 0));
                 victim.hurt(DamageSource.indirectMagic(this, this), 1.0F);
             }
             if (!victims.isEmpty()) {
