@@ -3,6 +3,9 @@ package com.example.adamantium.demonlord;
 import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.Demon;
 import com.example.adamantium.DemonEntity;
+import com.example.adamantium.lore.Lore;
+import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.minecraft.block.BlockState;
@@ -22,6 +25,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
@@ -67,6 +71,13 @@ public class DemonLordEntity extends MonsterEntity {
     public static final double RAIN_RADIUS = 4.0D;
     public static final int MAX_DEMONS = 3;
     public static final int MAX_BATS = 3;
+    /** Second phase: below half health every ability comes back faster and bolts fly in threes. */
+    public static final int ENRAGE_BOLT_COOLDOWN = 45;
+    public static final int ENRAGE_SUMMON_COOLDOWN = 220;
+    public static final int ENRAGE_RAIN_COOLDOWN = 700;
+    /** Marks a creature as raised by this Lord: persistent data keys. */
+    public static final String SUMMON_TAG = "DemonLordSummon";
+    public static final String SUMMON_OWNER = "DemonLordOwner";
 
     private static final DataParameter<Integer> EMERGE =
             EntityDataManager.defineId(DemonLordEntity.class, DataSerializers.INT);
@@ -88,9 +99,19 @@ public class DemonLordEntity extends MonsterEntity {
     private int summonDelay = -1;
     private int rangedCooldown = 60;
     private int rainCooldown = 260;
-    private Vector3d bolt;
-    private Vector3d boltMotion;
-    private int boltAge;
+    /** Phases of a single bolt in flight. */
+    private static final class Bolt {
+        Vector3d pos;
+        final Vector3d motion;
+        int age;
+
+        Bolt(Vector3d pos, Vector3d motion) {
+            this.pos = pos;
+            this.motion = motion;
+        }
+    }
+
+    private final List<Bolt> bolts = new ArrayList<>();
 
     public DemonLordEntity(EntityType<? extends DemonLordEntity> type, World world) {
         super(type, world);
@@ -150,6 +171,29 @@ public class DemonLordEntity extends MonsterEntity {
 
     public static boolean isAlly(Entity entity) {
         return entity instanceof DemonLordEntity || entity instanceof DemonEntity || entity instanceof DarkBatEntity;
+    }
+
+    /** True for the Lord himself and for the creatures he raised; wild demons and bats are fair game. */
+    private boolean isOwnAlly(Entity entity) {
+        return entity == this || entity instanceof DemonLordEntity || isSummonOfMine(entity);
+    }
+
+    /** A creature counts as this Lord's minion only if it was raised by him and still bears his mark. */
+    private boolean isSummonOfMine(Entity entity) {
+        if (!(entity instanceof DemonEntity) && !(entity instanceof DarkBatEntity)) return false;
+        CompoundNBT data = entity.getPersistentData();
+        return data.getBoolean(SUMMON_TAG) && getUUID().toString().equals(data.getString(SUMMON_OWNER));
+    }
+
+    private void bindSummon(Entity summon) {
+        CompoundNBT data = summon.getPersistentData();
+        data.putBoolean(SUMMON_TAG, true);
+        data.putString(SUMMON_OWNER, getUUID().toString());
+    }
+
+    /** Second phase: below half of his health the Lord fights in a frenzy. */
+    public boolean isEnraged() {
+        return getHealth() < getMaxHealth() * 0.5F;
     }
 
     // ------------------------------------------------------------------ emergence
@@ -213,7 +257,7 @@ public class DemonLordEntity extends MonsterEntity {
         if (rangedCooldown > 0) rangedCooldown--;
         if (rainCooldown > 0) rainCooldown--;
 
-        if (bolt != null) moveBolt(world);
+        if (!bolts.isEmpty()) moveBolts(world);
 
         if (summonDelay > 0) {
             summonDelay--;
@@ -229,7 +273,7 @@ public class DemonLordEntity extends MonsterEntity {
         double distance = distanceToSqr(target);
 
         // ranged attack: only when the target is not already in melee reach
-        if (rangedCooldown <= 0 && bolt == null && distance > 16.0D && distance <= 1600.0D && canSee(target)) {
+        if (rangedCooldown <= 0 && bolts.isEmpty() && distance > 16.0D && distance <= 1600.0D && canSee(target)) {
             beginCast(target);
         }
         // summon minions while fewer than three of either kind are around
@@ -244,8 +288,10 @@ public class DemonLordEntity extends MonsterEntity {
         }
     }
 
+    /** Counts only the living minions that were raised by this Lord. */
     private <T extends LivingEntity> int countAllies(ServerWorld world, Class<T> kind) {
-        return world.getEntitiesOfClass(kind, getBoundingBox().inflate(40.0D, 20.0D, 40.0D), Entity::isAlive).size();
+        return world.getEntitiesOfClass(kind, getBoundingBox().inflate(40.0D, 20.0D, 40.0D),
+                e -> e.isAlive() && isSummonOfMine(e)).size();
     }
 
     @Override
@@ -273,41 +319,64 @@ public class DemonLordEntity extends MonsterEntity {
     // ------------------------------------------------------------------ ranged bolt
 
     private void beginCast(LivingEntity target) {
+        boolean rage = isEnraged();
         castTicks = 24;
         level.broadcastEntityEvent(this, (byte) 5);
-        playSound(DemonLordRegistry.LORD_SOUNDS.get(4).get(), 1.2F, 1.5F);
+        playSound(DemonLordRegistry.LORD_SOUNDS.get(4).get(), 1.2F, rage ? 1.62F : 1.5F);
         playSound(SoundEvents.BLAZE_SHOOT, 1.0F, 0.55F);
         Vector3d from = position().add(0.0D, 2.15D, 0.0D);
         Vector3d aim = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D);
-        bolt = from;
-        boltMotion = aim.subtract(from).normalize().scale(0.8D);
-        boltAge = 0;
-        rangedCooldown = 75;
-    }
-
-    private void moveBolt(ServerWorld world) {
-        // wait for the hand to thrust forward before the bolt leaves
-        if (++boltAge < 10) return;
-        bolt = bolt.add(boltMotion);
-        world.sendParticles(new RedstoneParticleData(0.72F, 0.16F, 0.95F, 2.0F),
-                bolt.x, bolt.y, bolt.z, 8, 0.14, 0.14, 0.14, 0.0);
-        world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, bolt.x, bolt.y, bolt.z, 2, 0.08, 0.08, 0.08, 0.01);
-        AxisAlignedBB area = new AxisAlignedBB(bolt.x - 0.7, bolt.y - 0.7, bolt.z - 0.7,
-                bolt.x + 0.7, bolt.y + 0.7, bolt.z + 0.7);
-        for (LivingEntity hit : world.getEntitiesOfClass(LivingEntity.class, area,
-                e -> e != this && !isAlly(e) && e.isAlive())) {
-            hit.hurt(DamageSource.indirectMagic(this, this), 6.0F);
-            burstBolt(world);
-            return;
+        Vector3d base = aim.subtract(from).normalize().scale(0.8D);
+        bolts.clear();
+        if (rage) {
+            // triple volley: one bolt straight ahead and two fanned out to the sides
+            for (int i = -1; i <= 1; i++) {
+                double angle = Math.toRadians(i * 14.0D);
+                double cx = base.x * Math.cos(angle) + base.z * Math.sin(angle);
+                double cz = -base.x * Math.sin(angle) + base.z * Math.cos(angle);
+                bolts.add(new Bolt(from, new Vector3d(cx, base.y, cz)));
+            }
+        } else {
+            bolts.add(new Bolt(from, base));
         }
-        if (boltAge > 60 || world.getBlockState(new BlockPos(bolt)).getMaterial().isSolid()) burstBolt(world);
+        rangedCooldown = rage ? ENRAGE_BOLT_COOLDOWN : 75;
     }
 
-    private void burstBolt(ServerWorld world) {
+    private void moveBolts(ServerWorld world) {
+        Iterator<Bolt> it = bolts.iterator();
+        while (it.hasNext()) {
+            if (!advanceBolt(world, it.next())) it.remove();
+        }
+    }
+
+    /** Moves one bolt a step; returns false once it hit something or expired. */
+    private boolean advanceBolt(ServerWorld world, Bolt bolt) {
+        // wait for the hand to thrust forward before the bolt leaves
+        if (++bolt.age < 10) return true;
+        bolt.pos = bolt.pos.add(bolt.motion);
+        world.sendParticles(new RedstoneParticleData(0.72F, 0.16F, 0.95F, 2.0F),
+                bolt.pos.x, bolt.pos.y, bolt.pos.z, 8, 0.14, 0.14, 0.14, 0.0);
+        world.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, bolt.pos.x, bolt.pos.y, bolt.pos.z, 2,
+                0.08, 0.08, 0.08, 0.01);
+        AxisAlignedBB area = new AxisAlignedBB(bolt.pos.x - 0.7, bolt.pos.y - 0.7, bolt.pos.z - 0.7,
+                bolt.pos.x + 0.7, bolt.pos.y + 0.7, bolt.pos.z + 0.7);
+        for (LivingEntity hit : world.getEntitiesOfClass(LivingEntity.class, area,
+                e -> e != this && !isOwnAlly(e) && e.isAlive())) {
+            hit.hurt(DamageSource.indirectMagic(this, this), 6.0F);
+            burstBolt(world, bolt);
+            return false;
+        }
+        if (bolt.age > 60 || world.getBlockState(new BlockPos(bolt.pos)).getMaterial().isSolid()) {
+            burstBolt(world, bolt);
+            return false;
+        }
+        return true;
+    }
+
+    private void burstBolt(ServerWorld world, Bolt bolt) {
         world.sendParticles(new RedstoneParticleData(0.85F, 0.25F, 1.0F, 1.5F),
-                bolt.x, bolt.y, bolt.z, 24, 0.4, 0.4, 0.4, 0.02);
-        world.sendParticles(ParticleTypes.SOUL, bolt.x, bolt.y, bolt.z, 8, 0.3, 0.3, 0.3, 0.05);
-        bolt = null;
+                bolt.pos.x, bolt.pos.y, bolt.pos.z, 24, 0.4, 0.4, 0.4, 0.02);
+        world.sendParticles(ParticleTypes.SOUL, bolt.pos.x, bolt.pos.y, bolt.pos.z, 8, 0.3, 0.3, 0.3, 0.05);
     }
 
     // ------------------------------------------------------------------ summoning
@@ -315,7 +384,7 @@ public class DemonLordEntity extends MonsterEntity {
     private void beginSummon(ServerWorld world) {
         summonTicks = SUMMON_TIME;
         summonDelay = SUMMON_RELEASE;
-        summonCooldown = 360;
+        summonCooldown = isEnraged() ? ENRAGE_SUMMON_COOLDOWN : 360;
         level.broadcastEntityEvent(this, (byte) 6);
         playSound(DemonLordRegistry.LORD_SOUNDS.get(1).get(), 1.6F, 0.72F);
         getNavigation().stop();
@@ -356,6 +425,7 @@ public class DemonLordEntity extends MonsterEntity {
             demon.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, random.nextFloat() * 360.0F, 0.0F);
             // finalizeSpawn sets the emerge timer, so every demon rises from the ground
             demon.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), SpawnReason.MOB_SUMMONED, null, null);
+            bindSummon(demon);
             world.addFreshEntityWithPassengers(demon);
             world.sendParticles(ParticleTypes.PORTAL, pos.getX() + 0.5D, pos.getY() + 0.6D, pos.getZ() + 0.5D,
                     24, 0.3D, 0.6D, 0.3D, 0.15D);
@@ -371,7 +441,9 @@ public class DemonLordEntity extends MonsterEntity {
             if (bat == null) continue;
             bat.moveTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
             bat.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), SpawnReason.MOB_SUMMONED, null, null);
+            bindSummon(bat);
             world.addFreshEntityWithPassengers(bat);
+            world.sendParticles(ParticleTypes.PORTAL, x, y, z, 16, 0.3D, 0.3D, 0.3D, 0.12D);
         }
     }
 
@@ -397,7 +469,7 @@ public class DemonLordEntity extends MonsterEntity {
         entityData.set(RAIN_Y, rainPos.getY());
         entityData.set(RAIN_Z, rainPos.getZ());
         rainTicks = RAIN_TIME;
-        rainCooldown = RAIN_COOLDOWN;
+        rainCooldown = isEnraged() ? ENRAGE_RAIN_COOLDOWN : RAIN_COOLDOWN;
         level.broadcastEntityEvent(this, (byte) 7);
         playSound(DemonLordRegistry.LORD_SOUNDS.get(1).get(), 1.7F, 0.55F);
         world.playSound(null, target.getX(), target.getY(), target.getZ(),
@@ -425,7 +497,7 @@ public class DemonLordEntity extends MonsterEntity {
             AxisAlignedBB area = new AxisAlignedBB(cx - RAIN_RADIUS, cy - 1.0D, cz - RAIN_RADIUS,
                     cx + RAIN_RADIUS, cy + 9.0D, cz + RAIN_RADIUS);
             List<LivingEntity> victims = world.getEntitiesOfClass(LivingEntity.class, area,
-                    e -> e.isAlive() && !isAlly(e) && e != this);
+                    e -> e.isAlive() && !isOwnAlly(e));
             for (LivingEntity victim : victims) {
                 victim.addEffect(new EffectInstance(Effects.WITHER, 60, 0));
                 victim.hurt(DamageSource.indirectMagic(this, this), 1.0F);
@@ -433,6 +505,46 @@ public class DemonLordEntity extends MonsterEntity {
             if (!victims.isEmpty()) {
                 world.sendParticles(ParticleTypes.SOUL, cx, cy + 1.0D, cz, 10, RAIN_RADIUS * 0.7D, 0.6D,
                         RAIN_RADIUS * 0.7D, 0.03D);
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ death
+
+    @Override
+    public void die(DamageSource source) {
+        if (!level.isClientSide) {
+            ServerWorld world = (ServerWorld) level;
+            dispelSummons(world);
+            awardFinale(world);
+            world.sendParticles(new RedstoneParticleData(0.8F, 0.2F, 1.0F, 1.6F),
+                    getX(), getY() + 1.4D, getZ(), 90, 1.0D, 1.4D, 1.0D, 0.35D);
+            world.sendParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + 1.0D, getZ(), 30, 0.8D, 1.0D, 0.8D, 0.05D);
+        }
+        super.die(source);
+    }
+
+    /** Every creature raised by the Lord crumbles into smoke and portal sparks the moment he falls. */
+    private void dispelSummons(ServerWorld world) {
+        List<Entity> minions = world.getEntitiesOfClass(Entity.class, getBoundingBox().inflate(128.0D),
+                this::isSummonOfMine);
+        for (Entity minion : minions) {
+            double y = minion.getY() + minion.getBbHeight() * 0.5D;
+            world.sendParticles(ParticleTypes.LARGE_SMOKE, minion.getX(), y, minion.getZ(),
+                    26, 0.4D, 0.5D, 0.4D, 0.04D);
+            world.sendParticles(ParticleTypes.PORTAL, minion.getX(), y, minion.getZ(),
+                    24, 0.4D, 0.6D, 0.4D, 0.2D);
+            world.sendParticles(ParticleTypes.SOUL, minion.getX(), y, minion.getZ(),
+                    10, 0.3D, 0.5D, 0.3D, 0.05D);
+            minion.remove();
+        }
+    }
+
+    /** Everyone who stood within 64 blocks of the fallen Lord unlocks the closing page of the Chronicle. */
+    private void awardFinale(ServerWorld world) {
+        for (ServerPlayerEntity player : world.players()) {
+            if (player.distanceToSqr(this) <= 64.0D * 64.0D) {
+                Lore.discoverFinale(player);
             }
         }
     }

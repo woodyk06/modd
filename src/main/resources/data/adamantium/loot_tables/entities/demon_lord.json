@@ -84,6 +84,15 @@
           "name": "adamantium:record_faceless"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "adamantium:demon_lord_crown"
+        }
+      ]
     }
   ]
 }

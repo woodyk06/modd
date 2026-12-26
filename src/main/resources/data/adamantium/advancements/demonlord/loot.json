@@ -1,0 +1,27 @@
+{
+  "parent": "adamantium:demonlord/demon_lord",
+  "display": {
+    "icon": {
+      "item": "adamantium:demon_lord_crown"
+    },
+    "title": {
+      "translate": "advancements.adamantium.loot.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.loot.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:demon_lord_crown"
+          }
+        ]
+      }
+    }
+  }
+}

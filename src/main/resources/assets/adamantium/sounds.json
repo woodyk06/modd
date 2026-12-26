@@ -150,28 +150,41 @@
     ]
   },
   "entity.demon_lord.ambient": {
+    "category": "hostile",
     "sounds": [
-      "adamantium:demon_lord/ambient"
+      { "name": "adamantium:demon_lord/ambient", "stream": false },
+      { "name": "adamantium:demon_lord/ambient_2", "stream": false },
+      { "name": "adamantium:demon_lord/ambient_3", "stream": false }
     ]
   },
   "entity.demon_lord.emerge": {
+    "category": "hostile",
     "sounds": [
-      "adamantium:demon_lord/emerge"
+      { "name": "adamantium:demon_lord/emerge", "stream": false },
+      { "name": "adamantium:demon_lord/emerge_2", "stream": false }
     ]
   },
   "entity.demon_lord.hurt": {
+    "category": "hostile",
     "sounds": [
-      "adamantium:demon_lord/hurt"
+      { "name": "adamantium:demon_lord/hurt", "stream": false },
+      { "name": "adamantium:demon_lord/hurt_2", "stream": false },
+      { "name": "adamantium:demon_lord/hurt_3", "stream": false }
     ]
   },
   "entity.demon_lord.death": {
+    "category": "hostile",
     "sounds": [
-      "adamantium:demon_lord/death"
+      { "name": "adamantium:demon_lord/death", "stream": false },
+      { "name": "adamantium:demon_lord/death_2", "stream": false }
     ]
   },
   "entity.demon_lord.attack": {
+    "category": "hostile",
     "sounds": [
-      "adamantium:demon_lord/attack"
+      { "name": "adamantium:demon_lord/attack", "stream": false },
+      { "name": "adamantium:demon_lord/attack_2", "stream": false },
+      { "name": "adamantium:demon_lord/attack_3", "stream": false }
     ]
   },
   "entity.dark_bat.ambient": {

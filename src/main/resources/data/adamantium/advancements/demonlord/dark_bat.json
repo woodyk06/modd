@@ -1,0 +1,24 @@
+{
+  "parent": "adamantium:demonlord/arena",
+  "display": {
+    "icon": {
+      "item": "adamantium:dark_bat_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.adamantium.dark_bat.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.dark_bat.description"
+    }
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "adamantium:dark_bat"
+        }
+      }
+    }
+  }
+}

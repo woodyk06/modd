@@ -1,0 +1,25 @@
+{
+  "parent": "adamantium:demonlord/dark_bat",
+  "display": {
+    "icon": {
+      "item": "adamantium:demon_lord_spawn_egg"
+    },
+    "title": {
+      "translate": "advancements.adamantium.demon_lord.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.demon_lord.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "killed": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "adamantium:demon_lord"
+        }
+      }
+    }
+  }
+}

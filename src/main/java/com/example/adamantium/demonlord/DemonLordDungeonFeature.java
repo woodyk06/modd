@@ -8,6 +8,9 @@ import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.LanternBlock;
+import net.minecraft.particles.ParticleTypes;
+import net.minecraft.particles.RedstoneParticleData;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tileentity.LockableLootTileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
@@ -33,6 +36,9 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
     /** Ceiling height relative to the floor block. */
     private static final int CEILING = 10;
     private static final int DOME_TOP = 15;
+    /** Ring of obelisks marking the arena from afar: kept outside the dome so the interior is untouched. */
+    public static final double OBELISK_RING = 19.0D;
+    public static final int OBELISKS = 8;
 
     private final BlockState air = Blocks.CAVE_AIR.defaultBlockState();
 
@@ -184,11 +190,81 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
         BlockPos lordPos = origin.offset(0, 1, -6);
         DungeonBuilder.spawn(world, DemonLordRegistry.LORD.get(), lordPos);
 
+        // 10. eight dark obelisks in a ring around the arena: a landmark visible from afar
+        ServerWorld serverWorld = world instanceof ServerWorld ? (ServerWorld) world : null;
+        int[][] prongs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        for (int i = 0; i < OBELISKS; i++) {
+            double angle = Math.toRadians(22.5D + i * 45.0D);
+            int gx = origin.getX() + (int) Math.round(Math.cos(angle) * OBELISK_RING);
+            int gz = origin.getZ() + (int) Math.round(Math.sin(angle) * OBELISK_RING);
+            int ground = groundFor(world, gx, gz, origin.getY() - 4);
+            int height = (i % 2 == 0) ? 14 : 11;
+
+            // stepped plinth: a 3x3 base and a diamond-shaped apron
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    int ring = Math.max(Math.abs(dx), Math.abs(dz));
+                    if (ring == 2 && Math.abs(dx) + Math.abs(dz) > 2) continue;
+                    set(world, new BlockPos(gx + dx, ground - 1, gz + dz),
+                            Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                    if (ring == 2) {
+                        set(world, new BlockPos(gx + dx, ground, gz + dz),
+                                Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState());
+                    } else {
+                        set(world, new BlockPos(gx + dx, ground, gz + dz),
+                                Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState());
+                    }
+                }
+            }
+            // the shaft: blackstone, obsidian and bands of gilded blackstone
+            for (int dy = 1; dy <= height; dy++) {
+                BlockState state;
+                if (dy == height) state = Blocks.CRYING_OBSIDIAN.defaultBlockState();
+                else if (dy >= height - 3) state = Blocks.OBSIDIAN.defaultBlockState();
+                else if (dy % 4 == 0) state = Blocks.GILDED_BLACKSTONE.defaultBlockState();
+                else if (dy % 2 == 0) state = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+                else state = Blocks.BLACKSTONE.defaultBlockState();
+                set(world, new BlockPos(gx, ground + dy, gz), state);
+            }
+            // crown of the obelisk: four gilded prongs tipped with crying obsidian
+            int cap = ground + height - 2;
+            for (int[] p : prongs) {
+                set(world, new BlockPos(gx + p[0], cap, gz + p[1]), Blocks.GILDED_BLACKSTONE.defaultBlockState());
+                set(world, new BlockPos(gx + p[0], cap + 1, gz + p[1]), Blocks.CRYING_OBSIDIAN.defaultBlockState());
+            }
+            // purple fire and dark smoke drifting off the top when the arena is built in a live world
+            if (serverWorld != null) {
+                double top = ground + height + 0.6D;
+                serverWorld.sendParticles(new RedstoneParticleData(0.72F, 0.2F, 1.0F, 1.6F),
+                        gx + 0.5D, top, gz + 0.5D, 18, 0.35D, 0.7D, 0.35D, 0.02D);
+                serverWorld.sendParticles(ParticleTypes.PORTAL,
+                        gx + 0.5D, top, gz + 0.5D, 12, 0.4D, 0.6D, 0.4D, 0.1D);
+                serverWorld.sendParticles(ParticleTypes.SMOKE,
+                        gx + 0.5D, top + 1.2D, gz + 0.5D, 10, 0.7D, 0.9D, 0.7D, 0.01D);
+            }
+        }
+
         // remember the arena so /adamantium arena can find it later
-        if (world instanceof ServerWorld) {
-            DemonArenaData.get((ServerWorld) world).add(origin);
+        if (serverWorld != null) {
+            DemonArenaData.get(serverWorld).add(origin);
         }
         return true;
+    }
+
+    /** Surface height for an obelisk, stepping down off trees and other non-ground blocks. */
+    private static int groundFor(ISeedReader world, int x, int z, int minY) {
+        int y = world.getHeight(Heightmap.Type.WORLD_SURFACE_WG, x, z);
+        BlockPos.Mutable pos = new BlockPos.Mutable(x, y, z);
+        for (int i = 0; i < 12 && pos.getY() > minY; i++) {
+            BlockState below = world.getBlockState(pos.below());
+            if (below.getMaterial().isSolid() && !belongsToLeaves(below)) return pos.getY();
+            pos.move(0, -1, 0);
+        }
+        return y;
+    }
+
+    private static boolean belongsToLeaves(BlockState state) {
+        return BlockTags.LEAVES.contains(state.getBlock());
     }
 
     /** Height of the dome shell for a given horizontal distance, or -1 if outside the dome. */

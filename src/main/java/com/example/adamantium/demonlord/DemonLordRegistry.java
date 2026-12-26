@@ -4,11 +4,19 @@ import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.golem.GolemEggItem;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Rarity;
+import net.minecraft.particles.ParticleTypes;
+import net.minecraft.particles.RedstoneParticleData;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.registry.Registry;
 import net.minecraft.util.registry.WorldGenRegistries;
 import net.minecraft.world.biome.Biome;
@@ -16,7 +24,9 @@ import net.minecraft.world.gen.GenerationStage;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.NoFeatureConfig;
+import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.world.BiomeLoadingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -52,6 +62,15 @@ public class DemonLordRegistry {
             () -> new GolemEggItem(LORD, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> BAT_EGG = AdamantiumMod.ITEMS.register("dark_bat_spawn_egg",
             () -> new GolemEggItem(BAT, new Item.Properties().tab(AdamantiumMod.TAB)));
+    /** Cosmetic trophy of the Demon Lord: no use yet, only for show. */
+    public static final RegistryObject<Item> CROWN = AdamantiumMod.ITEMS.register("demon_lord_crown",
+            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1).rarity(Rarity.EPIC)));
+
+    private static final ResourceLocation ARENA_ADVANCEMENT =
+            new ResourceLocation(AdamantiumMod.MOD_ID, "demonlord/arena");
+    /** Radius and count of the obelisk ring around the arena, matching the landmark built by the feature. */
+    private static final double OBELISK_RING = DemonLordDungeonFeature.OBELISK_RING;
+    private static final int OBELISKS = DemonLordDungeonFeature.OBELISKS;
 
     public static final RegistryObject<DemonLordDungeonFeature> ARENA =
             FEATURES.register("demon_lord_arena", DemonLordDungeonFeature::new);
@@ -75,6 +94,46 @@ public class DemonLordRegistry {
         bus.addListener(DemonLordRegistry::setup);
         MinecraftForge.EVENT_BUS.addListener(DemonLordRegistry::biomes);
         MinecraftForge.EVENT_BUS.addListener(DemonLordRegistry::commands);
+        MinecraftForge.EVENT_BUS.addListener(DemonLordRegistry::playerTick);
+    }
+
+    /**
+     * Once a second, for each recorded arena near a player: unlocks the "find the arena" advancement
+     * and keeps a faint halo of purple fire dancing over the eight obelisks around the arena.
+     */
+    private static void playerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        PlayerEntity player = event.player;
+        if (!(player instanceof ServerPlayerEntity) || player.tickCount % 20 != 0) return;
+        ServerPlayerEntity sp = (ServerPlayerEntity) player;
+        ServerWorld world = sp.getLevel();
+        for (BlockPos arena : DemonArenaData.get(world).getArenas()) {
+            double dx = arena.getX() + 0.5D - sp.getX();
+            double dz = arena.getZ() + 0.5D - sp.getZ();
+            if (dx * dx + dz * dz > 96.0D * 96.0D) continue;
+            if (Math.abs(dx) <= 20.0D && Math.abs(dz) <= 20.0D && Math.abs(arena.getY() - sp.getY()) <= 16.0D) {
+                awardArena(sp);
+            }
+            for (int i = 0; i < OBELISKS; i++) {
+                double angle = Math.toRadians(22.5D + i * 45.0D);
+                double px = arena.getX() + 0.5D + Math.cos(angle) * OBELISK_RING;
+                double pz = arena.getZ() + 0.5D + Math.sin(angle) * OBELISK_RING;
+                double py = arena.getY() + 12.5D;
+                world.sendParticles(sp, new RedstoneParticleData(0.72F, 0.2F, 1.0F, 1.5F), true,
+                        px, py, pz, 2, 0.12D, 1.3D, 0.12D, 0.01D);
+                if (i % 2 == 0) {
+                    world.sendParticles(sp, ParticleTypes.PORTAL, true, px, py, pz, 2, 0.2D, 1.0D, 0.2D, 0.1D);
+                }
+            }
+        }
+    }
+
+    private static void awardArena(ServerPlayerEntity player) {
+        Advancement advancement = player.getLevel().getServer().getAdvancements().getAdvancement(ARENA_ADVANCEMENT);
+        if (advancement == null) return;
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            player.getAdvancements().award(advancement, "found");
+        }
     }
 
     private static void commands(RegisterCommandsEvent event) {

@@ -18,14 +18,23 @@ public class ChronicleScreen extends Screen {
     private static final int HEIGHT = 200;
     private static final int LINES = 9;
     private static final int[] COLORS = {0xFFB040, 0x7AF0FF, 0xC89AFF};
+    // Rows of the left column: ten records of the faction plus the closing entry.
+    private static final int ROWS = Lore.RECORDS + 1;
+    private static final int ROW_TOP = 52;
+    private static final int ROW_PITCH = 12;
+    private static final int ROW_HEIGHT = 11;
+    private static final int ROW_SRC_HEIGHT = 18;
 
     private int faction;
-    private int entry; // 0..4, or 5 for the closing one
+    private int entry; // 0..RECORDS-1, or RECORDS for the closing one
     private int page;
 
     public ChronicleScreen(int found) {
         super(new StringTextComponent("Летопись"));
-        if (found >= 0) {
+        if (found == Lore.FINALE) {
+            faction = 2;
+            entry = Lore.RECORDS;
+        } else if (found >= 0) {
             faction = found / Lore.RECORDS;
             entry = found % Lore.RECORDS;
         }
@@ -43,23 +52,32 @@ public class ChronicleScreen extends Screen {
         return (LoreClient.mask & 1 << (faction * Lore.RECORDS + index)) != 0;
     }
 
-    private boolean complete() {
-        return (LoreClient.mask & Lore.ALL) == Lore.ALL;
+    private boolean finaleKnown() {
+        return (LoreClient.mask & 1 << Lore.FINALE) != 0;
+    }
+
+    private boolean open(int index) {
+        return index == Lore.RECORDS ? finaleKnown() : known(faction, index);
     }
 
     private boolean readable() {
-        return entry == 5 ? complete() : known(faction, entry);
+        return open(entry);
     }
 
     private String title(int index) {
-        if (index == 5) return complete() ? Story.FINAL_TITLE : "? ? ?";
+        if (index == Lore.RECORDS) return finaleKnown() ? Story.FINAL_TITLE : "? ? ?";
         return known(faction, index) ? Story.TITLES[faction][index] : "? ? ?";
     }
 
     private List<IReorderingProcessor> lines() {
-        String text = !readable()
-                ? "Эта страница ещё не найдена.\n\nЗаписи выпадают из существ этой фракции и лежат в сундуках её руин."
-                : entry == 5 ? Story.FINAL_TEXT : Story.TEXTS[faction][entry];
+        String text;
+        if (!readable()) {
+            text = entry == Lore.RECORDS
+                    ? "Последняя страница ещё не написана.\n\nОна откроется тому, кто победит Повелителя демонов в его арене."
+                    : "Эта страница ещё не найдена.\n\nЗаписи выпадают из существ этой фракции и лежат в сундуках её руин.";
+        } else {
+            text = entry == Lore.RECORDS ? Story.FINAL_TEXT : Story.TEXTS[faction][entry];
+        }
         return font.split(new StringTextComponent(text), 192);
     }
 
@@ -77,6 +95,10 @@ public class ChronicleScreen extends Screen {
         blit(stack, x, y, u, v, w, h, 512, 256);
     }
 
+    private static int rowY(int index) {
+        return ROW_TOP + index * ROW_PITCH + (index >= Lore.RECORDS ? 3 : 0);
+    }
+
     @Override
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         renderBackground(stack);
@@ -90,13 +112,19 @@ public class ChronicleScreen extends Screen {
             sprite(stack, x + 2, top + 12, 330 + i * 24, 40, 22, 22);
         }
         drawCenteredString(stack, font, Story.FACTIONS[faction], left + 56, top + 39, COLORS[faction]);
-        for (int i = 0; i < 6; i++) {
-            int y = top + 52 + i * 21 + (i == 5 ? 6 : 0);
-            boolean open = i == 5 ? complete() : known(faction, i);
-            boolean over = mouseX >= left + 10 && mouseX < left + 102 && mouseY >= y && mouseY < y + 18;
-            sprite(stack, left + 10, y, 320, i == entry ? 90 : over ? 110 : 70, 92, 18);
+        for (int i = 0; i < ROWS; i++) {
+            int y = top + rowY(i);
+            boolean isOpen = open(i);
+            int tx = left + 10;
+            boolean over = mouseX >= tx && mouseX < tx + 92 && mouseY >= y && mouseY < y + ROW_HEIGHT;
+            stack.pushPose();
+            stack.translate(tx, y, 0.0D);
+            stack.scale(1.0F, (float) ROW_HEIGHT / ROW_SRC_HEIGHT, 1.0F);
+            minecraft.getTextureManager().bind(TEXTURE);
+            blit(stack, 0, 0, 320, i == entry ? 90 : over ? 110 : 70, 92, ROW_SRC_HEIGHT, 512, 256);
+            stack.popPose();
             String name = font.plainSubstrByWidth(title(i), 84);
-            drawCenteredString(stack, font, name, left + 56, y + 5, open ? 0xF0E4D0 : 0x7A6A62);
+            drawCenteredString(stack, font, name, left + 56, y + 1, isOpen ? 0xF0E4D0 : 0x7A6A62);
         }
 
         // banner of the faction
@@ -134,9 +162,9 @@ public class ChronicleScreen extends Screen {
                 return true;
             }
         }
-        for (int i = 0; i < 6; i++) {
-            int row = 52 + i * 21 + (i == 5 ? 6 : 0);
-            if (x >= 10 && x < 102 && y >= row && y < row + 18) {
+        for (int i = 0; i < ROWS; i++) {
+            int row = rowY(i);
+            if (x >= 10 && x < 102 && y >= row && y < row + ROW_HEIGHT) {
                 entry = i;
                 page = 0;
                 turn();
