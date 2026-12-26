@@ -12,6 +12,8 @@ import com.example.adamantium.demonlord.DemonLordRegistry;
 import com.example.adamantium.demonlord.DemonLordRenderer;
 import com.example.adamantium.path.BowClient;
 import net.minecraft.client.gui.ScreenManager;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderTypeLookup;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.client.registry.RenderingRegistry;
@@ -27,6 +29,8 @@ public class ClientSetup {
         event.enqueueWork(() -> ClientRegistry.registerKeyBinding(StormKeys.STORM));
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
+        // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer
+        event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(GolemRegistry.CRYSTAL.get(), RenderType.cutout()));
         RenderingRegistry.registerEntityRenderingHandler(Demon.TYPE.get(), DemonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.BEETLE.get(),
                 manager -> new CreatureRenderer<>(manager, "armored_beetle", false));

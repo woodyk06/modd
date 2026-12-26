@@ -16,6 +16,7 @@ import net.minecraft.world.gen.ChunkGenerator;
 import net.minecraft.world.gen.Heightmap;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.NoFeatureConfig;
+import net.minecraft.world.server.ServerWorld;
 
 /**
  * A sealed round arena of black stone on the surface, roofed by a low dome and
@@ -49,6 +50,14 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
         if (!flatAndDry(world, x, surface, z)) return false;
 
         BlockPos origin = new BlockPos(x, surface, z);
+        return build(world, origin, random);
+    }
+
+    /**
+     * Builds the whole arena with its floor at {@code origin} and remembers its position
+     * in the world's arena registry. Also used by /adamantium arena build.
+     */
+    public boolean build(ISeedReader world, BlockPos origin, Random random) {
         ResourceLocation loot = new ResourceLocation(AdamantiumMod.MOD_ID, "chests/demon_lord_arena");
 
         // 1. shell: foundation, floor, walls, dome, hollow interior
@@ -174,11 +183,16 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
         // 9. the master of the arena rises in front of his throne
         BlockPos lordPos = origin.offset(0, 1, -6);
         DungeonBuilder.spawn(world, DemonLordRegistry.LORD.get(), lordPos);
+
+        // remember the arena so /adamantium arena can find it later
+        if (world instanceof ServerWorld) {
+            DemonArenaData.get((ServerWorld) world).add(origin);
+        }
         return true;
     }
 
     /** Height of the dome shell for a given horizontal distance, or -1 if outside the dome. */
-    private int domeHeightFor(double dist) {
+    private static int domeHeightFor(double dist) {
         // stepped rings: each ring is 2 blocks lower than the previous one
         if (dist <= 3.6D) return DOME_TOP;
         if (dist <= 6.2D) return DOME_TOP - 1;

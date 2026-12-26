@@ -75,7 +75,7 @@ public class DarkBatEntity extends FlyingEntity {
                 tx = target.getX();
                 ty = target.getY() + target.getBbHeight() * 0.55D + 0.35D;
                 tz = target.getZ();
-                speed = 1.35D;
+                speed = 1.0D;
                 operation = Action.MOVE_TO;
             } else if (operation == Action.MOVE_TO) {
                 tx = wantedX;
@@ -96,10 +96,11 @@ public class DarkBatEntity extends FlyingEntity {
                 }
                 return;
             }
-            double accel = speed * 0.04D;
+            double accel = speed * 0.032D;
             Vector3d next = bat.getDeltaMovement().add(
                     (dx / dist) * accel, (dy / dist) * accel, (dz / dist) * accel);
-            double max = 0.42D;
+            // a deliberately modest top speed: the bat must stay hittable in melee
+            double max = 0.27D;
             if (next.lengthSqr() > max * max) {
                 next = next.normalize().scale(max);
             }
@@ -172,10 +173,16 @@ public class DarkBatEntity extends FlyingEntity {
         // a small bite lunge every so often so bats visibly dart at the player
         if (attackCooldown == 12 && distanceToSqr(target) < 36.0D) {
             Vector3d lunge = target.position().add(0.0D, target.getBbHeight() * 0.55D, 0.0D)
-                    .subtract(position()).normalize().scale(0.36D);
+                    .subtract(position()).normalize().scale(0.25D);
             setDeltaMovement(lunge);
             playSound(SoundEvents.BAT_TAKEOFF, 0.7F, 1.3F);
         }
+    }
+
+    /** A generous click box around the small flying body so melee swings and arrows land reliably. */
+    @Override
+    public float getPickRadius() {
+        return 0.35F;
     }
 
     @Override

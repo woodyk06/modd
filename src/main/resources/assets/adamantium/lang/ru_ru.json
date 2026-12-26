@@ -137,5 +137,13 @@
   "entity.adamantium.demon_lord": "Повелитель демонов",
   "entity.adamantium.dark_bat": "Тёмная летучая мышь",
   "item.adamantium.demon_lord_spawn_egg": "Яйцо призыва повелителя демонов",
-  "item.adamantium.dark_bat_spawn_egg": "Яйцо призыва тёмной летучей мыши"
+  "item.adamantium.dark_bat_spawn_egg": "Яйцо призыва тёмной летучей мыши",
+  "command.adamantium.arena.none": "В этом мире пока не известна ни одна арена Повелителя демонов. Они записываются по мере генерации, или построй арену командой /adamantium arena build",
+  "command.adamantium.arena.list_header": "Известные арены Повелителя демонов: %s",
+  "command.adamantium.arena.entry": "%s) X %s, Y %s, Z %s — примерно %s блоков",
+  "command.adamantium.arena.tp_missing": "Арены %s нет в списке.",
+  "command.adamantium.arena.tp_done": "Телепорт к арене: X %s, Y %s, Z %s",
+  "command.adamantium.arena.built": "Арена Повелителя демонов построена: X %s, Y %s, Z %s",
+  "command.adamantium.arena.build_failed": "Не удалось построить арену в этом месте",
+  "command.adamantium.arena.player_only": "Эта команда доступна только игроку"
 }

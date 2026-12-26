@@ -137,5 +137,13 @@
   "entity.adamantium.demon_lord": "Demon Lord",
   "entity.adamantium.dark_bat": "Dark Bat",
   "item.adamantium.demon_lord_spawn_egg": "Demon Lord Spawn Egg",
-  "item.adamantium.dark_bat_spawn_egg": "Dark Bat Spawn Egg"
+  "item.adamantium.dark_bat_spawn_egg": "Dark Bat Spawn Egg",
+  "command.adamantium.arena.none": "No Demon Lord arena is known in this world yet. Arenas are recorded as they generate, or build one with /adamantium arena build",
+  "command.adamantium.arena.list_header": "Known Demon Lord arenas: %s",
+  "command.adamantium.arena.entry": "%s) X %s, Y %s, Z %s - about %s blocks away",
+  "command.adamantium.arena.tp_missing": "Arena %s is not in the list.",
+  "command.adamantium.arena.tp_done": "Teleported to the arena at X %s, Y %s, Z %s",
+  "command.adamantium.arena.built": "Demon Lord arena built at X %s, Y %s, Z %s",
+  "command.adamantium.arena.build_failed": "Could not build the arena here",
+  "command.adamantium.arena.player_only": "This command can only be used by a player"
 }

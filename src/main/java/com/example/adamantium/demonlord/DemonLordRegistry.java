@@ -20,6 +20,7 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.world.BiomeLoadingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.fml.RegistryObject;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
@@ -38,7 +39,7 @@ public class DemonLordRegistry {
                     .sized(0.9F, 2.4F).fireImmune().clientTrackingRange(10).build("adamantium:demon_lord"));
     public static final RegistryObject<EntityType<DarkBatEntity>> BAT = ENTITIES.register("dark_bat",
             () -> EntityType.Builder.of(DarkBatEntity::new, EntityClassification.MONSTER)
-                    .sized(0.6F, 0.7F).fireImmune().clientTrackingRange(8).build("adamantium:dark_bat"));
+                    .sized(0.9F, 0.9F).fireImmune().clientTrackingRange(8).build("adamantium:dark_bat"));
 
     // order: ambient, emerge, hurt, death, attack
     public static final List<RegistryObject<SoundEvent>> LORD_SOUNDS =
@@ -73,6 +74,11 @@ public class DemonLordRegistry {
         bus.addListener(DemonLordRegistry::attributes);
         bus.addListener(DemonLordRegistry::setup);
         MinecraftForge.EVENT_BUS.addListener(DemonLordRegistry::biomes);
+        MinecraftForge.EVENT_BUS.addListener(DemonLordRegistry::commands);
+    }
+
+    private static void commands(RegisterCommandsEvent event) {
+        DemonArenaCommand.register(event.getDispatcher());
     }
 
     private static void attributes(EntityAttributeCreationEvent event) {
