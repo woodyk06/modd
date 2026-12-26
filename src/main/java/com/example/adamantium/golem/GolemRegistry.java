@@ -49,6 +49,13 @@ public class GolemRegistry {
     public static final List<RegistryObject<SoundEvent>> GUARDIAN_SOUNDS = sounds("cave_guardian");
 
     public static final RegistryObject<Block> BRICKS = block("adamantium_bricks", 0);
+    public static final RegistryObject<Block> CRACKED = block("cracked_adamantium_bricks", 0);
+    public static final RegistryObject<Block> PILLAR = block("adamantium_pillar", 0);
+    public static final RegistryObject<Block> CHISELED = block("chiseled_adamantium", 7);
+    public static final RegistryObject<Block> TILES = block("adamantium_tiles", 0);
+    public static final RegistryObject<Block> CRYSTAL = block("adamantium_crystal_block", 12);
+    public static final RegistryObject<SoundEvent> THROW = SOUNDS.register("entity.adamantium_golem.throw",
+            () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, "entity.adamantium_golem.throw")));
     public static final RegistryObject<Block> LAMP = block("golem_lamp", 15);
     public static final RegistryObject<Item> GOLEM_EGG = AdamantiumMod.ITEMS.register("adamantium_golem_spawn_egg",
             () -> new GolemEggItem(GOLEM, new Item.Properties().tab(AdamantiumMod.TAB)));

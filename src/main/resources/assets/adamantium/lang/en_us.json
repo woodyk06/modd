@@ -120,5 +120,12 @@
   "path.adamantium.bow.bonus": "+5%% damage and draw speed",
   "path.adamantium.bow.unlocked": "Archer path: stage 1!",
   "path.adamantium.bow.done": "Stage 1 unlocked",
-  "path.adamantium.bow.soon": "More stages coming later"
+  "path.adamantium.bow.soon": "More stages coming later",
+  "block.adamantium.cracked_adamantium_bricks": "Cracked Adamantium Bricks",
+  "block.adamantium.adamantium_pillar": "Adamantium Pillar",
+  "block.adamantium.chiseled_adamantium": "Chiseled Adamantium",
+  "block.adamantium.adamantium_tiles": "Adamantium Tiles",
+  "block.adamantium.adamantium_crystal_block": "Adamantium Crystal Block",
+  "container.adamantium.recipes": "Smelting recipes",
+  "container.adamantium.smelt_time": "Time: %s s"
 }

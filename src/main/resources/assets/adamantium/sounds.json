@@ -138,5 +138,10 @@
     "sounds": [
       "adamantium:item/bow_shoot"
     ]
+  },
+  "entity.adamantium_golem.throw": {
+    "sounds": [
+      "adamantium:adamantium_golem/throw"
+    ]
   }
 }

@@ -104,14 +104,14 @@ public class AdamantiumMod {
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
-                        .range(16).squared().count(3);
+                        .range(32).squared().count(6);
 
         // one extra vein in every fourth chunk
         private static final ConfiguredFeature<?, ?> EXTRA_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
-                        .range(16).squared().chance(4);
+                        .range(32).squared().chance(2);
 
         @SubscribeEvent
         public static void onBiomeLoading(BiomeLoadingEvent event) {

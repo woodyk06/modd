@@ -120,5 +120,12 @@
   "path.adamantium.bow.bonus": "+5%% урон и скорострельность",
   "path.adamantium.bow.unlocked": "Путь лучника: стадия 1!",
   "path.adamantium.bow.done": "Стадия 1 открыта",
-  "path.adamantium.bow.soon": "Следующие стадии появятся позже"
+  "path.adamantium.bow.soon": "Следующие стадии появятся позже",
+  "block.adamantium.cracked_adamantium_bricks": "Потрескавшиеся адамантиевые кирпичи",
+  "block.adamantium.adamantium_pillar": "Адамантиевая колонна",
+  "block.adamantium.chiseled_adamantium": "Резной адамантий",
+  "block.adamantium.adamantium_tiles": "Адамантиевая плитка",
+  "block.adamantium.adamantium_crystal_block": "Блок адамантиевых кристаллов",
+  "container.adamantium.recipes": "Рецепты плавки",
+  "container.adamantium.smelt_time": "Время: %s сек"
 }

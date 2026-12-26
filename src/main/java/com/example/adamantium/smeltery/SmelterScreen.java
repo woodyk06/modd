@@ -14,7 +14,7 @@ import net.minecraft.util.text.TranslationTextComponent;
 public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/smelter.png");
-    private static final int BOOK_WIDTH = 58;
+    private static final int BOOK_WIDTH = 92;
     private boolean bookOpen;
 
     public SmelterScreen(SmelterContainer container, PlayerInventory inv, ITextComponent title) {
@@ -24,8 +24,13 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     @Override
     protected void init() {
         super.init();
+        // make room for the recipe book
+        if (bookOpen) leftPos += BOOK_WIDTH / 2;
         addButton(new Button(leftPos + 122, topPos + 58, 46, 20,
-                new TranslationTextComponent("container.adamantium.recipe_book"), b -> bookOpen = !bookOpen));
+                new TranslationTextComponent("container.adamantium.recipe_book"), b -> {
+                    bookOpen = !bookOpen;
+                    init(minecraft, width, height);
+                }));
     }
 
     private int bookX() {
@@ -33,29 +38,45 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     }
 
     private boolean inBook(double x, double y) {
-        return bookOpen && x >= bookX() && x < bookX() + BOOK_WIDTH && y >= topPos && y < topPos + 130;
+        return bookOpen && x >= bookX() && x < bookX() + BOOK_WIDTH && y >= topPos && y < topPos + 166;
     }
 
     @Override
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         renderBackground(stack);
         super.render(stack, mouseX, mouseY, partialTicks);
-        ItemStack hovered = ItemStack.EMPTY;
-        if (bookOpen) {
-            fill(stack, bookX(), topPos, bookX() + BOOK_WIDTH, topPos + 130, 0xFF2A2030);
-            fill(stack, bookX() + 1, topPos + 1, bookX() + BOOK_WIDTH - 1, topPos + 129, 0xFFC6C6C6);
-            List<SmelterRecipe> recipes = SmelterRecipe.all(minecraft.level);
-            for (int i = 0; i < recipes.size() && i < 21; i++) {
-                int x = bookX() + 2 + i % 3 * 18;
-                int y = topPos + 2 + i / 3 * 18;
-                boolean over = mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
-                fill(stack, x, y, x + 18, y + 18, over ? 0xFFFFFFFF : 0xFF8B8B8B);
-                itemRenderer.renderAndDecorateItem(recipes.get(i).getResultItem(), x + 1, y + 1);
-                if (over) hovered = recipes.get(i).getResultItem();
-            }
-        }
+        ItemStack hovered = bookOpen ? renderBook(stack, mouseX, mouseY) : ItemStack.EMPTY;
         renderTooltip(stack, mouseX, mouseY);
         if (!hovered.isEmpty()) renderTooltip(stack, hovered, mouseX, mouseY);
+    }
+
+    /** Each row shows the whole recipe: what goes in, how much, what comes out and how long it takes. */
+    private ItemStack renderBook(MatrixStack stack, int mouseX, int mouseY) {
+        fill(stack, bookX(), topPos, bookX() + BOOK_WIDTH, topPos + 166, 0xFF2A2030);
+        fill(stack, bookX() + 1, topPos + 1, bookX() + BOOK_WIDTH - 1, topPos + 165, 0xFFC6C6C6);
+        font.draw(stack, new TranslationTextComponent("container.adamantium.recipes"), bookX() + 6, topPos + 6, 0x404040);
+        ItemStack hovered = ItemStack.EMPTY;
+        List<SmelterRecipe> recipes = SmelterRecipe.all(minecraft.level);
+        for (int i = 0; i < recipes.size() && i < 4; i++) {
+            SmelterRecipe recipe = recipes.get(i);
+            int y = topPos + 18 + i * 36;
+            boolean over = mouseX >= bookX() + 3 && mouseX < bookX() + BOOK_WIDTH - 3 && mouseY >= y && mouseY < y + 34;
+            fill(stack, bookX() + 3, y, bookX() + BOOK_WIDTH - 3, y + 34, over ? 0xFFF0A050 : 0xFF8B8B8B);
+            ItemStack[] options = recipe.getIngredient().getItems();
+            ItemStack input = options.length > 0 ? options[0].copy() : ItemStack.EMPTY;
+            input.setCount(recipe.getCount());
+            itemRenderer.renderAndDecorateItem(input, bookX() + 8, y + 4);
+            itemRenderer.renderGuiItemDecorations(font, input, bookX() + 8, y + 4);
+            font.draw(stack, "->", bookX() + 38, y + 8, 0xFFFFFF);
+            itemRenderer.renderAndDecorateItem(recipe.getResultItem(), bookX() + 64, y + 4);
+            font.draw(stack, new TranslationTextComponent("container.adamantium.smelt_time", recipe.getTime() / 20),
+                    bookX() + 8, y + 23, 0xFFFFFF);
+            if (mouseY >= y + 4 && mouseY < y + 20) {
+                if (mouseX >= bookX() + 8 && mouseX < bookX() + 24) hovered = input;
+                if (mouseX >= bookX() + 64 && mouseX < bookX() + 80) hovered = recipe.getResultItem();
+            }
+        }
+        return hovered;
     }
 
     @Override
@@ -84,10 +105,8 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!inBook(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
-        int column = (int) (mouseX - bookX() - 2) / 18;
-        int row = (int) (mouseY - topPos - 2) / 18;
-        int index = row * 3 + column;
-        if (column >= 0 && column < 3 && row >= 0 && index < SmelterRecipe.all(minecraft.level).size()) {
+        int index = (int) (mouseY - topPos - 18) / 36;
+        if (mouseY >= topPos + 18 && index < SmelterRecipe.all(minecraft.level).size() && index < 4) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
         }
         return true;

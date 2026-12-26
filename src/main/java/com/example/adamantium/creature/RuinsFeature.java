@@ -1,12 +1,9 @@
 package com.example.adamantium.creature;
 
 import com.example.adamantium.AdamantiumMod;
-import com.example.adamantium.golem.GolemRegistry;
+import com.example.adamantium.golem.DungeonBuilder;
 import java.util.Random;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.tileentity.LockableLootTileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
@@ -20,176 +17,383 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
     private static final int RARITY = 1100; // in chunks; a little rarer than villages
     // one letter per block; layers 0-1 are below ground
     private static final String[][] PLAN = {
-        { // layer 0
-            "                 ",
-            "                 ",
-            "  BMBMB   BMBBB  ",
-            "  B           B  ",
-            "  B           M  ",
-            "  B           B  ",
-            "  B           M  ",
-            "  M           K  ",
-            "  B           M  ",
-            "  B           B  ",
-            "  B           B  ",
-            "  B           M  ",
-            "  K           B  ",
-            "  B           M  ",
-            "  BKBBMMBBBBKKB  ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         "
         },
-        { // layer 1
-            "      B B  B     ",
-            "   B             ",
-            "B BBBMB   BBKBB  ",
-            "  BKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKB  ",
-            "  MKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKK  ",
-            "  BKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKB  ",
-            "  BKKKKKKKKKKKB B",
-            "  BKKKKKKKKKKKB  ",
-            "B BKKKKKKKKKKKMM ",
-            "  BBKBBBMBBBMBB  ",
-            "                 ",
-            "         B  B    "
+        {
+            "KK    K  K               ",
+            "                  K     K",
+            "   K     KKKKKKK K       ",
+            "       KKKKKKKKKKK       ",
+            "K     KKKKKKKKKKKKKK     ",
+            "     KKKKKKKKKKKKKKK     ",
+            " K  KKKKKKKKKKKKKKKKK    ",
+            "   KKKKKKKKKKKKKKKKKKK   ",
+            "  KKKKKKKKKKKKKKKKKKKK   ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "KKKKKKKKKKKKKKKKKKKKKKK  ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "  KKKKKKKKKKKKKKKKKKKKK  ",
+            "   KKKKKKKKKKKKKKKKKKK K ",
+            "  KKKKKKKKKKKKKKKKKKKK   ",
+            "    KKKKKKKKKKKKKKKKK    ",
+            "   K KKKKKKKKKKKKKKK     ",
+            "    K KKKKKKKKKKKKK      ",
+            "    K  KKKKKKKKKKK       ",
+            " K       KKKKKKK         ",
+            "K  K                     ",
+            "        KK            K  "
         },
-        { // layer 2
-            "      B B  B     ",
-            "   B             ",
-            "B BBBKB   MBBKK  ",
-            "  BBBBBBBBBKBBB  ",
-            "  MKBKBKBKKMBBM  ",
-            "  BBBBKBBKKKBMB  ",
-            "  BKKKBMKBBKKKB  ",
-            "  KBBBKKBKBBKBB  ",
-            "  BBBBBMBBMBKBK  ",
-            "  BBKKKBBBBKMBB  ",
-            "  BKKKKKBKKKKBB  ",
-            "  KBKKKBBKKBKMB B",
-            "  BBMBBKBKBBBBK  ",
-            "B BBMMBBBBKBBBBB ",
-            "  BMBBBBBBBBBBB  ",
-            "                 ",
-            "         B  K    "
+        {
+            "KX    K  X               ",
+            "                  K     M",
+            "   K     BKMBXXK K       ",
+            "       BBBBBBBBBBB       ",
+            "X     XBKKMBBMXKMBBM     ",
+            "     BBBMKKXBMBBMBBB     ",
+            " B  XBBXKBBBBBBBBXBBB    ",
+            "   KBBKMBKMKBKXXBBMXBX   ",
+            "  XBBXXBMMKXFXXMMBMBKB   ",
+            "  KBBBBMKMFFFFFKMKBKBBM  ",
+            "  XBMMBKBFFFFFFFBBBKKBX  ",
+            "  MBMBBMBFFFFFFFXBBMKBX  ",
+            "  BBBBBBFFFFFFFFFBBBBBB  ",
+            "KMBBBXBMMFFFFFFFBXBXXBM  ",
+            "  BBXBBKXFFFFFFFXMBBKBK  ",
+            "  BBBXBKKBFFFFFKMXBXXBB  ",
+            "   BMKBBXBBXFMXXXBMKKB B ",
+            "  BBBMXXBKMMBKXBBKMXBX   ",
+            "    BBKXMBBBBBBBBKKBX    ",
+            "   M BBXMMKMBMBMKKBB     ",
+            "    K BBBBXMBKMMBBB      ",
+            "    X  BBBBBBBBBBM       ",
+            " B       BBBBMXM         ",
+            "M  M                     ",
+            "        KX            B  "
         },
-        { // layer 3
-            "                 ",
-            "                 ",
-            "  BMMBB   B BMB  ",
-            "  B...K....B..B  ",
-            "  M.KM......B.B  ",
-            "  B..B..e....B   ",
-            "  B......BBBBBB  ",
-            "  B.M.e.......K  ",
-            "  K.T...BBe...   ",
-            "   ..B.BBB..T.   ",
-            "   ...BBBB...BB  ",
-            "  B....BBBB...B  ",
-            "  B.B...TM..B.   ",
-            "   ...........B  ",
-            "  B BB MB KKBBB  ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       BX.......BB       ",
+            "      MX..........B      ",
+            "     PBP....e....PXP     ",
+            "    BBBB.........BBXB    ",
+            "   ..PXPe.......ePBPM.   ",
+            "   PPPPPP...K.K.......   ",
+            "  .......PPP......RR...  ",
+            "  ....................M  ",
+            "  .....K.BBBBBBB.......  ",
+            "  B..T...BBBBBBB......B  ",
+            "  B......BBBBBBB.....KX  ",
+            "  M....X.BBBBBBBM..TM.M  ",
+            "  B...XB.BBBBBBB..B...B  ",
+            "   X.....BBBBBBB.....B   ",
+            "   B.PRR.BBBBBBB.PBP.B   ",
+            "    MBBXK.......XXBBB    ",
+            "     PBP........RRBP     ",
+            "      ..........M..      ",
+            "       .B..M.B.MB.       ",
+            "         MXXBBXB         ",
+            "                         ",
+            "                         "
         },
-        { // layer 4
-            "                 ",
-            "                 ",
-            "   BB B   B  MB  ",
-            "   ...........B  ",
-            "  M.M.........   ",
-            "   ...........   ",
-            "   ...........K  ",
-            "  B...........B  ",
-            "  B...........   ",
-            "   ...........   ",
-            "   .....L.....B  ",
-            "  B...........B  ",
-            "  K.K.......M.   ",
-            "   ...........B  ",
-            "  K BB KB KM  B  ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       MB.......MB       ",
+            "      B...........B      ",
+            "     PBP.........PBP     ",
+            "    MBBB.........BBXB    ",
+            "   ..PBP.........PBP..   ",
+            "   ...................   ",
+            "  ................R....  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  X.......FFFFF.......B  ",
+            "  X.......FFFFF.......B  ",
+            "  X.......FFFFF.......B  ",
+            "  B.......FFFFF.......B  ",
+            "   B......FFFFF......B   ",
+            "   M.PRP.........PBP.B   ",
+            "    BBBX.........BBBB    ",
+            "     PBP........RPBP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         MBBMBBM         ",
+            "                         ",
+            "                         "
         },
-        { // layer 5
-            "                 ",
-            "                 ",
-            "    M B   B  BM  ",
-            "   ...........B  ",
-            "  B.B.........   ",
-            "   ...........   ",
-            "   ...........K  ",
-            "  B...........B  ",
-            "  B...........   ",
-            "   ...........   ",
-            "   ...........B  ",
-            "  B...........B  ",
-            "   .........B.   ",
-            "   ...........B  ",
-            "    M  BB  B  B  ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       M........BX       ",
+            "      X...........B      ",
+            "     PXP.........PBP     ",
+            "    .BBB.........BBB.    ",
+            "   ..PXP.........PBP..   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  ....................X  ",
+            "  X.........T.........B  ",
+            "  B...................M  ",
+            "  B........RRR........M  ",
+            "   B......P...P......M   ",
+            "   B.PBP.........PBP.M   ",
+            "    BBBB.........BBB.    ",
+            "     PBP.........PBP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         BXMBBXX         ",
+            "                         ",
+            "                         "
         },
-        { // layer 6
-            "                 ",
-            "                 ",
-            "    B BKB B      ",
-            "   ...........   ",
-            "  B.B.........   ",
-            "   ...........   ",
-            "   ...........B  ",
-            "   ...........B  ",
-            "  M...........   ",
-            "   ...........   ",
-            "   ...........B  ",
-            "  K...........   ",
-            "   .........B.   ",
-            "   ...........   ",
-            "    M   K  B  B  ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       B..........       ",
+            "      B...........B      ",
+            "     PBP.........PB.     ",
+            "    .XXX.........BBB.    ",
+            "   ..PBP.........PBP..   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  B....................  ",
+            "  ....................B  ",
+            "  M.........R.........B  ",
+            "   .......P...P......B   ",
+            "   ...BP.........PXP..   ",
+            "    .BBB.........XBB.    ",
+            "     PBP.........PXP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         ..BBB..         ",
+            "                         ",
+            "                         "
         },
-        { // layer 7
-            "                 ",
-            "                 ",
-            "                 ",
-            "   ...........   ",
-            "  K.L.........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   ...........   ",
-            "   .........B.   ",
-            "   ...........   ",
-            "                 ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       ...........       ",
+            "      B............      ",
+            "     PBP.........PB.     ",
+            "    .BBB.........BBB.    ",
+            "   ..PXP.........PX...   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  ..........R.........X  ",
+            "   .......P...P.......   ",
+            "   ...BP.........PBP..   ",
+            "    .BLB.........BBB.    ",
+            "     PB..........PXP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
         },
-        { // layer 8
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "            L    ",
-            "                 ",
-            "                 ",
-            "                 ",
-            "                 "
+        {
+            "                         ",
+            "                         ",
+            "         P.....P         ",
+            "       ...........       ",
+            "      .............      ",
+            "     PBP.........PB.     ",
+            "    .XBB.........BLB.    ",
+            "   ..PBP.........PB...   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "   .......L...L.......   ",
+            "   ..............PB...   ",
+            "    ..R..........BXB.    ",
+            "     ............PBP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
+        },
+        {
+            "                         ",
+            "                         ",
+            "         BBBBBBB         ",
+            "       ...........       ",
+            "      .............      ",
+            "     PBP............     ",
+            "    .BBB..........R..    ",
+            "   ..PBP..............   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "   ...................   ",
+            "   ..............PB...   ",
+            "    .............XXB.    ",
+            "     ............PBP     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
+        },
+        {
+            "                         ",
+            "                         ",
+            "         L.BCB.L         ",
+            "       ...........       ",
+            "      .............      ",
+            "     PBP............     ",
+            "    .XBB.............    ",
+            "   ...BP..............   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "   ...................   ",
+            "   ...............B...   ",
+            "    .............BLB.    ",
+            "     .............B.     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
+        },
+        {
+            "                         ",
+            "                         ",
+            "         .......         ",
+            "       ...........       ",
+            "      .............      ",
+            "     PB.............     ",
+            "    .BBX.............    ",
+            "   ...BP..............   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "   ...................   ",
+            "   ...................   ",
+            "    ..............R..    ",
+            "     ...............     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
+        },
+        {
+            "                         ",
+            "                         ",
+            "         .......         ",
+            "       ...........       ",
+            "      .............      ",
+            "     PB.............     ",
+            "    .BLB.............    ",
+            "   ...B...............   ",
+            "   ...................   ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "  .....................  ",
+            "   ...................   ",
+            "   ...................   ",
+            "    .................    ",
+            "     ...............     ",
+            "      .............      ",
+            "       ...........       ",
+            "         .......         ",
+            "                         ",
+            "                         "
+        },
+        {
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "      R                  ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         ",
+            "                         "
         }
     };
 
@@ -211,6 +415,7 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
             }
         }
         BlockPos origin = ground.below(2);
+        ResourceLocation loot = new ResourceLocation(AdamantiumMod.MOD_ID, "chests/ancient_ruins");
         int chests = 0;
         int eaters = 0;
         int wanted = 1 + random.nextInt(3);
@@ -219,35 +424,15 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
                 for (int column = 0; column < PLAN[y][row].length(); column++) {
                     char symbol = PLAN[y][row].charAt(column);
                     if (symbol == ' ') continue;
-                    BlockPos pos = origin.offset(column - 8, y, row - 8);
-                    switch (symbol) {
-                        case 'B':
-                            set(world, pos, GolemRegistry.BRICKS.get().defaultBlockState());
-                            break;
-                        case 'M':
-                            set(world, pos, Blocks.MOSSY_COBBLESTONE.defaultBlockState());
-                            break;
-                        case 'K':
-                            set(world, pos, Blocks.COBBLESTONE.defaultBlockState());
-                            break;
-                        case 'L':
-                            set(world, pos, GolemRegistry.LAMP.get().defaultBlockState());
-                            break;
-                        case 'T':
-                            // the first chest is certain, the others are not
-                            if (chests == 0 || random.nextBoolean()) {
-                                chests++;
-                                set(world, pos, Blocks.CHEST.defaultBlockState());
-                                LockableLootTileEntity.setLootTable(world, random, pos,
-                                        new ResourceLocation(AdamantiumMod.MOD_ID, "chests/ancient_ruins"));
-                            }
-                            break;
-                        default:
-                            set(world, pos, Blocks.AIR.defaultBlockState());
-                            if (symbol == 'e' && eaters < wanted) {
-                                eaters++;
-                                spawn(world, pos);
-                            }
+                    BlockPos pos = origin.offset(column + (-12), y, row + (-12));
+                    // the first chest is certain, the others are not
+                    if (symbol == 'T' && chests > 0 && random.nextBoolean()) symbol = '.';
+                    if (symbol == 'T') chests++;
+                    DungeonBuilder.build(world, random, pos, symbol, loot);
+                    if (y == 1) support(world, pos.below());
+                    if (symbol == 'e' && eaters < wanted) {
+                        eaters++;
+                        DungeonBuilder.spawn(world, CreatureRegistry.EATER.get(), pos);
                     }
                 }
             }
@@ -255,16 +440,11 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
         return true;
     }
 
-    private void set(ISeedReader world, BlockPos pos, BlockState state) {
-        world.setBlock(pos, state, 2);
-    }
-
-    private void spawn(ISeedReader world, BlockPos pos) {
-        SpiderEaterEntity eater = CreatureRegistry.EATER.get().create(world.getLevel());
-        if (eater == null) return;
-        eater.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
-        eater.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), SpawnReason.STRUCTURE, null, null);
-        eater.setPersistenceRequired();
-        world.addFreshEntityWithPassengers(eater);
+    /** Fills the gap under the floor, so the ruins never hang in the air on a slope. */
+    private void support(ISeedReader world, BlockPos pos) {
+        for (int i = 0; i < 6 && !world.getBlockState(pos).getMaterial().isSolid(); i++) {
+            world.setBlock(pos, Blocks.COBBLESTONE.defaultBlockState(), 2);
+            pos = pos.below();
+        }
     }
 }

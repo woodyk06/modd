@@ -59,6 +59,21 @@
           "chance": 0.45
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.2
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "adamantium:ancient_catalyst"
+        }
+      ]
     }
   ]
 }

@@ -22,6 +22,7 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 /** Common behaviour of the big golem and the small cave guardians. */
 public abstract class GolemEntity extends MonsterEntity {
     private int attackTicks;
+    protected int throwTicks;
 
     protected GolemEntity(EntityType<? extends GolemEntity> type, World world) {
         super(type, world);
@@ -39,6 +40,10 @@ public abstract class GolemEntity extends MonsterEntity {
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, PlayerEntity.class, true));
     }
 
+    public int getThrowTicks() {
+        return throwTicks;
+    }
+
     protected abstract SoundEvent sound(int kind);
 
     public int getAttackTicks() {
@@ -49,6 +54,7 @@ public abstract class GolemEntity extends MonsterEntity {
     public void aiStep() {
         super.aiStep();
         if (attackTicks > 0) attackTicks--;
+        if (throwTicks > 0) throwTicks--;
     }
 
     @Override
@@ -65,6 +71,7 @@ public abstract class GolemEntity extends MonsterEntity {
     @OnlyIn(Dist.CLIENT)
     public void handleEntityEvent(byte id) {
         if (id == 4) attackTicks = 14;
+        else if (id == 5) throwTicks = 20;
         else super.handleEntityEvent(id);
     }
 

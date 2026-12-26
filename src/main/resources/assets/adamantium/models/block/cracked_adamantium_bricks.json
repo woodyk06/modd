@@ -1,0 +1,6 @@
+{
+  "parent": "block/cube_all",
+  "textures": {
+    "all": "adamantium:block/cracked_adamantium_bricks"
+  }
+}

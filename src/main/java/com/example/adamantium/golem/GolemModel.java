@@ -112,7 +112,12 @@ public class GolemModel<T extends GolemEntity> extends SegmentedModel<T> {
         leftLeg.xRot = -walk * 0.9F;
         rightArm.zRot = 0.03F + breath * 0.025F;
         leftArm.zRot = -0.03F - breath * 0.025F;
-        if (golem.getAttackTicks() > 0) {
+        if (golem.getThrowTicks() > 0) {
+            // one arm winds back and hurls the bolt
+            float t = 1.0F - golem.getThrowTicks() / 20.0F;
+            rightArm.xRot = t < 0.4F ? -2.9F * (t / 0.4F) : -2.9F + 2.9F * ((t - 0.4F) / 0.6F);
+            leftArm.xRot = 0.3F;
+        } else if (golem.getAttackTicks() > 0) {
             // both fists go up, then slam down
             float t = golem.getAttackTicks() / 14.0F;
             float raise = t > 0.45F ? -2.4F * (1.0F - t) / 0.55F : -2.4F * t / 0.45F;

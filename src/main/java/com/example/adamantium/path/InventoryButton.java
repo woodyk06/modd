@@ -19,17 +19,22 @@ import net.minecraftforge.fml.common.Mod;
 public class InventoryButton extends Button {
     private final ContainerScreen<?> screen;
 
-    public InventoryButton(ContainerScreen<?> screen) {
-        super(0, 0, 22, 22, StringTextComponent.EMPTY,
-                b -> Minecraft.getInstance().setScreen(new PathScreen(screen)));
+    private final boolean bow;
+
+    public InventoryButton(ContainerScreen<?> screen, boolean bow) {
+        super(0, 0, 22, 22, StringTextComponent.EMPTY, b -> Minecraft.getInstance()
+                .setScreen(bow ? new ArcherScreen(screen) : new PathScreen(screen)));
         this.screen = screen;
+        this.bow = bow;
     }
 
     @Override
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         // follow the inventory when the vanilla recipe book moves it
-        x = screen.getGuiLeft() + screen.getXSize() + 4;
-        y = screen.getGuiTop() + 4;
+        // left of the inventory; at the screen edge while the vanilla recipe book is open
+        boolean centred = Math.abs(screen.getGuiLeft() - (screen.width - screen.getXSize()) / 2) < 3;
+        x = centred ? screen.getGuiLeft() - 26 : 4;
+        y = screen.getGuiTop() + (bow ? 30 : 4);
         super.render(stack, mouseX, mouseY, partialTicks);
     }
 
@@ -38,9 +43,9 @@ public class InventoryButton extends Button {
         Minecraft minecraft = Minecraft.getInstance();
         minecraft.getTextureManager().bind(PathScreen.TEXTURE);
         blit(stack, x, y, isHovered() ? 126 : 104, 184, 22, 22);
-        minecraft.getItemRenderer().renderAndDecorateFakeItem(new ItemStack(AdamantiumMod.ADAMANTIUM_SWORD.get()), x + 3, y + 3);
+        minecraft.getItemRenderer().renderAndDecorateFakeItem(new ItemStack(bow ? ArcherPath.BOW.get() : AdamantiumMod.ADAMANTIUM_SWORD.get()), x + 3, y + 3);
         if (isHovered()) {
-            screen.renderTooltip(stack, new TranslationTextComponent("path.adamantium.title"), mouseX, mouseY);
+            screen.renderTooltip(stack, new TranslationTextComponent(bow ? "path.adamantium.bow.title" : "path.adamantium.title"), mouseX, mouseY);
         }
     }
 
@@ -49,7 +54,8 @@ public class InventoryButton extends Button {
         @SubscribeEvent
         public static void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
             if (event.getGui() instanceof InventoryScreen || event.getGui() instanceof CreativeScreen) {
-                event.addWidget(new InventoryButton((ContainerScreen<?>) event.getGui()));
+                event.addWidget(new InventoryButton((ContainerScreen<?>) event.getGui(), false));
+                event.addWidget(new InventoryButton((ContainerScreen<?>) event.getGui(), true));
             }
         }
     }

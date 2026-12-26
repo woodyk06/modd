@@ -2,15 +2,7 @@ package com.example.adamantium.golem;
 
 import com.example.adamantium.AdamantiumMod;
 import java.util.Random;
-import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.util.Direction;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.block.LanternBlock;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.MobEntity;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.tileentity.LockableLootTileEntity;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
@@ -24,207 +16,436 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
     private static final int HEIGHT = 7; // floor at 0, ceiling at HEIGHT
     private static final int RARITY = 28; // one attempt succeeds in about this many chunks
 
-    // floor plan, one block per letter; north (the entrance stairs) is at the top
+    // one letter per block, floor layer first
     private static final String[][] PLAN = {
-        { // height 0
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          FFFFF          ",
-            "          FFFFF          ",
-            "          FFFFF          ",
-            "          FFFFF          ",
-            "          FFFFF          ",
-            "      BFFFFFBFFFFFB      ",
-            "      FBFFFFBFFFFBF      ",
-            "      FFBFFFBFFFBFF      ",
-            "FFFFFFFFFBFFBFFBFFFFFFFFF",
-            "FFFFFFFFFFBFBFBFFFFFFFFFF",
-            "FFFFFFFFFFFBBBFFFFFFFFFFF",
-            "FFFFFFFFFFFFBFFFFFFFFFFFF",
-            "FFFFFFFFFFFBBBFFFFFFFFFFF",
-            "FFFFFFFFFFBFBFBFFFFFFFFFF",
-            "FFFFFFFFFBFFBFFBFFFFFFFFF",
-            "      FFBFFFBFFFBFF      ",
-            "      FBFFFFBFFFFBF      ",
-            "      BFFFFFBFFFFFB      "
+        {
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               BBBBBBB               ",
+            "               BFFFFFB               ",
+            "               BFFFFFB               ",
+            "               BFFFFFB               ",
+            "               BFFFFFB               ",
+            "               BFFFFFB               ",
+            "         BBBBBBBBBBBBBBBBBBB         ",
+            "         BBBBBBBBBBBBBBBBBBB         ",
+            "         BBFFFFFFFBFFFFFFFBB         ",
+            "         BBVFFFFFFBFFFFFFVBB         ",
+            "BBBBBBBBBBBVFBBBBBBBBBBBFVBBBBBBBBBBB",
+            "BFFFFFFFFBBVFBFFFFBFFFFBFVBBFFFFFFFFB",
+            "BFFFFFFFFBBVFBFCBBBBBCFBFVBBFFFFFFFFB",
+            "BFFFFFFFFBBFFBFBFFBFFBFBFFBBFFFFFFFFB",
+            "BFFFFFFFFBBFFBFBFFBFFBFBFFBBFFFFFFFFB",
+            "BFFFFFFFFBBBBBBBBBBBBBBBBBBBBBCBBCBBB",
+            "BFFFFFFFFBBFFBFBFFBFFBFBFFBBFFFFFFFFB",
+            "BFFFFFFFFBBFFBFBFFBFFBFBFFBBFFFFFFFFB",
+            "BFFFFFFFFBBVFBFCBBBBBCFBFVBBFFFFFFFFB",
+            "BFFFFFFFFBBVFBFFFFBFFFFBFVBBFFFFFFFFB",
+            "BBBBBBBBBBBVFBBBBBBBBBBBFVBBBBBBBBBBB",
+            "         BBVFFFFFFBFFFFFFVBB         ",
+            "         BBFFFFFFFBFFFFFFFBB         ",
+            "         BBBBBBBBBBBBBBBBBBB         ",
+            "         BBBBBBBBBBBBBBBBBBB         ",
+            "            BFFFFFFFFFFFB            ",
+            "            BFFFFFFFFFFFB            ",
+            "            BFFFFFFFFFFFB            ",
+            "            BFFFFFFFFFFFB            ",
+            "            BFFFFFFFFFFFB            ",
+            "            BBBBBBBBBBBBB            "
         },
-        { // height 1
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WSSSW          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "      WWWWW...WWWWW      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "WWWWWWW...........WWWWWWW",
-            "W.....W...........W...BLW",
-            "W.q.....................W",
-            "W.......q...g...q......TW",
-            "W.q.....................W",
-            "WQ....W...BBBBB...W...BLW",
-            "WWWWWWW.BBBBBBBBB.WWWWWWW",
-            "      W..BBBBBBB..W      ",
-            "      W..BBBBBBB.TW      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WSSSSSW               ",
+            "               WWWWWWW               ",
+            "               W.....W               ",
+            "               WP...PW               ",
+            "               W..q..W               ",
+            "               WP...PW               ",
+            "               W.....W               ",
+            "         WWWWWWP.....PWWWWWW         ",
+            "         WRR.............RRW         ",
+            "         WR..............R.W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...C.........C...WWWWWWWWWW",
+            "W........W.................W......RRW",
+            "W..B..B..P.................P..C..CR.W",
+            "W..B..B.......q.......q...........B.W",
+            "W.................................B.W",
+            "WT..qq............................B.W",
+            "W.................................B.W",
+            "W..B..B...........................B.W",
+            "W..B..B..P.................P..C..CRRW",
+            "WQ.......W........g........W....T.R.W",
+            "WWWWWWWWWW...C.........C...WWWWWWWWWW",
+            "         W.................W         ",
+            "         WRR.............RRW         ",
+            "         WR..............R.W         ",
+            "         WWWWP.........PWWWW         ",
+            "            W.BBBBBBBBB.W            ",
+            "            W.BBBBBBBBB.W            ",
+            "            W.BBBBBBBBB.W            ",
+            "            WRRBBBBBBBRRW            ",
+            "            WRBBBBBBBBR.W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 2
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WSSSW          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "      WWWWW...WWWWW      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "WWWWWWW...........WWWWWWW",
-            "W.....W...........W.....W",
-            "W.......................W",
-            "W.......................W",
-            "W.......................W",
-            "W.....W...........W.....W",
-            "WWWWWWW.B.......B.WWWWWWW",
-            "      W...B...B...W      ",
-            "      W...BBBBB...W      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WSSSSSW               ",
+            "               WL...LW               ",
+            "               WWWWWWW               ",
+            "               W.....W               ",
+            "               WL...LW               ",
+            "               W.....W               ",
+            "               WL...LW               ",
+            "               W.....W               ",
+            "         WWWWWWP.....PWWWWWW         ",
+            "         WR..............R.W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "W........W.................W......R.W",
+            "W..C..C..P.................P..P..P..W",
+            "W.................................L.W",
+            "W...................................W",
+            "W.................................T.W",
+            "W...................................W",
+            "W..C..C...........................L.W",
+            "W........P.................P..P..PR.W",
+            "W........W.................W........W",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "         W.................W         ",
+            "         WR..............R.W         ",
+            "         W.................W         ",
+            "         WWWWP.........PWWWW         ",
+            "            W...........W            ",
+            "            W..FFFFFFF..W            ",
+            "            W..FFFFFFF..W            ",
+            "            WR.FFFFFFFR.W            ",
+            "            W..FFFFFFF..W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 3
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WSSSW          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "      WWWWW...WWWWW      ",
-            "      W...........W      ",
-            "      W.L.......L.W      ",
-            "WWWWWWW...........WWWWWWW",
-            "WQ....W...........W.....W",
-            "W.......................W",
-            "W....................H..W",
-            "W.......................W",
-            "W.....W...........W.....W",
-            "WWWWWWW.L.......L.WWWWWWW",
-            "      W...B...B...W      ",
-            "      W...BBLBB...W      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WSSSSSW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "         WWWWWWP.....PWWWWWW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...L.........L...WWWWWWWWWW",
+            "W........W.................W........W",
+            "W........P.................P..L..L..W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W........P.................P..L..L..W",
+            "W........W.................W........W",
+            "WWWWWWWWWW...L.........L...WWWWWWWWWW",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WWWWP.........PWWWW         ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...B...B...W            ",
+            "            W..PBBBBBP..W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 4
-            "          WWWWW          ",
-            "          WSSSW          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "      WWWWWWWWWWWWW      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "WWWWWWW...H...H...WWWWWWW",
-            "WQ...QW...........W.....W",
-            "W.....W...........W.....W",
-            "W.....W...........W..C..W",
-            "W.....W...H...H...W.....W",
-            "WQ...QW...........W.....W",
-            "WWWWWWW.B.......B.WWWWWWW",
-            "      W...L...L...W      ",
-            "      W...BBBBB...W      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WBBBBBW               ",
+            "               WBBBBBW               ",
+            "               WSSSSSW               ",
+            "               WL...LW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "         WCWWWCP.....PCWWWCW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "W........W.................W........W",
+            "W........P.................P..P..P..W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W...................................W",
+            "W........P.................P..P..P..W",
+            "W........W.................W........W",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WCWWP.........PWWCW         ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...B...B...W            ",
+            "            W..PBBBBBP..W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 5
-            "          WSSSW          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          WWWWW          ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "      WWWWWWWWWWWWW      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "WWWWWWW...C...C...WWWWWWW",
-            "WWWWWWW...........WWWWWWW",
-            "WWWWWWW...........WWWWWWW",
-            "WWWWWWW...........WWWWWWW",
-            "WWWWWWW...C...C...WWWWWWW",
-            "WWWWWWW...........WWWWWWW",
-            "WWWWWWW.B.......B.WWWWWWW",
-            "      W...........W      ",
-            "      W...BBBBB...W      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WBBBBBW               ",
+            "               WSSSSSW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "         WCWWWCCWWWWWCCWWWCW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "WQ.......W.................W........W",
+            "W........C.................C..P..P..W",
+            "W........W.................W........W",
+            "W........W.................W........W",
+            "W........W.................W...H....W",
+            "W........W.................W........W",
+            "W........W.................W........W",
+            "W........C.................C..P..P..W",
+            "W........W.................W........W",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WCWWP.........PWWCW         ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...L...L...W            ",
+            "            W..PBBCBBP..W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 6
-            "          W...W          ",
-            "          W...W          ",
-            "          W...W          ",
-            "          WWWWW          ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "      WWWWWWWWWWWWW      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "      W...C...C...W      ",
-            "      W...........W      ",
-            "      W...........W      ",
-            "      W...........W      ",
-            "      W...C...C...W      ",
-            "      W...........W      ",
-            "      W.B.......B.W      ",
-            "      W...........W      ",
-            "      W...B.L.B...W      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               WSSSSSW               ",
+            "               WL...LW               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "                                     ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "               WWWWWWW               ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "WQ......QW.................W........W",
+            "W........W.....H.....H.....W..C..C..W",
+            "W........W.................W........W",
+            "W........W.................W........W",
+            "W........W..H.....H.....H..W...N....W",
+            "W........W.................W........W",
+            "W........W.................W........W",
+            "W........W.....H.....H.....W..C..C..W",
+            "WQQ.....QW.................W........W",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WWWWP.........PWWWW         ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W..PBBBBBP..W            ",
+            "            WWWWWWWWWWWWW            "
         },
-        { // height 7
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "          WWWWW          ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "                         ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      ",
-            "      WWWWWWWWWWWWW      "
+        {
+            "               W.....W               ",
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW.....N.....N.....WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW..N.....N.....N..WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW.....N.....N.....WWWWWWWWWW",
+            "WWWWWWWWWW.................WWWWWWWWWW",
+            "WWWWWWWWWW...P.........P...WWWWWWWWWW",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WWWWCWWWWWWWWWCWWWW         ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W...........W            ",
+            "            W..RBRBRBR..W            ",
+            "            WWWWWWWWWWWWW            "
+        },
+        {
+            "               W.....W               ",
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W...P.........P...W         ",
+            "         W.................W         ",
+            "         W.....N.....N.....W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W..N.....N.....N..W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.....N.....N.....W         ",
+            "         W.................W         ",
+            "         W...P.........P...W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "            WWWWWWWWWWWWW            ",
+            "            WWWWWWWWWWWWW            ",
+            "            WWWWWWWWWWWWW            ",
+            "            WWWWWWWWWWWWW            ",
+            "            WWWWWWCWWWWWW            ",
+            "            WWWWWWWWWWWWW            "
+        },
+        {
+            "               W.....W               ",
+            "               WWWWWWW               ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W...C.........C...W         ",
+            "         W.................W         ",
+            "         W.....N.....N.....W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W..N.....N.....N..W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.....N.....N.....W         ",
+            "         W.................W         ",
+            "         W...C.........C...W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         W.................W         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     "
+        },
+        {
+            "               WWWWWWW               ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "         WWWWWWWWWWWWWWWWWWW         ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     ",
+            "                                     "
         }
     };
 
@@ -238,55 +459,20 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
         BlockPos origin = new BlockPos(chunk.getX() + 8, 12 + random.nextInt(28), chunk.getZ() + 8);
         if (!buried(world, origin)) return false;
 
+        ResourceLocation loot = new ResourceLocation(AdamantiumMod.MOD_ID, "chests/golem_dungeon");
         for (int y = 0; y < PLAN.length; y++) {
             for (int row = 0; row < PLAN[y].length; row++) {
                 for (int column = 0; column < PLAN[y][row].length(); column++) {
                     char symbol = PLAN[y][row].charAt(column);
-                    if (symbol != ' ') build(world, random, origin.offset(column + -12, y, row + (-16)), symbol);
+                    if (symbol == ' ') continue;
+                    BlockPos pos = origin.offset(column + (-18), y, row + (-21));
+                    DungeonBuilder.build(world, random, pos, symbol, loot);
+                    if (symbol == 'g') DungeonBuilder.spawn(world, GolemRegistry.GOLEM.get(), pos);
+                    if (symbol == 'q') DungeonBuilder.spawn(world, GolemRegistry.GUARDIAN.get(), pos);
                 }
             }
         }
         return true;
-    }
-
-    private void build(ISeedReader world, Random random, BlockPos pos, char symbol) {
-        BlockState old = world.getBlockState(pos);
-        if (old.getBlock() == Blocks.BEDROCK) return;
-        switch (symbol) {
-            case 'F':
-                world.setBlock(pos, floor(random), 2);
-                break;
-            case 'W':
-                // openings made by caves stay open: they are ways in
-                if (old.getMaterial().isSolid() || !old.getFluidState().isEmpty()) world.setBlock(pos, wall(random), 2);
-                break;
-            case 'B':
-                world.setBlock(pos, GolemRegistry.BRICKS.get().defaultBlockState(), 2);
-                break;
-            case 'L':
-                world.setBlock(pos, GolemRegistry.LAMP.get().defaultBlockState(), 2);
-                break;
-            case 'C':
-                world.setBlock(pos, Blocks.CHAIN.defaultBlockState(), 2);
-                break;
-            case 'H':
-                world.setBlock(pos, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 2);
-                break;
-            case 'Q':
-                world.setBlock(pos, Blocks.COBWEB.defaultBlockState(), 2);
-                break;
-            case 'S':
-                world.setBlock(pos, Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS.defaultBlockState()
-                        .setValue(StairsBlock.FACING, Direction.NORTH), 2);
-                break;
-            case 'T':
-                chest(world, random, pos);
-                break;
-            default:
-                world.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), 2);
-                if (symbol == 'g') spawn(world, GolemRegistry.GOLEM.get(), pos);
-                if (symbol == 'q') spawn(world, GolemRegistry.GUARDIAN.get(), pos);
-        }
     }
 
     /** The room must be mostly inside rock, like a normal dungeon. */
@@ -302,28 +488,5 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
             }
         }
         return solid * 10 >= total * 8;
-    }
-
-    private BlockState floor(Random random) {
-        return random.nextInt(3) == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.COBBLESTONE.defaultBlockState();
-    }
-
-    private BlockState wall(Random random) {
-        return random.nextInt(3) == 0 ? floor(random) : GolemRegistry.BRICKS.get().defaultBlockState();
-    }
-
-    private void chest(ISeedReader world, Random random, BlockPos pos) {
-        world.setBlock(pos, Blocks.CHEST.defaultBlockState(), 2);
-        LockableLootTileEntity.setLootTable(world, random, pos,
-                new ResourceLocation(AdamantiumMod.MOD_ID, "chests/golem_dungeon"));
-    }
-
-    private void spawn(ISeedReader world, EntityType<? extends MobEntity> type, BlockPos pos) {
-        MobEntity mob = type.create(world.getLevel());
-        if (mob == null) return;
-        mob.moveTo(pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D, 0.0F, 0.0F);
-        mob.finalizeSpawn(world, world.getCurrentDifficultyAt(pos), SpawnReason.STRUCTURE, null, null);
-        mob.setPersistenceRequired();
-        world.addFreshEntityWithPassengers(mob);
     }
 }

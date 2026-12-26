@@ -31,8 +31,6 @@ public class ArcherScreen extends Screen {
 
     @Override
     protected void init() {
-        addButton(new Button(left() + 10, top() + 7, 44, 20, new TranslationTextComponent("path.adamantium.tab.sword"),
-                b -> minecraft.setScreen(new PathScreen(parent))));
         addButton(new Button(left() + 93, top() + 152, 70, 20, new TranslationTextComponent("gui.back"), b -> onClose()));
     }
 
