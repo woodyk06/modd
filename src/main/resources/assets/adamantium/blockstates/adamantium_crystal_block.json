@@ -1,7 +1,12 @@
 {
   "variants": {
-    "": {
-      "model": "adamantium:block/adamantium_crystal_block"
-    }
+    "variant=0": { "model": "adamantium:block/crystal_cluster_spire" },
+    "variant=1": { "model": "adamantium:block/crystal_cluster_twin" },
+    "variant=2": { "model": "adamantium:block/crystal_cluster_bed" },
+    "variant=3": { "model": "adamantium:block/crystal_cluster_spire", "y": 90 },
+    "variant=4": { "model": "adamantium:block/crystal_cluster_bed", "y": 90 },
+    "variant=5": { "model": "adamantium:block/crystal_cluster_spire", "y": 180 },
+    "variant=6": { "model": "adamantium:block/crystal_cluster_twin", "y": 180 },
+    "variant=7": { "model": "adamantium:block/crystal_cluster_bed", "y": 270 }
   }
 }

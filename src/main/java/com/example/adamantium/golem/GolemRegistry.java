@@ -53,7 +53,7 @@ public class GolemRegistry {
     public static final RegistryObject<Block> PILLAR = block("adamantium_pillar", 0);
     public static final RegistryObject<Block> CHISELED = block("chiseled_adamantium", 7);
     public static final RegistryObject<Block> TILES = block("adamantium_tiles", 0);
-    public static final RegistryObject<Block> CRYSTAL = block("adamantium_crystal_block", 12);
+    public static final RegistryObject<Block> CRYSTAL = crystal("adamantium_crystal_block", 12);
     public static final RegistryObject<SoundEvent> THROW = SOUNDS.register("entity.adamantium_golem.throw",
             () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, "entity.adamantium_golem.throw")));
     public static final RegistryObject<Block> LAMP = block("golem_lamp", 15);
@@ -69,6 +69,17 @@ public class GolemRegistry {
     private static RegistryObject<Block> block(String name, int light) {
         RegistryObject<Block> block = AdamantiumMod.BLOCKS.register(name, () -> new Block(
                 AbstractBlock.Properties.of(Material.STONE).strength(3.0F, 8.0F).sound(SoundType.STONE)
+                        .lightLevel(state -> light).harvestTool(ToolType.PICKAXE).harvestLevel(1)));
+        AdamantiumMod.ITEMS.register(name,
+                () -> new BlockItem(block.get(), new Item.Properties().tab(AdamantiumMod.TAB)));
+        return block;
+    }
+
+    /** Crystal clusters are decorative: no collision and see-through so their model is never culled. */
+    private static RegistryObject<Block> crystal(String name, int light) {
+        RegistryObject<Block> block = AdamantiumMod.BLOCKS.register(name, () -> new CrystalClusterBlock(
+                AbstractBlock.Properties.of(Material.STONE).strength(1.5F, 6.0F).sound(SoundType.GLASS)
+                        .noCollission().noOcclusion()
                         .lightLevel(state -> light).harvestTool(ToolType.PICKAXE).harvestLevel(1)));
         AdamantiumMod.ITEMS.register(name,
                 () -> new BlockItem(block.get(), new Item.Properties().tab(AdamantiumMod.TAB)));

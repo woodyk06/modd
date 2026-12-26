@@ -30,7 +30,10 @@ public final class DungeonBuilder {
             case 'X': set(world, pos, GolemRegistry.CRACKED.get()); break;
             case 'P': set(world, pos, GolemRegistry.PILLAR.get()); break;
             case 'C': set(world, pos, GolemRegistry.CHISELED.get()); break;
-            case 'R': set(world, pos, GolemRegistry.CRYSTAL.get()); break;
+            case 'R':
+                world.setBlock(pos, GolemRegistry.CRYSTAL.get().defaultBlockState()
+                        .setValue(CrystalClusterBlock.VARIANT, random.nextInt(CrystalClusterBlock.VARIANTS)), 2);
+                break;
             case 'L': set(world, pos, GolemRegistry.LAMP.get()); break;
             case 'M': set(world, pos, Blocks.MOSSY_COBBLESTONE); break;
             case 'K': set(world, pos, Blocks.COBBLESTONE); break;
