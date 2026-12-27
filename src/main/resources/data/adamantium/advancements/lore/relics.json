@@ -1,0 +1,60 @@
+{
+  "parent": "adamantium:progression/root",
+  "display": {
+    "icon": {
+      "item": "adamantium:key_part_warriors"
+    },
+    "title": {
+      "translate": "advancements.adamantium.relics.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.relics.description"
+    }
+  },
+  "criteria": {
+    "warriors": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:key_part_warriors"
+          }
+        ]
+      }
+    },
+    "keepers": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:key_part_keepers"
+          }
+        ]
+      }
+    },
+    "faceless": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:key_part_faceless"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "warriors"
+    ],
+    [
+      "keepers"
+    ],
+    [
+      "faceless"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

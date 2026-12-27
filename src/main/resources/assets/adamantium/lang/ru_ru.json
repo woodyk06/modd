@@ -180,5 +180,22 @@
   "guide.adamantium.demon_lord.text": "Арена Повелителя — круглая постройка из чёрного камня под землёй. Над ней поднимаются восемь тёмных обелисков с фиолетовым огнём: по ним арену видно издалека.\n\nСписок известных арен: /adamantium arena list. Телепорт: /adamantium arena tp, постройка: /adamantium arena build.\n\nПовелитель выходит из земли и первое время неуязвим. Он бьёт в ближнем бою, мечет фиолетовые заряды, призывает до трёх демонов тьмы и трёх летучих мышей и насылает порчу.\n\nНиже половины здоровья Повелитель приходит в ярость: заклинания и призыв учащаются, а заряды летят тройкой. Призванные твари служат только ему и рассыпаются дымом после его смерти.\n\nС него падает Корона Повелителя — трофей без применения. Последняя страница Летописи открывается, когда собраны все записи трёх фракций.",
   "jei.adamantium.big_craft": "Большой стол",
   "jei.adamantium.smeltery": "Плавильня",
-  "jei.adamantium.time": "Время: %s с"
+  "jei.adamantium.time": "Время: %s с",
+  "block.adamantium.sealed_passage": "Запечатанный проход",
+  "item.adamantium.key_part_warriors": "Часть ключа воинов",
+  "item.adamantium.key_part_keepers": "Часть ключа Хранителей",
+  "item.adamantium.key_part_faceless": "Часть ключа Безликих",
+  "item.adamantium.key_of_three_parts": "Ключ из трёх частей",
+  "lore.adamantium.key_part.0": "Летопись воинов собрана: получена часть ключа",
+  "lore.adamantium.key_part.1": "Летопись Хранителей собрана: получена часть ключа",
+  "lore.adamantium.key_part.2": "Летопись Безликих собрана: получена часть ключа",
+  "lore.adamantium.passage_open": "Запечатанный проход открыт",
+  "advancements.adamantium.three_parts.title": "Ключ из трёх частей",
+  "advancements.adamantium.three_parts.description": "Сложи три части ключа в одну",
+  "advancements.adamantium.relics.title": "Три памяти",
+  "advancements.adamantium.relics.description": "Соберите все три части ключа, завершив летописи трёх фракций",
+  "advancements.adamantium.open_passage.title": "За печатью",
+  "advancements.adamantium.open_passage.description": "Откройте запечатанный проход ключом из трёх частей",
+  "guide.adamantium.sealed_passage.title": "Ключ и проход",
+  "guide.adamantium.sealed_passage.text": "За каждую полностью прочитанную летопись фракции вы получаете её часть ключа: воинов, Хранителей или Безликих. Часть выдаётся один раз.\n\nСложите три части в любом порядке без верстака — получится Ключ из трёх частей.\n\nЮжные ворота арены Повелителя запечатаны. ПКМ ключом по запечатанному проходу откроет его и укажет путь под старый город. В творческом режиме ключ не тратится."
 }

@@ -1,0 +1,27 @@
+{
+  "parent": "adamantium:progression/root",
+  "display": {
+    "icon": {
+      "item": "adamantium:key_of_three_parts"
+    },
+    "title": {
+      "translate": "advancements.adamantium.three_parts.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.three_parts.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_key": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "item": "adamantium:key_of_three_parts"
+          }
+        ]
+      }
+    }
+  }
+}

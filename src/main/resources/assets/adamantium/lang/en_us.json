@@ -180,5 +180,22 @@
   "guide.adamantium.demon_lord.text": "The Lord's arena is a round blackstone structure underground. Eight dark obelisks with violet fire rise above it, so the arena can be seen from afar.\n\nList known arenas: /adamantium arena list. Teleport: /adamantium arena tp, build one: /adamantium arena build.\n\nThe Lord rises from the ground and is invulnerable at first. He fights in melee, throws violet bolts, raises up to three Dark Demons and three Dark Bats and calls down a withering curse.\n\nBelow half health the Lord flies into a rage: spells and summons come faster, and bolts fly in threes. Summoned creatures serve only him and crumble to smoke when he dies.\n\nHe drops the Demon Lord's Crown, a trophy with no use yet. The last page of the Chronicle opens once all records of the three factions are collected.",
   "jei.adamantium.big_craft": "Big Table",
   "jei.adamantium.smeltery": "Smeltery",
-  "jei.adamantium.time": "Time: %ss"
+  "jei.adamantium.time": "Time: %ss",
+  "block.adamantium.sealed_passage": "Sealed Passage",
+  "item.adamantium.key_part_warriors": "Warrior Key Part",
+  "item.adamantium.key_part_keepers": "Keeper Key Part",
+  "item.adamantium.key_part_faceless": "Faceless Key Part",
+  "item.adamantium.key_of_three_parts": "Key of Three Parts",
+  "lore.adamantium.key_part.0": "Warrior chronicle complete: key part received",
+  "lore.adamantium.key_part.1": "Keeper chronicle complete: key part received",
+  "lore.adamantium.key_part.2": "Faceless chronicle complete: key part received",
+  "lore.adamantium.passage_open": "The sealed passage is open",
+  "advancements.adamantium.three_parts.title": "Key of Three Parts",
+  "advancements.adamantium.three_parts.description": "Combine the three key parts into one",
+  "advancements.adamantium.relics.title": "Three Memories",
+  "advancements.adamantium.relics.description": "Collect all three key parts by completing the chronicles of the three factions",
+  "advancements.adamantium.open_passage.title": "Beyond the Seal",
+  "advancements.adamantium.open_passage.description": "Open the sealed passage with the Key of Three Parts",
+  "guide.adamantium.sealed_passage.title": "Key and Passage",
+  "guide.adamantium.sealed_passage.text": "For every chronicle of a faction that you read to the end you receive its key part: of the warriors, the keepers or the faceless. Each part is given only once.\n\nCombine the three parts in any order without a table to get the Key of Three Parts.\n\nThe south gate of the Lord's arena is sealed. Right-click the sealed passage with the key to open it and reveal the way under the old city. In creative mode the key is not consumed."
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "adamantium:key_part_warriors"
+    },
+    {
+      "item": "adamantium:key_part_keepers"
+    },
+    {
+      "item": "adamantium:key_part_faceless"
+    }
+  ],
+  "result": {
+    "item": "adamantium:key_of_three_parts"
+  }
+}

@@ -40,6 +40,25 @@ public class Lore {
     public static final RegistryObject<Item> CHRONICLE = AdamantiumMod.ITEMS.register("chronicle",
             () -> new ChronicleItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)));
 
+    /** Key parts: index matches the faction (0 warriors, 1 keepers, 2 faceless). */
+    public static final RegistryObject<Item>[] KEY_PARTS = new RegistryObject[] {
+            AdamantiumMod.ITEMS.register("key_part_warriors",
+                    () -> new Item(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB))),
+            AdamantiumMod.ITEMS.register("key_part_keepers",
+                    () -> new Item(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB))),
+            AdamantiumMod.ITEMS.register("key_part_faceless",
+                    () -> new Item(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)))
+    };
+    public static final RegistryObject<Item> KEY = AdamantiumMod.ITEMS.register("key_of_three_parts",
+            () -> new Item(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<net.minecraft.block.Block> SEALED_PASSAGE =
+            AdamantiumMod.BLOCKS.register("sealed_passage", SealedPassageBlock::new);
+    public static final RegistryObject<Item> SEALED_PASSAGE_ITEM = AdamantiumMod.ITEMS.register("sealed_passage",
+            () -> new net.minecraft.item.BlockItem(SEALED_PASSAGE.get(),
+                    new Item.Properties().tab(AdamantiumMod.TAB)));
+    /** Persistent bit per faction: set once that faction's key part has been handed out. */
+    private static final String KEY_TAG = "AdamantiumKeyParts";
+
     private static RegistryObject<Item> record(String name, int faction) {
         return AdamantiumMod.ITEMS.register(name,
                 () -> new RecordItem(faction, new Item.Properties().tab(AdamantiumMod.TAB)));
@@ -72,6 +91,10 @@ public class Lore {
             int newMask = mask | bit;
             saveMask(player, newMask);
             giveChronicle(player);
+            int factionMask = ((1 << RECORDS) - 1) << (faction * RECORDS);
+            if ((newMask & factionMask) == factionMask && (mask & factionMask) != factionMask) {
+                giveKeyPart(player, faction);
+            }
             // The record that completes all three chronicles opens the closing entry instead of a regular page.
             boolean completes = (newMask & ALL) == ALL && (mask & ALL) != ALL;
             int found = completes ? FINALE : faction * RECORDS + index;
@@ -90,6 +113,33 @@ public class Lore {
         }
         ItemStack book = new ItemStack(CHRONICLE.get());
         if (!player.inventory.add(book)) player.drop(book, false);
+    }
+
+    /**
+     * Hands out the faction's key part the first time its chronicle is completed.
+     * The granted bit is stored in the player's persistent data, so the part is never duplicated
+     * even if the item is later lost. If the player already carries one, only the bit is set.
+     */
+    private static void giveKeyPart(ServerPlayerEntity player, int faction) {
+        CompoundNBT data = player.getPersistentData();
+        CompoundNBT saved = data.getCompound(PlayerEntity.PERSISTED_NBT_TAG);
+        int granted = saved.getInt(KEY_TAG);
+        if ((granted & (1 << faction)) != 0) return;
+        saved.putInt(KEY_TAG, granted | (1 << faction));
+        data.put(PlayerEntity.PERSISTED_NBT_TAG, saved);
+        Item part = KEY_PARTS[faction].get();
+        boolean owned = false;
+        for (int i = 0; i < player.inventory.getContainerSize(); i++) {
+            if (player.inventory.getItem(i).getItem() == part) {
+                owned = true;
+                break;
+            }
+        }
+        if (!owned) {
+            ItemStack stack = new ItemStack(part);
+            if (!player.inventory.add(stack)) player.drop(stack, false);
+        }
+        player.displayClientMessage(new TranslationTextComponent("lore.adamantium.key_part." + faction), true);
     }
 
     private static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {

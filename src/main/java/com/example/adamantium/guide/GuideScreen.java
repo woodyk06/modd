@@ -37,7 +37,8 @@ public class GuideScreen extends Screen {
             "golems",
             "dark_demon",
             "ruins",
-            "demon_lord"
+            "demon_lord",
+            "sealed_passage"
     };
     private static final String[][] ICONS = {
             {"adamantium_ingot"},
@@ -50,7 +51,8 @@ public class GuideScreen extends Screen {
             {"adamantium_golem_spawn_egg", "pure_adamantium", "golem_lamp"},
             {"dark_demon_spawn_egg", "faceless_stone"},
             {"armored_carapace", "spider_eater_spawn_egg", "adamantium_bricks"},
-            {"demon_lord_spawn_egg", "dark_bat_spawn_egg", "demon_lord_crown"}
+            {"demon_lord_spawn_egg", "dark_bat_spawn_egg", "demon_lord_crown"},
+            {"key_of_three_parts", "sealed_passage", "adamantium_bricks"}
     };
 
     // remembered while the game is running, so the book opens where it was closed

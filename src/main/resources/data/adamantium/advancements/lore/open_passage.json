@@ -1,0 +1,20 @@
+{
+  "parent": "adamantium:lore/three_parts",
+  "display": {
+    "icon": {
+      "item": "adamantium:sealed_passage"
+    },
+    "title": {
+      "translate": "advancements.adamantium.open_passage.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.open_passage.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "opened": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

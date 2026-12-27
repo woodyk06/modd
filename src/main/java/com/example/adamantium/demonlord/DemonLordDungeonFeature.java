@@ -154,11 +154,14 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
             set(world, origin.offset(1, dy, -10), Blocks.GILDED_BLACKSTONE.defaultBlockState());
         }
 
-        // 7. sealed adamantium gate on the south side, with a chiseled frame
+        // 7. sealed adamantium gate on the south side, with a chiseled frame.
+        // The centre of the gate is the sealed passage: the Key of Three Parts opens it.
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = 1; dy <= 4; dy++) {
-                set(world, origin.offset(dx, dy, 10), GolemRegistry.BRICKS.get().defaultBlockState());
-                set(world, origin.offset(dx, dy, 11), GolemRegistry.BRICKS.get().defaultBlockState());
+                set(world, origin.offset(dx, dy, 10),
+                        com.example.adamantium.lore.Lore.SEALED_PASSAGE.get().defaultBlockState());
+                set(world, origin.offset(dx, dy, 11),
+                        com.example.adamantium.lore.Lore.SEALED_PASSAGE.get().defaultBlockState());
             }
             for (int dy = 5; dy <= 6; dy++) {
                 set(world, origin.offset(dx, dy, 10), GolemRegistry.CHISELED.get().defaultBlockState());
