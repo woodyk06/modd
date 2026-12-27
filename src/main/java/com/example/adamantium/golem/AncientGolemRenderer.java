@@ -16,13 +16,17 @@ public class AncientGolemRenderer extends MobRenderer<AncientGolemEntity, Ancien
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/entity/ancient_golem_glow.png");
 
     public AncientGolemRenderer(EntityRendererManager manager) {
-        super(manager, new AncientGolemModel<>(), 1.3F);
+        super(manager, new AncientGolemModel<>(), 1.8F);
         addLayer(new GolemGlowLayer<>(this, GLOW));
     }
 
     @Override
     protected void scale(AncientGolemEntity golem, MatrixStack stack, float partialTicks) {
-        stack.scale(0.95F, 0.95F, 0.95F);
+        // The colossus towers over the vault golem: its model is 61 px tall against 54 px, and the
+        // scale turns that into about 5.7 blocks. Its feet sit at y = 28 instead of vanilla y = 24,
+        // so the model is lifted by a quarter block after scaling to keep it planted on the floor.
+        stack.scale(1.5F, 1.5F, 1.5F);
+        stack.translate(0.0D, -0.25D, 0.0D);
     }
 
     @Override

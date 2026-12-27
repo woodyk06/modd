@@ -37,7 +37,7 @@ public class FallenChampionEntity extends AbstractSkeletonEntity {
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return MonsterEntity.createMonsterAttributes()
-                .add(Attributes.MAX_HEALTH, 60D)
+                .add(Attributes.MAX_HEALTH, 160D)
                 .add(Attributes.MOVEMENT_SPEED, 0.3D)
                 .add(Attributes.ATTACK_DAMAGE, 9D)
                 .add(Attributes.ARMOR, 8D)

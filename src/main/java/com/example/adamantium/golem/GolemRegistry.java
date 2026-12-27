@@ -45,7 +45,7 @@ public class GolemRegistry {
                     .sized(1.0F, 1.5F).clientTrackingRange(8).build("adamantium:cave_guardian"));
     public static final RegistryObject<EntityType<AncientGolemEntity>> ANCIENT = ENTITIES.register("ancient_golem",
             () -> EntityType.Builder.of(AncientGolemEntity::new, EntityClassification.MONSTER)
-                    .sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10).build("adamantium:ancient_golem"));
+                    .sized(2.8F, 5.2F).fireImmune().clientTrackingRange(10).build("adamantium:ancient_golem"));
 
     // order: ambient, step, hurt, death, attack
     public static final List<RegistryObject<SoundEvent>> GOLEM_SOUNDS = sounds("adamantium_golem");
