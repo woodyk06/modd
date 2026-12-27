@@ -73,8 +73,19 @@ public final class SealedPassageBuilder {
             }
         }
 
+        // 5b. The archway into the Old City: the far wall opens under the amber diamond.
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dy = -6; dy <= -3; dy++) {
+                set(world, origin.offset(dx, dy, 31), air);
+            }
+        }
+        set(world, origin.offset(0, -2, 31), air);
+
         // 6. The first enemy of the new stage.
         DungeonBuilder.spawn(world, GolemRegistry.WARDEN.get(), origin.offset(0, -6, 28));
+
+        // 7. Beyond the hall: the Old City itself.
+        OldCityBuilder.build(world, origin, random);
     }
 
     /**

@@ -1,0 +1,20 @@
+{
+  "parent": "adamantium:lore/open_passage",
+  "display": {
+    "icon": {
+      "item": "adamantium:sentinel_sigil"
+    },
+    "title": {
+      "translate": "advancements.adamantium.old_city.title"
+    },
+    "description": {
+      "translate": "advancements.adamantium.old_city.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "sentinel": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

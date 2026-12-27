@@ -21,9 +21,10 @@ public class GuideScreen extends Screen {
     private static final int WIDTH = 304;
     private static final int HEIGHT = 196;
     private static final int LINES = 11;
-    private static final int ROW_TOP = 10;
-    private static final int ROW_PITCH = 15;
-    private static final int ROW_HEIGHT = 15;
+    // thirteen chapters share the left column: 8 + 12 * 14 + 15 = 191, inside the 196 px book panel
+    private static final int ROW_TOP = 8;
+    private static final int ROW_PITCH = 14;
+    private static final int ROW_HEIGHT = 14;
 
     // chapter keys: titles are guide.adamantium.<key>.title, texts guide.adamantium.<key>.text
     private static final String[] CHAPTERS = {
@@ -38,7 +39,8 @@ public class GuideScreen extends Screen {
             "dark_demon",
             "ruins",
             "demon_lord",
-            "sealed_passage"
+            "sealed_passage",
+            "oldcity"
     };
     private static final String[][] ICONS = {
             {"adamantium_ingot"},
@@ -52,7 +54,8 @@ public class GuideScreen extends Screen {
             {"dark_demon_spawn_egg", "faceless_stone"},
             {"armored_carapace", "spider_eater_spawn_egg", "adamantium_bricks"},
             {"demon_lord_spawn_egg", "dark_bat_spawn_egg", "demon_lord_crown"},
-            {"key_of_three_parts", "sealed_passage", "adamantium_bricks"}
+            {"key_of_three_parts", "sealed_passage", "adamantium_bricks"},
+            {"old_city_lamp", "forgotten_sentinel_spawn_egg", "sentinel_sigil"}
     };
 
     // remembered while the game is running, so the book opens where it was closed

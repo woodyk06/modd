@@ -12,14 +12,20 @@ import net.minecraft.world.World;
 
 /** The Seal Warden's tablet: a single line of the old city's story shown as a tooltip. */
 public class SealedTabletItem extends Item {
+    private final String tooltipKey;
+
     public SealedTabletItem(Properties properties) {
+        this(properties, "item.adamantium.sealed_tablet.tooltip");
+    }
+
+    public SealedTabletItem(Properties properties, String tooltipKey) {
         super(properties);
+        this.tooltipKey = tooltipKey;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable World world, List<ITextComponent> tooltip,
                                 ITooltipFlag flag) {
-        tooltip.add(new TranslationTextComponent("item.adamantium.sealed_tablet.tooltip")
-                .withStyle(TextFormatting.GRAY));
+        tooltip.add(new TranslationTextComponent(tooltipKey).withStyle(TextFormatting.GRAY));
     }
 }

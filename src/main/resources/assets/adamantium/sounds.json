@@ -305,5 +305,40 @@
     "sounds": [
       "adamantium:seal_warden/attack"
     ]
+  },
+  "entity.forgotten_sentinel.ambient": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.forgotten_sentinel.ambient",
+    "sounds": [
+      "adamantium:forgotten_sentinel/ambient"
+    ]
+  },
+  "entity.forgotten_sentinel.step": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.forgotten_sentinel.step",
+    "sounds": [
+      "adamantium:forgotten_sentinel/step"
+    ]
+  },
+  "entity.forgotten_sentinel.hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.forgotten_sentinel.hurt",
+    "sounds": [
+      "adamantium:forgotten_sentinel/hurt"
+    ]
+  },
+  "entity.forgotten_sentinel.death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.forgotten_sentinel.death",
+    "sounds": [
+      "adamantium:forgotten_sentinel/death"
+    ]
+  },
+  "entity.forgotten_sentinel.attack": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.forgotten_sentinel.attack",
+    "sounds": [
+      "adamantium:forgotten_sentinel/attack"
+    ]
   }
 }

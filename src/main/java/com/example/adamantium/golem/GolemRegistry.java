@@ -49,12 +49,17 @@ public class GolemRegistry {
     public static final RegistryObject<EntityType<SealWardenEntity>> WARDEN = ENTITIES.register("seal_warden",
             () -> EntityType.Builder.of(SealWardenEntity::new, EntityClassification.MONSTER)
                     .sized(1.15F, 1.75F).clientTrackingRange(10).build("adamantium:seal_warden"));
+    public static final RegistryObject<EntityType<ForgottenSentinelEntity>> SENTINEL =
+            ENTITIES.register("forgotten_sentinel",
+                    () -> EntityType.Builder.of(ForgottenSentinelEntity::new, EntityClassification.MONSTER)
+                            .sized(1.3F, 2.0F).clientTrackingRange(10).build("adamantium:forgotten_sentinel"));
 
     // order: ambient, step, hurt, death, attack
     public static final List<RegistryObject<SoundEvent>> GOLEM_SOUNDS = sounds("adamantium_golem");
     public static final List<RegistryObject<SoundEvent>> GUARDIAN_SOUNDS = sounds("cave_guardian");
     public static final List<RegistryObject<SoundEvent>> ANCIENT_SOUNDS = sounds("ancient_golem");
     public static final List<RegistryObject<SoundEvent>> WARDEN_SOUNDS = sounds("seal_warden");
+    public static final List<RegistryObject<SoundEvent>> SENTINEL_SOUNDS = sounds("forgotten_sentinel");
 
     public static final RegistryObject<Block> BRICKS = block("adamantium_bricks", 0);
     public static final RegistryObject<Block> CRACKED = block("cracked_adamantium_bricks", 0);
@@ -73,6 +78,8 @@ public class GolemRegistry {
             () -> new GolemEggItem(ANCIENT, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> WARDEN_EGG = AdamantiumMod.ITEMS.register("seal_warden_spawn_egg",
             () -> new GolemEggItem(WARDEN, new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<Item> SENTINEL_EGG = AdamantiumMod.ITEMS.register("forgotten_sentinel_spawn_egg",
+            () -> new GolemEggItem(SENTINEL, new Item.Properties().tab(AdamantiumMod.TAB)));
     /** The crystal heart of the Ancient Golem: its unique trophy, never dropped by any other creature. */
     public static final RegistryObject<Item> ANCIENT_CORE = AdamantiumMod.ITEMS.register("ancient_core",
             () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).rarity(net.minecraft.item.Rarity.RARE)
@@ -128,6 +135,7 @@ public class GolemRegistry {
         event.put(GUARDIAN.get(), CaveGuardianEntity.createAttributes().build());
         event.put(ANCIENT.get(), AncientGolemEntity.createAttributes().build());
         event.put(WARDEN.get(), SealWardenEntity.createAttributes().build());
+        event.put(SENTINEL.get(), ForgottenSentinelEntity.createAttributes().build());
     }
 
     private static void setup(FMLCommonSetupEvent event) {

@@ -1,8 +1,10 @@
 package com.example.adamantium;
 
 import com.example.adamantium.golem.AncientGolemRenderer;
+import com.example.adamantium.golem.ForgottenSentinelRenderer;
 import com.example.adamantium.golem.GolemRegistry;
 import com.example.adamantium.golem.GolemRenderer;
+import com.example.adamantium.golem.SealWardenRenderer;
 import com.example.adamantium.smeltery.SmelterScreen;
 import com.example.adamantium.smeltery.SmelteryRegistry;
 import com.example.adamantium.path.StormKeys;
@@ -43,7 +45,9 @@ public class ClientSetup {
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),
                 manager -> new GolemRenderer<>(manager, "cave_guardian", 0.95F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.WARDEN.get(),
-                manager -> new GolemRenderer<>(manager, "seal_warden", 0.95F));
+                manager -> new SealWardenRenderer(manager));
+        RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.SENTINEL.get(),
+                manager -> new ForgottenSentinelRenderer(manager));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.ANCIENT.get(),
                 manager -> new AncientGolemRenderer(manager));
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.CHAMPION.get(), ChampionRenderer::new);

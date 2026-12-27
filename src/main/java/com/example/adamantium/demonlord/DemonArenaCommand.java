@@ -1,5 +1,6 @@
 package com.example.adamantium.demonlord;
 
+import com.example.adamantium.lore.OldCityBuilder;
 import com.example.adamantium.lore.SealedPassageBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -22,6 +23,9 @@ import net.minecraft.world.server.ServerWorld;
  *
  * /adamantium sealed build      - build a standalone sealed passage in front of the player
  * /adamantium sealed tp         - teleport into the Seal Warden's hall of the nearest arena
+ *
+ * /adamantium oldcity build     - build a standalone Old City in front of the player
+ * /adamantium oldcity tp        - teleport onto the Old City plaza of the nearest arena
  */
 public final class DemonArenaCommand {
     private DemonArenaCommand() {
@@ -38,7 +42,10 @@ public final class DemonArenaCommand {
                 .then(Commands.literal("build").executes(DemonArenaCommand::build)))
                 .then(Commands.literal("sealed")
                         .then(Commands.literal("build").executes(DemonArenaCommand::sealedBuild))
-                        .then(Commands.literal("tp").executes(DemonArenaCommand::sealedTp))));
+                        .then(Commands.literal("tp").executes(DemonArenaCommand::sealedTp)))
+                .then(Commands.literal("oldcity")
+                        .then(Commands.literal("build").executes(DemonArenaCommand::oldCityBuild))
+                        .then(Commands.literal("tp").executes(DemonArenaCommand::oldCityTp))));
     }
 
     private static int list(CommandContext<CommandSource> ctx) {
@@ -157,6 +164,48 @@ public final class DemonArenaCommand {
         // lower hall of the passage: on its floor, facing the Warden at dz 28
         player.teleportTo(world, target.getX() + 0.5D, target.getY() - 6.0D, target.getZ() + 24.5D, 0.0F, 0.0F);
         source.sendSuccess(new TranslationTextComponent("command.adamantium.sealed.tp_done",
+                target.getX(), target.getY(), target.getZ()), true);
+        return 1;
+    }
+
+    /**
+     * A standalone Old City: its arched entrance stands six blocks south of the player, with the
+     * street and the Sentinel's plaza running on behind it. The street floor is level with the
+     * player's feet.
+     */
+    private static int oldCityBuild(CommandContext<CommandSource> ctx) {
+        CommandSource source = ctx.getSource();
+        if (!(source.getEntity() instanceof ServerPlayerEntity)) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.arena.player_only"));
+            return 0;
+        }
+        ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
+        ServerWorld world = player.getLevel();
+        BlockPos feet = player.blockPosition();
+        // dz 31 lands at feet.z + 6 and the floor (dy -7) at feet.y - 1
+        BlockPos origin = new BlockPos(feet.getX(), feet.getY() + 6, feet.getZ() - 25);
+        OldCityBuilder.buildStandalone(world, origin, new Random());
+        source.sendSuccess(new TranslationTextComponent("command.adamantium.oldcity.built",
+                origin.getX(), origin.getY() - 6, origin.getZ() + 31), true);
+        return 1;
+    }
+
+    private static int oldCityTp(CommandContext<CommandSource> ctx) {
+        CommandSource source = ctx.getSource();
+        if (!(source.getEntity() instanceof ServerPlayerEntity)) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.arena.player_only"));
+            return 0;
+        }
+        ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
+        ServerWorld world = player.getLevel();
+        BlockPos target = DemonArenaData.get(world).nearest(player.blockPosition());
+        if (target == null) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.oldcity.no_arena"));
+            return 0;
+        }
+        // Old City plaza: on the floor at dz 48, facing the Forgotten Sentinel at dz 52
+        player.teleportTo(world, target.getX() + 0.5D, target.getY() - 6.0D, target.getZ() + 48.5D, 0.0F, 0.0F);
+        source.sendSuccess(new TranslationTextComponent("command.adamantium.oldcity.tp_done",
                 target.getX(), target.getY(), target.getZ()), true);
         return 1;
     }

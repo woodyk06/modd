@@ -82,6 +82,41 @@ public class Lore {
     public static final RegistryObject<Item> SEALED_TABLET = AdamantiumMod.ITEMS.register("sealed_tablet",
             () -> new SealedTabletItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)
                     .rarity(net.minecraft.item.Rarity.UNCOMMON)));
+    /**
+     * Blocks of the Old City beyond the Seal Warden's hall: weathered grey-blue stone, its bricks
+     * and its cold pale lamps. Like the sealed passage they can never be broken, even in creative.
+     */
+    public static final RegistryObject<net.minecraft.block.Block> OLD_CITY_STONE =
+            AdamantiumMod.BLOCKS.register("old_city_stone", () -> oldCityBlock(0));
+    public static final RegistryObject<Item> OLD_CITY_STONE_ITEM = AdamantiumMod.ITEMS.register("old_city_stone",
+            () -> new net.minecraft.item.BlockItem(OLD_CITY_STONE.get(),
+                    new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<net.minecraft.block.Block> OLD_CITY_BRICKS =
+            AdamantiumMod.BLOCKS.register("old_city_bricks", () -> oldCityBlock(0));
+    public static final RegistryObject<Item> OLD_CITY_BRICKS_ITEM = AdamantiumMod.ITEMS.register("old_city_bricks",
+            () -> new net.minecraft.item.BlockItem(OLD_CITY_BRICKS.get(),
+                    new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<net.minecraft.block.Block> OLD_CITY_LAMP =
+            AdamantiumMod.BLOCKS.register("old_city_lamp", () -> oldCityBlock(13));
+    public static final RegistryObject<Item> OLD_CITY_LAMP_ITEM = AdamantiumMod.ITEMS.register("old_city_lamp",
+            () -> new net.minecraft.item.BlockItem(OLD_CITY_LAMP.get(),
+                    new Item.Properties().tab(AdamantiumMod.TAB)));
+    /** The Forgotten Sentinel's tablet: another line of the old city's story, always dropped by him. */
+    public static final RegistryObject<Item> OLD_CITY_TABLET = AdamantiumMod.ITEMS.register("old_city_tablet",
+            () -> new SealedTabletItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)
+                    .rarity(net.minecraft.item.Rarity.UNCOMMON), "item.adamantium.old_city_tablet.tooltip"));
+    /** The Sentinel's unique trophy: a seal of the Old City that no other creature carries. */
+    public static final RegistryObject<Item> SENTINEL_SIGIL = AdamantiumMod.ITEMS.register("sentinel_sigil",
+            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB)
+                    .rarity(net.minecraft.item.Rarity.RARE).fireResistant()));
+
+    private static net.minecraft.block.Block oldCityBlock(int light) {
+        return new net.minecraft.block.Block(
+                net.minecraft.block.AbstractBlock.Properties.of(net.minecraft.block.material.Material.STONE)
+                        .strength(-1.0F, 3600000.0F)
+                        .lightLevel(state -> light)
+                        .sound(net.minecraft.block.SoundType.STONE));
+    }
     /** Persistent bit per faction: set once that faction's key part has been handed out. */
     private static final String KEY_TAG = "AdamantiumKeyParts";
 
@@ -94,6 +129,23 @@ public class Lore {
         SOUNDS.register(bus);
         MinecraftForge.EVENT_BUS.addListener(Lore::onLogin);
         MinecraftForge.EVENT_BUS.addListener(Lore::onRespawn);
+        MinecraftForge.EVENT_BUS.addListener(Lore::onLivingDeath);
+    }
+
+    private static final ResourceLocation OLD_CITY_ADVANCEMENT =
+            new ResourceLocation(AdamantiumMod.MOD_ID, "lore/old_city");
+
+    /** The Old City advancement is earned by the player who brings down its Forgotten Sentinel. */
+    private static void onLivingDeath(net.minecraftforge.event.entity.living.LivingDeathEvent event) {
+        if (!(event.getEntityLiving() instanceof com.example.adamantium.golem.ForgottenSentinelEntity)) return;
+        if (!(event.getSource().getEntity() instanceof ServerPlayerEntity)) return;
+        ServerPlayerEntity player = (ServerPlayerEntity) event.getSource().getEntity();
+        net.minecraft.advancements.Advancement advancement =
+                player.getLevel().getServer().getAdvancements().getAdvancement(OLD_CITY_ADVANCEMENT);
+        if (advancement == null) return;
+        if (!player.getAdvancements().getOrStartProgress(advancement).isDone()) {
+            player.getAdvancements().award(advancement, "sentinel");
+        }
     }
 
     /** Bit number faction * 10 + index is set for every record that was read. */

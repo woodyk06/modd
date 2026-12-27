@@ -11,7 +11,7 @@ public class GolemRenderer<T extends GolemEntity> extends MobRenderer<T, GolemMo
     private final float scale;
 
     public GolemRenderer(EntityRendererManager manager, String name, float scale) {
-        super(manager, new GolemModel<>("cave_guardian".equals(name) || "seal_warden".equals(name)), 1.1F * scale);
+        super(manager, new GolemModel<>("cave_guardian".equals(name)), 1.1F * scale);
         this.scale = scale;
         texture = new ResourceLocation(AdamantiumMod.MOD_ID, "textures/entity/" + name + ".png");
         addLayer(new GolemGlowLayer<>(this,
