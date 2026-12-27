@@ -69,8 +69,11 @@ public class GolemRegistry {
             () -> new GolemEggItem(ANCIENT, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<GolemDungeonFeature> DUNGEON =
             FEATURES.register("golem_dungeon", GolemDungeonFeature::new);
+    public static final RegistryObject<AncientDungeonFeature> ANCIENT_DUNGEON =
+            FEATURES.register("ancient_dungeon", AncientDungeonFeature::new);
 
     private static ConfiguredFeature<?, ?> configuredDungeon;
+    private static ConfiguredFeature<?, ?> configuredAncientDungeon;
 
     private static RegistryObject<Block> block(String name, int light) {
         RegistryObject<Block> block = AdamantiumMod.BLOCKS.register(name, () -> new Block(
@@ -117,9 +120,14 @@ public class GolemRegistry {
     }
 
     private static void setup(FMLCommonSetupEvent event) {
-        event.enqueueWork(() -> configuredDungeon = Registry.register(WorldGenRegistries.CONFIGURED_FEATURE,
-                new ResourceLocation(AdamantiumMod.MOD_ID, "golem_dungeon"),
-                DUNGEON.get().configured(NoFeatureConfig.INSTANCE)));
+        event.enqueueWork(() -> {
+            configuredDungeon = Registry.register(WorldGenRegistries.CONFIGURED_FEATURE,
+                    new ResourceLocation(AdamantiumMod.MOD_ID, "golem_dungeon"),
+                    DUNGEON.get().configured(NoFeatureConfig.INSTANCE));
+            configuredAncientDungeon = Registry.register(WorldGenRegistries.CONFIGURED_FEATURE,
+                    new ResourceLocation(AdamantiumMod.MOD_ID, "ancient_dungeon"),
+                    ANCIENT_DUNGEON.get().configured(NoFeatureConfig.INSTANCE));
+        });
     }
 
     private static void biomes(BiomeLoadingEvent event) {
@@ -127,6 +135,10 @@ public class GolemRegistry {
         if (category != Biome.Category.NETHER && category != Biome.Category.THEEND
                 && category != Biome.Category.OCEAN && configuredDungeon != null) {
             event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_STRUCTURES, configuredDungeon);
+            if (configuredAncientDungeon != null) {
+                event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_STRUCTURES,
+                        configuredAncientDungeon);
+            }
         }
     }
 }

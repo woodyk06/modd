@@ -469,8 +469,8 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
                     DungeonBuilder.build(world, random, pos, symbol, loot);
                     if (symbol == 'g') DungeonBuilder.spawn(world, GolemRegistry.GOLEM.get(), pos);
                     if (symbol == 'q') DungeonBuilder.spawn(world, GolemRegistry.GUARDIAN.get(), pos);
-                    // the ancient golem guards the keepers' chronicle in the lower hall of the vault
-                    if (symbol == 'A') DungeonBuilder.spawn(world, GolemRegistry.ANCIENT.get(), pos);
+                    // the ancient golem belongs to its own shrine; only rarely does one wander into the vault
+                    if (symbol == 'A' && random.nextInt(5) == 0) DungeonBuilder.spawn(world, GolemRegistry.ANCIENT.get(), pos);
                 }
             }
         }

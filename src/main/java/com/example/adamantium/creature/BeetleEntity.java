@@ -81,6 +81,12 @@ public class BeetleEntity extends MonsterEntity {
         return super.isEffectiveAi() && !isBurrowed();
     }
 
+    /** The earth it digs through is its element, not a wall: no suffocation damage while burrowed. */
+    @Override
+    public boolean isInWall() {
+        return !isBurrowed() && super.isInWall();
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();

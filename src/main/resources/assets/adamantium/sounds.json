@@ -270,32 +270,5 @@
     "sounds": [
       "adamantium:lore/echo"
     ]
-  },
-  "ambience.ruins": {
-    "category": "ambient",
-    "subtitle": "subtitles.ambience.adamantium.ruins",
-    "sounds": [
-      { "name": "adamantium:ambience/ruins", "stream": true }
-    ]
-  },
-  "ambience.dungeon": {
-    "category": "ambient",
-    "subtitle": "subtitles.ambience.adamantium.dungeon",
-    "sounds": [
-      { "name": "adamantium:ambience/dungeon", "stream": true }
-    ]
-  },
-  "ambience.arena": {
-    "category": "ambient",
-    "subtitle": "subtitles.ambience.adamantium.arena",
-    "sounds": [
-      { "name": "adamantium:ambience/arena", "stream": true }
-    ]
-  },
-  "music.demon_lord": {
-    "category": "music",
-    "sounds": [
-      { "name": "adamantium:music/demon_lord", "stream": true }
-    ]
   }
 }
