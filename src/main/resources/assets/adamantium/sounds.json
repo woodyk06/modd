@@ -201,5 +201,101 @@
     "sounds": [
       "adamantium:dark_bat/death"
     ]
+  },
+  "entity.fallen_champion.ambient": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.fallen_champion.ambient",
+    "sounds": [
+      "adamantium:fallen_champion/ambient"
+    ]
+  },
+  "entity.fallen_champion.step": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.fallen_champion.step",
+    "sounds": [
+      "adamantium:fallen_champion/step"
+    ]
+  },
+  "entity.fallen_champion.hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.fallen_champion.hurt",
+    "sounds": [
+      "adamantium:fallen_champion/hurt"
+    ]
+  },
+  "entity.fallen_champion.death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.fallen_champion.death",
+    "sounds": [
+      "adamantium:fallen_champion/death"
+    ]
+  },
+  "entity.ancient_golem.ambient": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ancient_golem.ambient",
+    "sounds": [
+      "adamantium:ancient_golem/ambient"
+    ]
+  },
+  "entity.ancient_golem.step": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ancient_golem.step",
+    "sounds": [
+      "adamantium:ancient_golem/step"
+    ]
+  },
+  "entity.ancient_golem.hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ancient_golem.hurt",
+    "sounds": [
+      "adamantium:ancient_golem/hurt"
+    ]
+  },
+  "entity.ancient_golem.death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ancient_golem.death",
+    "sounds": [
+      "adamantium:ancient_golem/death"
+    ]
+  },
+  "entity.ancient_golem.attack": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ancient_golem.attack",
+    "sounds": [
+      "adamantium:ancient_golem/attack"
+    ]
+  },
+  "lore.echo": {
+    "subtitle": "subtitles.lore.adamantium.echo",
+    "sounds": [
+      "adamantium:lore/echo"
+    ]
+  },
+  "ambience.ruins": {
+    "category": "ambient",
+    "subtitle": "subtitles.ambience.adamantium.ruins",
+    "sounds": [
+      { "name": "adamantium:ambience/ruins", "stream": true }
+    ]
+  },
+  "ambience.dungeon": {
+    "category": "ambient",
+    "subtitle": "subtitles.ambience.adamantium.dungeon",
+    "sounds": [
+      { "name": "adamantium:ambience/dungeon", "stream": true }
+    ]
+  },
+  "ambience.arena": {
+    "category": "ambient",
+    "subtitle": "subtitles.ambience.adamantium.arena",
+    "sounds": [
+      { "name": "adamantium:ambience/arena", "stream": true }
+    ]
+  },
+  "music.demon_lord": {
+    "category": "music",
+    "sounds": [
+      { "name": "adamantium:music/demon_lord", "stream": true }
+    ]
   }
 }

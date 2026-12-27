@@ -33,6 +33,8 @@ public class Lore {
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
     public static final RegistryObject<SoundEvent> DISCOVER = SOUNDS.register("lore.discover",
             () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, "lore.discover")));
+    public static final RegistryObject<SoundEvent> ECHO = SOUNDS.register("lore.echo",
+            () -> new SoundEvent(new ResourceLocation(AdamantiumMod.MOD_ID, "lore.echo")));
 
     public static final RegistryObject<Item> WARRIOR_RECORD = record("record_warriors", 0);
     public static final RegistryObject<Item> KEEPER_RECORD = record("record_keepers", 1);
@@ -101,6 +103,8 @@ public class Lore {
             player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS,
                     completes ? 0.9F : 0.7F, completes ? 0.7F : 1.0F);
             PathNetwork.sendLore(player, newMask & ALL, found);
+            // Every freshly opened record is followed by the echo of its narrator.
+            PathNetwork.sendEcho(player, faction, found);
             return true;
         }
         player.displayClientMessage(new TranslationTextComponent("lore.adamantium.complete"), true);

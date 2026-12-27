@@ -43,10 +43,14 @@ public class GolemRegistry {
     public static final RegistryObject<EntityType<CaveGuardianEntity>> GUARDIAN = ENTITIES.register("cave_guardian",
             () -> EntityType.Builder.of(CaveGuardianEntity::new, EntityClassification.MONSTER)
                     .sized(1.0F, 1.5F).clientTrackingRange(8).build("adamantium:cave_guardian"));
+    public static final RegistryObject<EntityType<AncientGolemEntity>> ANCIENT = ENTITIES.register("ancient_golem",
+            () -> EntityType.Builder.of(AncientGolemEntity::new, EntityClassification.MONSTER)
+                    .sized(1.9F, 3.4F).fireImmune().clientTrackingRange(10).build("adamantium:ancient_golem"));
 
     // order: ambient, step, hurt, death, attack
     public static final List<RegistryObject<SoundEvent>> GOLEM_SOUNDS = sounds("adamantium_golem");
     public static final List<RegistryObject<SoundEvent>> GUARDIAN_SOUNDS = sounds("cave_guardian");
+    public static final List<RegistryObject<SoundEvent>> ANCIENT_SOUNDS = sounds("ancient_golem");
 
     public static final RegistryObject<Block> BRICKS = block("adamantium_bricks", 0);
     public static final RegistryObject<Block> CRACKED = block("cracked_adamantium_bricks", 0);
@@ -61,6 +65,8 @@ public class GolemRegistry {
             () -> new GolemEggItem(GOLEM, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> GUARDIAN_EGG = AdamantiumMod.ITEMS.register("cave_guardian_spawn_egg",
             () -> new GolemEggItem(GUARDIAN, new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<Item> ANCIENT_EGG = AdamantiumMod.ITEMS.register("ancient_golem_spawn_egg",
+            () -> new GolemEggItem(ANCIENT, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<GolemDungeonFeature> DUNGEON =
             FEATURES.register("golem_dungeon", GolemDungeonFeature::new);
 
@@ -107,6 +113,7 @@ public class GolemRegistry {
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(GOLEM.get(), AdamantiumGolemEntity.createAttributes().build());
         event.put(GUARDIAN.get(), CaveGuardianEntity.createAttributes().build());
+        event.put(ANCIENT.get(), AncientGolemEntity.createAttributes().build());
     }
 
     private static void setup(FMLCommonSetupEvent event) {

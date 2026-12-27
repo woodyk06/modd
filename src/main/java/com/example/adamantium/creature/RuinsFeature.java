@@ -109,7 +109,7 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
             "   ..PXPe.......ePBPM.   ",
             "   PPPPPP...K.K.......   ",
             "  .......PPP......RR...  ",
-            "  ....................M  ",
+            "  ..........A.........M  ",
             "  .....K.BBBBBBB.......  ",
             "  B..T...BBBBBBB......B  ",
             "  B......BBBBBBB.....KX  ",
@@ -434,6 +434,8 @@ public class RuinsFeature extends Feature<NoFeatureConfig> {
                         eaters++;
                         DungeonBuilder.spawn(world, CreatureRegistry.EATER.get(), pos);
                     }
+                    // the fallen champion guards the warriors' chronicle inside the ruins
+                    if (symbol == 'A') DungeonBuilder.spawn(world, CreatureRegistry.CHAMPION.get(), pos);
                 }
             }
         }

@@ -151,7 +151,39 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LoreSync(mask, found));
     }
 
+    /** Server to one client: the record that was just opened calls up the echo of its narrator. */
+    public static class Echo {
+        private final int faction;
+        private final int found;
+
+        public Echo(int faction, int found) {
+            this.faction = faction;
+            this.found = found;
+        }
+
+        static void encode(Echo message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.faction);
+            buffer.writeVarInt(message.found);
+        }
+
+        static Echo decode(PacketBuffer buffer) {
+            int faction = buffer.readVarInt();
+            return new Echo(faction, buffer.readVarInt());
+        }
+
+        static void handle(Echo message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> LoreClient.acceptEcho(message.faction, message.found)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendEcho(ServerPlayerEntity player, int faction, int found) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Echo(faction, found));
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(5, Echo.class, Echo::encode, Echo::decode, Echo::handle);
         CHANNEL.registerMessage(4, LoreSync.class, LoreSync::encode, LoreSync::decode, LoreSync::handle);
         CHANNEL.registerMessage(3, BowSync.class, BowSync::encode, BowSync::decode, BowSync::handle);
         CHANNEL.registerMessage(2, Animate.class, Animate::encode, Animate::decode, Animate::handle);

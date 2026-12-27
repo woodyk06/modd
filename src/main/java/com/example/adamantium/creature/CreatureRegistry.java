@@ -50,10 +50,14 @@ public class CreatureRegistry {
     public static final RegistryObject<EntityType<SpiderEaterEntity>> EATER = ENTITIES.register("spider_eater",
             () -> EntityType.Builder.of(SpiderEaterEntity::new, EntityClassification.MONSTER)
                     .sized(1.5F, 1.0F).clientTrackingRange(10).build("adamantium:spider_eater"));
+    public static final RegistryObject<EntityType<FallenChampionEntity>> CHAMPION = ENTITIES.register("fallen_champion",
+            () -> EntityType.Builder.of(FallenChampionEntity::new, EntityClassification.MONSTER)
+                    .sized(0.6F, 1.99F).clientTrackingRange(10).build("adamantium:fallen_champion"));
 
     // order: ambient, step, hurt, death
     public static final List<RegistryObject<SoundEvent>> BEETLE_SOUNDS = sounds("armored_beetle");
     public static final List<RegistryObject<SoundEvent>> EATER_SOUNDS = sounds("spider_eater");
+    public static final List<RegistryObject<SoundEvent>> CHAMPION_SOUNDS = sounds("fallen_champion");
 
     public static final RegistryObject<Item> CARAPACE = AdamantiumMod.ITEMS.register("armored_carapace",
             () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB)));
@@ -61,6 +65,8 @@ public class CreatureRegistry {
             () -> new GolemEggItem(BEETLE, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> EATER_EGG = AdamantiumMod.ITEMS.register("spider_eater_spawn_egg",
             () -> new GolemEggItem(EATER, new Item.Properties().tab(AdamantiumMod.TAB)));
+    public static final RegistryObject<Item> CHAMPION_EGG = AdamantiumMod.ITEMS.register("fallen_champion_spawn_egg",
+            () -> new GolemEggItem(CHAMPION, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<RuinsFeature> RUINS = FEATURES.register("ancient_ruins", RuinsFeature::new);
 
     private static ConfiguredFeature<?, ?> configuredRuins;
@@ -86,6 +92,7 @@ public class CreatureRegistry {
     private static void attributes(EntityAttributeCreationEvent event) {
         event.put(BEETLE.get(), BeetleEntity.createAttributes().build());
         event.put(EATER.get(), SpiderEaterEntity.createAttributes().build());
+        event.put(CHAMPION.get(), FallenChampionEntity.createAttributes().build());
     }
 
     private static void setup(FMLCommonSetupEvent event) {

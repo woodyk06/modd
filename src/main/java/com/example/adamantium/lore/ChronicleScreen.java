@@ -2,13 +2,17 @@ package com.example.adamantium.lore;
 
 import com.example.adamantium.AdamantiumMod;
 import com.mojang.blaze3d.matrix.MatrixStack;
+import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.List;
 import net.minecraft.client.audio.SimpleSound;
+import net.minecraft.client.gui.AbstractGui;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.util.IReorderingProcessor;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvents;
+import net.minecraft.util.text.IFormattableTextComponent;
 import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 
 /** The chronicle: faction emblems, their records and a parchment page with a painted banner. */
 public class ChronicleScreen extends Screen {
@@ -18,6 +22,15 @@ public class ChronicleScreen extends Screen {
     private static final int HEIGHT = 200;
     private static final int LINES = 9;
     private static final int[] COLORS = {0xFFB040, 0x7AF0FF, 0xC89AFF};
+    /** Narrator portraits of the echo of the past, one per faction. */
+    private static final ResourceLocation[] ECHO_PORTRAIT = {
+            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/echo_warrior.png"),
+            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/echo_keeper.png"),
+            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/echo_faceless.png")
+    };
+    private static final int ECHO_WIDTH = 96;
+    private static final int ECHO_HEIGHT = 120;
+    private static final int ECHO_SCALE = 2;
     // Rows of the left column: ten records of the faction plus the closing entry.
     private static final int ROWS = Lore.RECORDS + 1;
     private static final int ROW_TOP = 52;
@@ -146,6 +159,74 @@ public class ChronicleScreen extends Screen {
             font.draw(stack, ">", left + 241, top + 181, page < pages() - 1 ? 0x8A2E10 : 0xB8A488);
         }
         super.render(stack, mouseX, mouseY, partialTicks);
+        renderEcho(stack);
+    }
+
+    @Override
+    public void tick() {
+        if (LoreClient.echoActive()) {
+            LoreClient.echoTicks++;
+        } else if (LoreClient.echoFaction >= 0) {
+            LoreClient.echoFaction = -1;
+        }
+    }
+
+    @Override
+    public void removed() {
+        LoreClient.echoFaction = -1;
+        super.removed();
+    }
+
+    /** A translucent narrator rises over the page in the colours of his faction, then dissolves. */
+    private void renderEcho(MatrixStack stack) {
+        float alpha = LoreClient.echoAlpha();
+        if (alpha <= 0.0F) return;
+        int f = Math.max(0, Math.min(2, LoreClient.echoFaction));
+        int rgb = COLORS[f];
+        int r = (rgb >> 16) & 255;
+        int g = (rgb >> 8) & 255;
+        int b = rgb & 255;
+        // Themed backdrop: nearly black at the top, washed in the faction colour at the foot of the screen.
+        int top = (tint(alpha * 0.88F) << 24) | (channel(r, 0.16F) << 16) | (channel(g, 0.16F) << 8) | channel(b, 0.22F);
+        int bottom = (tint(alpha * 0.96F) << 24) | (channel(r, 0.34F) << 16) | (channel(g, 0.34F) << 8) | channel(b, 0.42F);
+        fillGradient(stack, 0, 0, width, height, top, bottom);
+
+        int drawW = ECHO_WIDTH * ECHO_SCALE;
+        int drawH = ECHO_HEIGHT * ECHO_SCALE;
+        int px = (width - drawW) / 2;
+        int py = (height - drawH) / 2 - 14;
+
+        // Soft halo behind the figure: a few nested translucent squares in the faction colour.
+        RenderSystem.enableBlend();
+        RenderSystem.defaultBlendFunc();
+        for (int i = 3; i >= 1; i--) {
+            int grow = i * 14;
+            int halo = (tint(alpha * 0.055F) << 24) | (r << 16) | (g << 8) | b;
+            AbstractGui.fill(stack, px - grow, py - grow, px + drawW + grow, py + drawH + grow, halo);
+        }
+
+        minecraft.getTextureManager().bind(ECHO_PORTRAIT[f]);
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, alpha);
+        stack.pushPose();
+        stack.translate(px, py, 0.0D);
+        stack.scale((float) ECHO_SCALE, (float) ECHO_SCALE, 1.0F);
+        AbstractGui.blit(stack, 0, 0, 0, 0, ECHO_WIDTH, ECHO_HEIGHT, ECHO_WIDTH, ECHO_HEIGHT);
+        stack.popPose();
+        RenderSystem.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+
+        if (alpha > 0.5F) {
+            IFormattableTextComponent caption = new TranslationTextComponent("lore.adamantium.echo");
+            drawCenteredString(stack, font, caption, width / 2, py + drawH + 8, 0xFFD36A);
+            drawCenteredString(stack, font, Story.FACTIONS[f], width / 2, py + drawH + 20, COLORS[f]);
+        }
+    }
+
+    private static int tint(float alpha) {
+        return Math.max(0, Math.min(255, (int) (alpha * 255.0F)));
+    }
+
+    private static int channel(int value, float factor) {
+        return Math.max(0, Math.min(255, (int) (value * factor)));
     }
 
     private void turn() {

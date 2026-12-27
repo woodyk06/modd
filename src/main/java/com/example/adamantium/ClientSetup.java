@@ -5,6 +5,7 @@ import com.example.adamantium.golem.GolemRenderer;
 import com.example.adamantium.smeltery.SmelterScreen;
 import com.example.adamantium.smeltery.SmelteryRegistry;
 import com.example.adamantium.path.StormKeys;
+import com.example.adamantium.creature.ChampionRenderer;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
 import com.example.adamantium.demonlord.DarkBatRenderer;
@@ -40,6 +41,9 @@ public class ClientSetup {
                 manager -> new GolemRenderer<>(manager, "adamantium_golem", 1.1F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),
                 manager -> new GolemRenderer<>(manager, "cave_guardian", 0.95F));
+        RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.ANCIENT.get(),
+                manager -> new GolemRenderer<>(manager, "ancient_golem", 1.15F));
+        RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.CHAMPION.get(), ChampionRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.LORD.get(), DemonLordRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.BAT.get(), DarkBatRenderer::new);
     }

@@ -55,6 +55,31 @@ public class DarkBatEntity extends FlyingEntity {
         targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, PlayerEntity.class, true));
     }
 
+    /** Other bats within 16 blocks that already hunt the same prey. */
+    private int packSize(LivingEntity target) {
+        if (target == null) return 0;
+        int pack = 0;
+        for (DarkBatEntity other : level.getEntitiesOfClass(DarkBatEntity.class, getBoundingBox().inflate(16.0D))) {
+            if (other != this && other.isAlive() && other.getTarget() == target) pack++;
+        }
+        return pack;
+    }
+
+    /** Calls idle neighbours onto the same prey so the flock dives together. */
+    private void alertPack(LivingEntity target) {
+        if (target == null || !target.isAlive()) return;
+        LivingEntity own = getTarget();
+        if (own == null || !own.isAlive()) setTarget(target);
+        for (DarkBatEntity other : level.getEntitiesOfClass(DarkBatEntity.class, getBoundingBox().inflate(16.0D))) {
+            if (other == this || !other.isAlive()) continue;
+            LivingEntity current = other.getTarget();
+            if (current == null || !current.isAlive()) {
+                other.setTarget(target);
+                other.wanderDelay = 0;
+            }
+        }
+    }
+
     /** Chases the current target; also handles random wandering set by the goal. */
     private static class BatMoveControl extends MovementController {
         private final DarkBatEntity bat;
@@ -75,7 +100,7 @@ public class DarkBatEntity extends FlyingEntity {
                 tx = target.getX();
                 ty = target.getY() + target.getBbHeight() * 0.55D + 0.35D;
                 tz = target.getZ();
-                speed = 1.0D;
+                speed = 1.0D + 0.14D * Math.min(3, bat.packSize(target));
                 operation = Action.MOVE_TO;
             } else if (operation == Action.MOVE_TO) {
                 tx = wantedX;
@@ -100,7 +125,7 @@ public class DarkBatEntity extends FlyingEntity {
             Vector3d next = bat.getDeltaMovement().add(
                     (dx / dist) * accel, (dy / dist) * accel, (dz / dist) * accel);
             // a deliberately modest top speed: the bat must stay hittable in melee
-            double max = 0.27D;
+            double max = 0.27D + 0.02D * Math.min(3, bat.packSize(target));
             if (next.lengthSqr() > max * max) {
                 next = next.normalize().scale(max);
             }
@@ -159,12 +184,22 @@ public class DarkBatEntity extends FlyingEntity {
         if (level.isClientSide) return;
         if (attackCooldown > 0) attackCooldown--;
 
+        // the whole flock turns on whoever hurts one of its members
+        LivingEntity attacker = getLastHurtByMob();
+        if (attacker != null && attacker.isAlive()) {
+            LivingEntity own = getTarget();
+            if (own == null || !own.isAlive()) alertPack(attacker);
+        }
+
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive()) return;
+        if (tickCount % 20 == 0 && distanceToSqr(target) < 256.0D) alertPack(target);
+        int pack = packSize(target);
         double reach = 2.1D + target.getBbWidth() * 0.5D;
         if (distanceToSqr(target) <= reach * reach && Math.abs(getY() - target.getY()) < 2.2D
                 && attackCooldown <= 0) {
-            attackCooldown = 22;
+            // the more bats dive at the same prey, the faster each of them recovers
+            attackCooldown = 22 - Math.min(10, pack * 2);
             swing(Hand.MAIN_HAND);
             if (doHurtTarget(target)) {
                 playSound(DemonLordRegistry.BAT_SOUNDS.get(0).get(), 0.9F, 1.45F);
