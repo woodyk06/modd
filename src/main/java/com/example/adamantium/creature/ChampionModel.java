@@ -9,6 +9,8 @@ import net.minecraft.util.math.MathHelper;
  * a crimson cloak and horsehair plume, burning embers in the visor and
  * a greatsword resting in his right hand. The armour, cloak, plume and sword
  * are built from their own boxes on top of the base biped skeleton.
+ * The texture sheet is 128x256: rows 0..32 hold the vanilla biped boxes,
+ * everything below is packed armour, cloth and sword.
  */
 public class ChampionModel extends BipedModel<FallenChampionEntity> {
     private final ModelRenderer plume;
@@ -18,99 +20,99 @@ public class ChampionModel extends BipedModel<FallenChampionEntity> {
     private final ModelRenderer sword;
 
     public ChampionModel() {
-        super(0.0F, 0.0F, 128, 128);
+        super(0.0F, 0.0F, 128, 256);
         hat.visible = false;
         leftArmPose = ArmPose.EMPTY;
         rightArmPose = ArmPose.EMPTY;
 
-        // ---- helm: dome, cheek plates, brow, barred visor, glowing eye slit and nasal ----
-        head.addChild(part(0, 33, -5.0F, -9.0F, -5.0F, 10.0F, 2.0F, 10.0F));     // helmDome
-        head.addChild(part(41, 33, -5.0F, -7.0F, -4.0F, 1.0F, 7.0F, 9.0F));     // helmSideR
-        head.addChild(part(41, 33, 4.0F, -7.0F, -4.0F, 1.0F, 7.0F, 9.0F));      // helmSideL
-        head.addChild(part(62, 33, -4.0F, -7.0F, 4.0F, 8.0F, 7.0F, 1.0F));      // helmBack
-        head.addChild(part(81, 33, -4.0F, -7.0F, -5.0F, 8.0F, 3.0F, 1.0F));     // helmBrow
-        head.addChild(part(100, 33, -4.0F, -2.0F, -5.0F, 8.0F, 2.0F, 1.0F));    // helmFace
-        head.addChild(part(119, 33, -4.0F, -4.0F, -5.0F, 1.0F, 2.0F, 1.0F));    // helmCheekR
-        head.addChild(part(119, 33, 3.0F, -4.0F, -5.0F, 1.0F, 2.0F, 1.0F));     // helmCheekL
-        head.addChild(part(0, 50, -1.0F, -7.0F, -6.0F, 2.0F, 5.0F, 2.0F));      // helmNasal
-        head.addChild(part(9, 50, -3.0F, -4.0F, -4.6F, 2.0F, 2.0F, 1.0F));      // eyeR
-        head.addChild(part(9, 50, 1.0F, -4.0F, -4.6F, 2.0F, 2.0F, 1.0F));       // eyeL
-        // crest ridge and plume along the top, trailing tails behind the helm
-        head.addChild(part(16, 50, -1.0F, -10.0F, -4.0F, 2.0F, 1.0F, 9.0F));    // crest
-        head.addChild(part(39, 50, -1.0F, -11.0F, -3.0F, 2.0F, 1.0F, 9.0F));    // plumeTop
-        plume = part(62, 50, -1.0F, 0.0F, 0.0F, 2.0F, 4.0F, 1.0F);
+        // ---- helm: close-fitting dome, comb, brow, bevor, narrow eye slit and bronze nasal ----
+        head.addChild(part(0, 33, -4.5F, -9.0F, -4.5F, 9.0F, 2.0F, 9.0F));       // helmDome
+        head.addChild(part(37, 33, -4.5F, -7.0F, -3.5F, 1.0F, 7.0F, 7.0F));      // helmSideR
+        head.addChild(part(37, 33, 3.5F, -7.0F, -3.5F, 1.0F, 7.0F, 7.0F));       // helmSideL
+        head.addChild(part(54, 33, -3.5F, -7.0F, 3.5F, 7.0F, 7.0F, 1.0F));       // helmBack
+        head.addChild(part(71, 33, -3.5F, -7.0F, -4.5F, 7.0F, 3.0F, 1.0F));      // helmBrow
+        head.addChild(part(88, 33, -3.5F, -3.0F, -4.5F, 7.0F, 3.0F, 1.0F));      // helmBevor
+        head.addChild(part(105, 33, -3.5F, -4.0F, -4.2F, 7.0F, 1.0F, 1.0F));     // helmSlit
+        head.addChild(part(122, 33, -3.5F, -4.0F, -4.5F, 1.0F, 1.0F, 1.0F));     // helmCheekR
+        head.addChild(part(122, 33, 2.5F, -4.0F, -4.5F, 1.0F, 1.0F, 1.0F));      // helmCheekL
+        head.addChild(part(0, 48, -2.5F, -4.0F, -4.3F, 2.0F, 1.0F, 1.0F));       // eyeR
+        head.addChild(part(0, 48, 0.5F, -4.0F, -4.3F, 2.0F, 1.0F, 1.0F));        // eyeL
+        head.addChild(part(7, 48, -0.5F, -7.0F, -5.2F, 1.0F, 5.0F, 1.0F));       // helmNasal
+        head.addChild(part(12, 48, -1.0F, -10.0F, -4.0F, 2.0F, 1.0F, 8.0F));     // helmComb
+        head.addChild(part(33, 48, -1.0F, -11.0F, -3.0F, 2.0F, 1.0F, 8.0F));     // plumeTop
+        plume = part(54, 48, -1.0F, 0.0F, 0.0F, 2.0F, 4.0F, 1.0F);
         plume.setPos(0.0F, -10.0F, 5.0F);
-        plume.addChild(part(69, 50, -1.0F, 4.0F, 0.0F, 2.0F, 3.0F, 1.0F));
+        plume.addChild(part(61, 48, -1.0F, 4.0F, 0.0F, 2.0F, 3.0F, 1.0F));
         head.addChild(plume);
 
-        // ---- cuirass, belt and tassets ----
-        body.addChild(part(76, 50, -5.0F, -1.0F, -4.0F, 10.0F, 9.0F, 1.0F));    // cuirassFront
-        body.addChild(part(99, 50, -5.0F, -1.0F, 3.0F, 10.0F, 10.0F, 1.0F));    // cuirassBack
-        body.addChild(part(0, 62, -5.0F, -1.0F, -3.0F, 1.0F, 9.0F, 6.0F));      // cuirassSideR
-        body.addChild(part(0, 62, 4.0F, -1.0F, -3.0F, 1.0F, 9.0F, 6.0F));       // cuirassSideL
-        body.addChild(part(15, 62, -5.0F, -2.0F, -4.0F, 10.0F, 1.0F, 8.0F));    // cuirassTop
-        body.addChild(part(52, 62, -5.0F, 8.0F, -4.0F, 10.0F, 2.0F, 8.0F));      // belt
-        body.addChild(part(89, 62, -1.0F, 8.0F, -4.6F, 2.0F, 2.0F, 1.0F));      // buckle
-        body.addChild(part(96, 62, -5.0F, 10.0F, -4.0F, 4.0F, 6.0F, 1.0F));     // tassetFL
-        body.addChild(part(96, 62, 1.0F, 10.0F, -4.0F, 4.0F, 6.0F, 1.0F));      // tassetFR
-        body.addChild(part(107, 62, -5.0F, 10.0F, -3.0F, 1.0F, 6.0F, 6.0F));     // tassetSL
-        body.addChild(part(107, 62, 4.0F, 10.0F, -3.0F, 1.0F, 6.0F, 6.0F));      // tassetSR
-        body.addChild(part(122, 62, -1.0F, 2.0F, -4.4F, 2.0F, 6.0F, 1.0F));      // emblemV (ember cross)
-        body.addChild(part(0, 78, -3.0F, 4.0F, -4.4F, 6.0F, 2.0F, 1.0F));        // emblemH
+        // ---- cuirass, belt and short tassets ----
+        body.addChild(part(68, 48, -5.0F, -1.0F, -4.0F, 10.0F, 9.0F, 1.0F));     // cuirassFront
+        body.addChild(part(91, 48, -5.0F, -1.0F, 3.0F, 10.0F, 10.0F, 1.0F));     // cuirassBack
+        body.addChild(part(114, 48, -5.0F, -1.0F, -3.0F, 1.0F, 9.0F, 6.0F));     // cuirassSideR
+        body.addChild(part(114, 48, 4.0F, -1.0F, -3.0F, 1.0F, 9.0F, 6.0F));      // cuirassSideL
+        body.addChild(part(0, 64, -5.0F, -2.0F, -4.0F, 10.0F, 1.0F, 8.0F));      // cuirassTop
+        body.addChild(part(37, 64, -5.0F, 8.0F, -4.0F, 10.0F, 2.0F, 8.0F));      // belt
+        body.addChild(part(74, 64, -1.0F, 8.0F, -4.6F, 2.0F, 2.0F, 1.0F));       // buckle
+        body.addChild(part(81, 64, -5.0F, 10.0F, -4.0F, 4.0F, 4.0F, 1.0F));      // tassetFL
+        body.addChild(part(81, 64, 1.0F, 10.0F, -4.0F, 4.0F, 4.0F, 1.0F));       // tassetFR
+        body.addChild(part(92, 64, -5.0F, 10.0F, -3.0F, 1.0F, 4.0F, 6.0F));      // tassetSL
+        body.addChild(part(92, 64, 4.0F, 10.0F, -3.0F, 1.0F, 4.0F, 6.0F));       // tassetSR
+        body.addChild(part(107, 64, -0.5F, 2.5F, -4.5F, 1.0F, 4.0F, 1.0F));      // emblemV (ember cross)
+        body.addChild(part(112, 64, -2.0F, 4.0F, -4.5F, 4.0F, 1.0F, 1.0F));      // emblemH
 
-        // ---- tabard hanging from the belt with two ragged ends ----
-        tabard = part(15, 78, -1.0F, 0.0F, 0.0F, 2.0F, 9.0F, 1.0F);
-        tabard.setPos(0.0F, 10.0F, -4.4F);
-        tabard.addChild(part(22, 78, -1.0F, 9.0F, 0.0F, 1.0F, 5.0F, 1.0F));
-        tabard.addChild(part(27, 78, 0.0F, 9.0F, 0.0F, 1.0F, 3.0F, 1.0F));
+        // ---- short tabard hanging from the belt with two ragged ends ----
+        tabard = part(0, 75, -1.0F, 0.0F, 0.0F, 2.0F, 6.0F, 1.0F);
+        tabard.setPos(0.0F, 10.0F, -4.6F);
+        tabard.addChild(part(7, 75, -1.0F, 6.0F, 0.0F, 1.0F, 3.0F, 1.0F));
+        tabard.addChild(part(12, 75, 0.0F, 6.0F, 0.0F, 1.0F, 2.0F, 1.0F));
         body.addChild(tabard);
 
         // ---- long crimson cloak with five ragged tails ----
-        cloak = part(32, 78, -5.0F, 0.0F, 0.0F, 10.0F, 14.0F, 1.0F);
-        cloak.setPos(0.0F, -1.0F, 4.0F);
+        cloak = part(17, 75, -5.0F, 0.0F, 0.0F, 10.0F, 14.0F, 1.0F);
+        cloak.setPos(0.0F, -1.0F, 4.2F);
         body.addChild(cloak);
-        int[] tailU = {55, 62, 69, 76, 83};
+        int[] tailU = {40, 47, 54, 61, 68};
         float[] tailLen = {8.0F, 5.0F, 7.0F, 4.0F, 6.0F};
         for (int i = 0; i < cloakTails.length; i++) {
-            cloakTails[i] = part(tailU[i], 78, 0.0F, 0.0F, 0.0F, 2.0F, tailLen[i], 1.0F);
+            cloakTails[i] = part(tailU[i], 75, 0.0F, 0.0F, 0.0F, 2.0F, tailLen[i], 1.0F);
             cloakTails[i].setPos(-5.0F + i * 2.0F, 14.0F, 0.0F);
             cloak.addChild(cloakTails[i]);
         }
 
-        // ---- right arm: spiked pauldron, vambrace, gauntlet ----
-        rightArm.addChild(part(90, 78, -4.0F, -4.0F, -3.0F, 7.0F, 3.0F, 6.0F));   // pauldronR
-        rightArm.addChild(part(0, 94, -4.0F, -1.0F, -3.0F, 7.0F, 2.0F, 6.0F));    // pauldronLameR
-        rightArm.addChild(part(27, 94, -2.0F, -6.0F, -1.0F, 2.0F, 2.0F, 2.0F));   // pauldronFinR
-        rightArm.addChild(part(36, 94, -3.0F, 4.0F, -3.0F, 5.0F, 6.0F, 5.0F));    // vambraceR
-        rightArm.addChild(part(57, 94, -3.0F, 3.0F, -3.0F, 5.0F, 1.0F, 5.0F));    // elbowR
-        rightArm.addChild(part(78, 94, -3.0F, 10.0F, -3.0F, 5.0F, 2.0F, 5.0F));   // gauntletR
+        // ---- right arm: broad spiked pauldron, vambrace, gauntlet ----
+        rightArm.addChild(part(75, 75, -4.0F, -4.0F, -3.5F, 7.0F, 3.0F, 7.0F));  // pauldronR
+        rightArm.addChild(part(0, 91, -4.0F, -1.0F, -3.5F, 7.0F, 2.0F, 7.0F));    // pauldronLameR
+        rightArm.addChild(part(29, 91, -1.0F, -5.5F, -0.5F, 2.0F, 2.0F, 1.0F));   // pauldronFinR
+        rightArm.addChild(part(36, 91, -3.0F, 4.0F, -3.0F, 5.0F, 6.0F, 5.0F));     // vambraceR
+        rightArm.addChild(part(57, 91, -3.0F, 3.0F, -3.0F, 5.0F, 1.0F, 5.0F));     // elbowR
+        rightArm.addChild(part(78, 91, -3.0F, 10.0F, -3.0F, 5.0F, 2.0F, 5.0F));    // gauntletR
 
         // ---- left arm: mirrored ----
-        leftArm.addChild(part(90, 78, -3.0F, -4.0F, -3.0F, 7.0F, 3.0F, 6.0F));    // pauldronL
-        leftArm.addChild(part(0, 94, -3.0F, -1.0F, -3.0F, 7.0F, 2.0F, 6.0F));     // pauldronLameL
-        leftArm.addChild(part(27, 94, 0.0F, -6.0F, -1.0F, 2.0F, 2.0F, 2.0F));     // pauldronFinL
-        leftArm.addChild(part(36, 94, -2.0F, 4.0F, -3.0F, 5.0F, 6.0F, 5.0F));     // vambraceL
-        leftArm.addChild(part(57, 94, -2.0F, 3.0F, -3.0F, 5.0F, 1.0F, 5.0F));     // elbowL
-        leftArm.addChild(part(78, 94, -2.0F, 10.0F, -3.0F, 5.0F, 2.0F, 5.0F));    // gauntletL
+        leftArm.addChild(part(75, 75, -3.0F, -4.0F, -3.5F, 7.0F, 3.0F, 7.0F));    // pauldronL
+        leftArm.addChild(part(0, 91, -3.0F, -1.0F, -3.5F, 7.0F, 2.0F, 7.0F));      // pauldronLameL
+        leftArm.addChild(part(29, 91, -1.0F, -5.5F, -0.5F, 2.0F, 2.0F, 1.0F));     // pauldronFinL
+        leftArm.addChild(part(36, 91, -2.0F, 4.0F, -3.0F, 5.0F, 6.0F, 5.0F));      // vambraceL
+        leftArm.addChild(part(57, 91, -2.0F, 3.0F, -3.0F, 5.0F, 1.0F, 5.0F));      // elbowL
+        leftArm.addChild(part(78, 91, -2.0F, 10.0F, -3.0F, 5.0F, 2.0F, 5.0F));     // gauntletL
 
         // ---- armoured legs ----
-        rightLeg.addChild(part(99, 94, -3.0F, -1.0F, -3.0F, 6.0F, 7.0F, 6.0F));   // cuisseR
-        rightLeg.addChild(part(0, 108, -3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F));    // kneeR
-        rightLeg.addChild(part(25, 108, -3.0F, 8.0F, -3.0F, 6.0F, 4.0F, 6.0F));    // greaveR
-        rightLeg.addChild(part(50, 108, -3.0F, 12.0F, -4.0F, 6.0F, 2.0F, 7.0F));   // bootR
-        leftLeg.addChild(part(99, 94, -3.0F, -1.0F, -3.0F, 6.0F, 7.0F, 6.0F));    // cuisseL
-        leftLeg.addChild(part(0, 108, -3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F));     // kneeL
-        leftLeg.addChild(part(25, 108, -3.0F, 8.0F, -3.0F, 6.0F, 4.0F, 6.0F));     // greaveL
-        leftLeg.addChild(part(50, 108, -3.0F, 12.0F, -4.0F, 6.0F, 2.0F, 7.0F));    // bootL
+        rightLeg.addChild(part(99, 91, -3.0F, -1.0F, -3.0F, 6.0F, 7.0F, 6.0F));   // cuisseR
+        rightLeg.addChild(part(0, 105, -3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F));     // kneeR
+        rightLeg.addChild(part(25, 105, -3.0F, 8.0F, -3.0F, 6.0F, 4.0F, 6.0F));    // greaveR
+        rightLeg.addChild(part(50, 105, -3.0F, 12.0F, -4.0F, 6.0F, 2.0F, 7.0F));   // bootR
+        leftLeg.addChild(part(99, 91, -3.0F, -1.0F, -3.0F, 6.0F, 7.0F, 6.0F));    // cuisseL
+        leftLeg.addChild(part(0, 105, -3.0F, 6.0F, -3.0F, 6.0F, 2.0F, 6.0F));      // kneeL
+        leftLeg.addChild(part(25, 105, -3.0F, 8.0F, -3.0F, 6.0F, 4.0F, 6.0F));     // greaveL
+        leftLeg.addChild(part(50, 105, -3.0F, 12.0F, -4.0F, 6.0F, 2.0F, 7.0F));    // bootL
 
-        // ---- greatsword held upright in the right fist, just in front of the gauntlet ----
-        sword = part(77, 108, -1.0F, -16.0F, -1.0F, 2.0F, 14.0F, 1.0F);          // blade
-        sword.addChild(part(84, 108, -1.0F, -18.0F, -1.0F, 1.0F, 2.0F, 1.0F));    // tip
-        sword.addChild(part(89, 108, -1.0F, -14.0F, -1.4F, 1.0F, 10.0F, 1.0F));   // glowing fuller
-        sword.addChild(part(94, 108, -3.0F, -2.0F, -1.0F, 7.0F, 1.0F, 2.0F));     // guard
-        sword.addChild(part(113, 108, -1.0F, -1.0F, -1.0F, 2.0F, 3.0F, 1.0F));    // grip
-        sword.addChild(part(0, 124, -2.0F, 2.0F, -1.0F, 4.0F, 1.0F, 2.0F));       // pommel
-        sword.setPos(-1.0F, 11.0F, -4.0F);
+        // ---- greatsword held upright in the right fist: its tip rises above the helm ----
+        sword = part(77, 105, -1.5F, -27.0F, -0.5F, 3.0F, 24.0F, 1.0F);            // blade
+        sword.addChild(part(86, 105, -0.5F, -29.0F, -0.5F, 1.0F, 2.0F, 1.0F));     // tip
+        sword.addChild(part(91, 105, -0.5F, -26.0F, -0.8F, 1.0F, 21.0F, 1.0F));    // glowing fuller
+        sword.addChild(part(96, 105, -4.0F, -3.0F, -1.5F, 8.0F, 1.0F, 2.0F));      // guard
+        sword.addChild(part(117, 105, -1.0F, -2.0F, -0.5F, 2.0F, 5.0F, 1.0F));     // grip
+        sword.addChild(part(0, 131, -1.5F, 3.0F, -1.0F, 3.0F, 1.0F, 2.0F));        // pommel
+        sword.setPos(-1.5F, 11.0F, -4.0F);
         rightArm.addChild(sword);
     }
 

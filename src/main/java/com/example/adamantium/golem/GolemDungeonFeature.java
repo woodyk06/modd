@@ -72,7 +72,7 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
             "               W.....W               ",
             "         WWWWWWP.....PWWWWWW         ",
             "         WRR.............RRW         ",
-            "         WR..A...........R.W         ",
+            "         WR................R.W         ",
             "         W.................W         ",
             "WWWWWWWWWW...C.........C...WWWWWWWWWW",
             "W........W.................W......RRW",
@@ -469,8 +469,6 @@ public class GolemDungeonFeature extends Feature<NoFeatureConfig> {
                     DungeonBuilder.build(world, random, pos, symbol, loot);
                     if (symbol == 'g') DungeonBuilder.spawn(world, GolemRegistry.GOLEM.get(), pos);
                     if (symbol == 'q') DungeonBuilder.spawn(world, GolemRegistry.GUARDIAN.get(), pos);
-                    // the ancient golem belongs to its own shrine; only rarely does one wander into the vault
-                    if (symbol == 'A' && random.nextInt(5) == 0) DungeonBuilder.spawn(world, GolemRegistry.ANCIENT.get(), pos);
                 }
             }
         }

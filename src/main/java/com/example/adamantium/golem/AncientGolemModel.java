@@ -124,7 +124,8 @@ public class AncientGolemModel<T extends AncientGolemEntity> extends SegmentedMo
 
     @Override
     public Iterable<ModelRenderer> parts() {
-        return ImmutableList.of(body, head, rightArm, leftArm, rightLeg, leftLeg);
+        // head and arms are children of body, so they are drawn through it and must not be listed again
+        return ImmutableList.of(body, rightLeg, leftLeg);
     }
 
     @Override
