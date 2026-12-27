@@ -1,5 +1,6 @@
 package com.example.adamantium.demonlord;
 
+import com.example.adamantium.lore.SealedPassageBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.context.CommandContext;
@@ -18,6 +19,9 @@ import net.minecraft.world.server.ServerWorld;
  * /adamantium arena tp [index]  - teleport to the nearest (or numbered) arena, inside it
  * /adamantium arena tp out      - teleport to a viewing spot outside the south gate
  * /adamantium arena build       - build a fresh arena 24 blocks east of the player
+ *
+ * /adamantium sealed build      - build a standalone sealed passage in front of the player
+ * /adamantium sealed tp         - teleport into the Seal Warden's hall of the nearest arena
  */
 public final class DemonArenaCommand {
     private DemonArenaCommand() {
@@ -31,7 +35,10 @@ public final class DemonArenaCommand {
                         .then(Commands.literal("out").executes(ctx -> tp(ctx, -1, true)))
                         .then(Commands.argument("index", IntegerArgumentType.integer(1))
                                 .executes(ctx -> tp(ctx, IntegerArgumentType.getInteger(ctx, "index") - 1, false))))
-                .then(Commands.literal("build").executes(DemonArenaCommand::build))));
+                .then(Commands.literal("build").executes(DemonArenaCommand::build)))
+                .then(Commands.literal("sealed")
+                        .then(Commands.literal("build").executes(DemonArenaCommand::sealedBuild))
+                        .then(Commands.literal("tp").executes(DemonArenaCommand::sealedTp))));
     }
 
     private static int list(CommandContext<CommandSource> ctx) {
@@ -111,6 +118,46 @@ public final class DemonArenaCommand {
             return 0;
         }
         source.sendSuccess(new TranslationTextComponent("command.adamantium.arena.built", x, surface, z), true);
+        return 1;
+    }
+
+    /**
+     * A sealed passage of its own: the gate stands three blocks south of the player, the corridor,
+     * stairs and the Seal Warden's hall run on to the south behind it.
+     */
+    private static int sealedBuild(CommandContext<CommandSource> ctx) {
+        CommandSource source = ctx.getSource();
+        if (!(source.getEntity() instanceof ServerPlayerEntity)) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.arena.player_only"));
+            return 0;
+        }
+        ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
+        ServerWorld world = player.getLevel();
+        BlockPos feet = player.blockPosition();
+        BlockPos origin = new BlockPos(feet.getX(), feet.getY() - 1, feet.getZ() - 8);
+        SealedPassageBuilder.buildStandalone(world, origin, new Random());
+        source.sendSuccess(new TranslationTextComponent("command.adamantium.sealed.built",
+                origin.getX(), origin.getY() + 1, origin.getZ() + 11), true);
+        return 1;
+    }
+
+    private static int sealedTp(CommandContext<CommandSource> ctx) {
+        CommandSource source = ctx.getSource();
+        if (!(source.getEntity() instanceof ServerPlayerEntity)) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.arena.player_only"));
+            return 0;
+        }
+        ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
+        ServerWorld world = player.getLevel();
+        BlockPos target = DemonArenaData.get(world).nearest(player.blockPosition());
+        if (target == null) {
+            source.sendFailure(new TranslationTextComponent("command.adamantium.sealed.no_arena"));
+            return 0;
+        }
+        // lower hall of the passage: on its floor, facing the Warden at dz 28
+        player.teleportTo(world, target.getX() + 0.5D, target.getY() - 6.0D, target.getZ() + 24.5D, 0.0F, 0.0F);
+        source.sendSuccess(new TranslationTextComponent("command.adamantium.sealed.tp_done",
+                target.getX(), target.getY(), target.getZ()), true);
         return 1;
     }
 }

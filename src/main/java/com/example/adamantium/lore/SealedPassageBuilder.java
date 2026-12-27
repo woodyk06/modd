@@ -77,6 +77,23 @@ public final class SealedPassageBuilder {
         DungeonBuilder.spawn(world, GolemRegistry.WARDEN.get(), origin.offset(0, -6, 28));
     }
 
+    /**
+     * Standalone variant used by /adamantium sealed build: the same corridor, stairs and hall,
+     * but with its own sealed facade and gate one block in front of the entrance (dz 11).
+     * {@code origin} is the floor-block level, exactly as in the arena variant.
+     */
+    public static void buildStandalone(ISeedReader world, BlockPos origin, Random random) {
+        build(world, origin, random);
+        BlockState stone = Lore.SEALED_STONE.get().defaultBlockState();
+        BlockState gate = Lore.SEALED_PASSAGE.get().defaultBlockState();
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dy = 0; dy <= 5; dy++) {
+                boolean door = Math.abs(dx) <= 1 && dy >= 1 && dy <= 4;
+                set(world, origin.offset(dx, dy, 11), door ? gate : stone);
+            }
+        }
+    }
+
     /** Highest block of the passage cross-section at this depth. */
     private static int topFor(int dz) {
         if (dz <= 16) return 5;
