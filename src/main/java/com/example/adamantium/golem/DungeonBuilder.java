@@ -31,8 +31,13 @@ public final class DungeonBuilder {
             case 'P': set(world, pos, GolemRegistry.PILLAR.get()); break;
             case 'C': set(world, pos, GolemRegistry.CHISELED.get()); break;
             case 'R':
-                world.setBlock(pos, GolemRegistry.CRYSTAL.get().defaultBlockState()
-                        .setValue(CrystalClusterBlock.VARIANT, random.nextInt(CrystalClusterBlock.VARIANTS)), 2);
+                // never grow a cluster into or right next to another one: no merged clumps or stacked towers
+                if (crystalNearby(world, pos)) {
+                    set(world, pos, Blocks.CAVE_AIR);
+                } else {
+                    world.setBlock(pos, GolemRegistry.CRYSTAL.get().defaultBlockState()
+                            .setValue(CrystalClusterBlock.VARIANT, random.nextInt(CrystalClusterBlock.VARIANTS)), 2);
+                }
                 break;
             case 'L': set(world, pos, GolemRegistry.LAMP.get()); break;
             case 'M': set(world, pos, Blocks.MOSSY_COBBLESTONE); break;
@@ -67,6 +72,15 @@ public final class DungeonBuilder {
 
     private static void set(ISeedReader world, BlockPos pos, Block block) {
         world.setBlock(pos, block.defaultBlockState(), 2);
+    }
+
+    /** True if this cell or any of its six neighbours already holds a crystal cluster. */
+    private static boolean crystalNearby(ISeedReader world, BlockPos pos) {
+        if (world.getBlockState(pos).getBlock() instanceof CrystalClusterBlock) return true;
+        for (Direction dir : Direction.values()) {
+            if (world.getBlockState(pos.relative(dir)).getBlock() instanceof CrystalClusterBlock) return true;
+        }
+        return false;
     }
 
     public static void spawn(ISeedReader world, EntityType<? extends MobEntity> type, BlockPos pos) {
