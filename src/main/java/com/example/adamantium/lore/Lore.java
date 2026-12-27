@@ -58,6 +58,30 @@ public class Lore {
     public static final RegistryObject<Item> SEALED_PASSAGE_ITEM = AdamantiumMod.ITEMS.register("sealed_passage",
             () -> new net.minecraft.item.BlockItem(SEALED_PASSAGE.get(),
                     new Item.Properties().tab(AdamantiumMod.TAB)));
+    /**
+     * The walls, floor and roof of the sealed passage: like bedrock they have hardness -1 and can never be
+     * broken or blown up, in survival or in creative. Only the sealed passage gate answers to the key.
+     */
+    public static final RegistryObject<net.minecraft.block.Block> SEALED_STONE =
+            AdamantiumMod.BLOCKS.register("sealed_stone", () -> new net.minecraft.block.Block(
+                    net.minecraft.block.AbstractBlock.Properties.of(net.minecraft.block.material.Material.STONE)
+                            .strength(-1.0F, 3600000.0F)
+                            .sound(net.minecraft.block.SoundType.STONE)));
+    public static final RegistryObject<Item> SEALED_STONE_ITEM = AdamantiumMod.ITEMS.register("sealed_stone",
+            () -> new net.minecraft.item.BlockItem(SEALED_STONE.get(), new Item.Properties().tab(AdamantiumMod.TAB)));
+    /** Cold amber lamps lighting the passage; unbreakable as well. */
+    public static final RegistryObject<net.minecraft.block.Block> SEALED_LAMP =
+            AdamantiumMod.BLOCKS.register("sealed_lamp", () -> new net.minecraft.block.Block(
+                    net.minecraft.block.AbstractBlock.Properties.of(net.minecraft.block.material.Material.STONE)
+                            .strength(-1.0F, 3600000.0F)
+                            .lightLevel(state -> 12)
+                            .sound(net.minecraft.block.SoundType.STONE)));
+    public static final RegistryObject<Item> SEALED_LAMP_ITEM = AdamantiumMod.ITEMS.register("sealed_lamp",
+            () -> new net.minecraft.item.BlockItem(SEALED_LAMP.get(), new Item.Properties().tab(AdamantiumMod.TAB)));
+    /** The story hook of the passage: the Seal Warden's stone tablet, always dropped by him. */
+    public static final RegistryObject<Item> SEALED_TABLET = AdamantiumMod.ITEMS.register("sealed_tablet",
+            () -> new SealedTabletItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)
+                    .rarity(net.minecraft.item.Rarity.UNCOMMON)));
     /** Persistent bit per faction: set once that faction's key part has been handed out. */
     private static final String KEY_TAG = "AdamantiumKeyParts";
 

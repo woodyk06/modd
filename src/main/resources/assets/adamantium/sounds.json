@@ -270,5 +270,40 @@
     "sounds": [
       "adamantium:lore/echo"
     ]
+  },
+  "entity.seal_warden.ambient": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.seal_warden.ambient",
+    "sounds": [
+      "adamantium:seal_warden/ambient"
+    ]
+  },
+  "entity.seal_warden.step": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.seal_warden.step",
+    "sounds": [
+      "adamantium:seal_warden/step"
+    ]
+  },
+  "entity.seal_warden.hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.seal_warden.hurt",
+    "sounds": [
+      "adamantium:seal_warden/hurt"
+    ]
+  },
+  "entity.seal_warden.death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.seal_warden.death",
+    "sounds": [
+      "adamantium:seal_warden/death"
+    ]
+  },
+  "entity.seal_warden.attack": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.seal_warden.attack",
+    "sounds": [
+      "adamantium:seal_warden/attack"
+    ]
   }
 }

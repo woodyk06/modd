@@ -66,6 +66,9 @@ public class DemonLordRegistry {
     /** Cosmetic trophy of the Demon Lord: no use yet, only for show. */
     public static final RegistryObject<Item> CROWN = AdamantiumMod.ITEMS.register("demon_lord_crown",
             () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1).rarity(Rarity.EPIC)));
+    /** The still-smouldering heart of the Lord: a trophy of the arena and a reagent for later work. */
+    public static final RegistryObject<Item> HEART = AdamantiumMod.ITEMS.register("demon_heart",
+            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).rarity(Rarity.RARE).fireResistant()));
 
     private static final ResourceLocation ARENA_ADVANCEMENT =
             new ResourceLocation(AdamantiumMod.MOD_ID, "demonlord/arena");

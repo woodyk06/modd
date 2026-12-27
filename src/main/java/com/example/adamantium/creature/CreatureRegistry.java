@@ -67,6 +67,23 @@ public class CreatureRegistry {
             () -> new GolemEggItem(EATER, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> CHAMPION_EGG = AdamantiumMod.ITEMS.register("fallen_champion_spawn_egg",
             () -> new GolemEggItem(CHAMPION, new Item.Properties().tab(AdamantiumMod.TAB)));
+    /**
+     * The champion's oathbreaker blade: the reward of the duel. Lighter than adamantium, but it strikes
+     * well above its weight and is repaired with plain iron.
+     */
+    private static final net.minecraft.item.IItemTier OATHBREAKER_TIER = new net.minecraft.item.IItemTier() {
+        @Override public int getUses() { return 4000; }
+        @Override public float getSpeed() { return 12.0F; }
+        @Override public float getAttackDamageBonus() { return 3.0F; }
+        @Override public int getLevel() { return 3; }
+        @Override public int getEnchantmentValue() { return 16; }
+        @Override public net.minecraft.item.crafting.Ingredient getRepairIngredient() {
+            return net.minecraft.item.crafting.Ingredient.of(net.minecraft.item.Items.IRON_INGOT);
+        }
+    };
+    public static final RegistryObject<Item> OATHBREAKER = AdamantiumMod.ITEMS.register("oathbreaker",
+            () -> new net.minecraft.item.SwordItem(OATHBREAKER_TIER, 8, -2.4F,
+                    new Item.Properties().tab(AdamantiumMod.TAB).fireResistant()));
     public static final RegistryObject<RuinsFeature> RUINS = FEATURES.register("ancient_ruins", RuinsFeature::new);
 
     private static ConfiguredFeature<?, ?> configuredRuins;

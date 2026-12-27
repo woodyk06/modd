@@ -42,6 +42,8 @@ public class ClientSetup {
                 manager -> new GolemRenderer<>(manager, "adamantium_golem", 1.1F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.GUARDIAN.get(),
                 manager -> new GolemRenderer<>(manager, "cave_guardian", 0.95F));
+        RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.WARDEN.get(),
+                manager -> new GolemRenderer<>(manager, "seal_warden", 0.95F));
         RenderingRegistry.registerEntityRenderingHandler(GolemRegistry.ANCIENT.get(),
                 manager -> new AncientGolemRenderer(manager));
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.CHAMPION.get(), ChampionRenderer::new);

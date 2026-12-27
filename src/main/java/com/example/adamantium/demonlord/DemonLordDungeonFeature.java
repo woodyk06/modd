@@ -193,6 +193,9 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
         BlockPos lordPos = origin.offset(0, 1, -6);
         DungeonBuilder.spawn(world, DemonLordRegistry.LORD.get(), lordPos);
 
+        // 9b. the sealed passage behind the south gate, with the Seal Warden waiting below
+        com.example.adamantium.lore.SealedPassageBuilder.build(world, origin, random);
+
         // 10. eight dark obelisks in a ring around the arena: a landmark visible from afar
         ServerWorld serverWorld = world instanceof ServerWorld ? (ServerWorld) world : null;
         int[][] prongs = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
