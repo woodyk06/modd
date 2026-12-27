@@ -9,11 +9,12 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
 
 /**
- * The Old City beyond the Seal Warden's hall: the far wall of the hall (dz 31) opens in an
- * archway and a short street leads to a lamp-lit plaza with two empty houses, columns and the
- * Forgotten Sentinel waiting in the middle. Every block is unbreakable Old City stone, brick or
- * lamp. Coordinates are relative to the arena origin, exactly as in {@link SealedPassageBuilder}:
- * the hall floor sits at dy = -7, the walkable layer is dy -6..-2 and the ceiling is dy = -1.
+ * The Old City beyond the Seal Warden's hall: the sealed city gate in the far wall of the hall
+ * (dz 31) opens with the Key of Three Parts and a short street leads to a lamp-lit plaza with two
+ * empty houses, columns and the Forgotten Sentinel waiting in the middle. Every block is
+ * unbreakable Old City stone, brick or lamp. Coordinates are relative to the structure origin,
+ * exactly as in {@link SealedPassageBuilder}: the hall floor sits at dy = -7, the walkable layer
+ * is dy -6..-2 and the ceiling is dy = -1.
  */
 public final class OldCityBuilder {
     private static final int FIRST_DZ = 32;
@@ -98,32 +99,6 @@ public final class OldCityBuilder {
 
         // 7. The master of the Old City, waiting in the middle of the plaza.
         DungeonBuilder.spawn(world, GolemRegistry.SENTINEL.get(), origin.offset(0, -6, 52));
-    }
-
-    /**
-     * Standalone variant used by /adamantium oldcity build: the same street, plaza and houses,
-     * closed on the north side by an Old City wall with an arched entrance at dz 31.
-     */
-    public static void buildStandalone(ISeedReader world, BlockPos origin, Random random) {
-        build(world, origin, random);
-        BlockState stone = Lore.OLD_CITY_STONE.get().defaultBlockState();
-        BlockState bricks = Lore.OLD_CITY_BRICKS.get().defaultBlockState();
-        BlockState lamp = Lore.OLD_CITY_LAMP.get().defaultBlockState();
-        BlockState air = Blocks.CAVE_AIR.defaultBlockState();
-        int facade = FIRST_DZ - 1;
-        for (int dx = -STREET_HALF; dx <= STREET_HALF; dx++) {
-            for (int dy = FOUNDATION; dy <= ROOF; dy++) {
-                boolean arch = Math.abs(dx) <= 1 && dy >= -6 && dy <= -2;
-                BlockState state = stone;
-                if (Math.abs(dx) >= 2 && Math.abs(dx) <= 3 && dy >= -6 && dy <= -2) state = bricks;
-                if (Math.abs(dx) <= 2 && dy == -1) state = bricks;
-                set(world, origin.offset(dx, dy, facade), arch ? air : state);
-            }
-        }
-        // keystone lamp over the arch and a lamp on each brick pillar
-        set(world, origin.offset(0, -1, facade), lamp);
-        set(world, origin.offset(-3, -3, facade), lamp);
-        set(world, origin.offset(3, -3, facade), lamp);
     }
 
     private static void house(ISeedReader world, BlockPos origin, BlockState bricks, BlockState lamp,

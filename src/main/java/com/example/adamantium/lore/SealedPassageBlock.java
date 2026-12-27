@@ -26,8 +26,8 @@ import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.common.ToolType;
 
 /**
- * The sealed south gate of the arena. A player holding the Key of Three Parts
- * opens the whole gate: every connected seal block turns into air.
+ * A sealed gate of the passage or of the Old City. A player holding the Key of Three Parts
+ * opens the whole gate: every connected seal block turns into air. The key is never consumed.
  */
 public class SealedPassageBlock extends Block {
     /** Safety cap so a player-placed seal never opens more than the 3x4x2 gate volume. */
@@ -79,7 +79,6 @@ public class SealedPassageBlock extends Block {
             ((ServerWorld) world).sendParticles(ParticleTypes.REVERSE_PORTAL, sx, sy, sz, 60, 1.2D, 1.8D, 1.2D, 0.08D);
             ((ServerWorld) world).sendParticles(ParticleTypes.SMOKE, sx, sy, sz, 30, 1.2D, 1.8D, 1.2D, 0.02D);
         }
-        if (!player.abilities.instabuild) stack.shrink(1);
         player.displayClientMessage(new TranslationTextComponent("lore.adamantium.passage_open"), true);
         award(player);
         return ActionResultType.CONSUME;

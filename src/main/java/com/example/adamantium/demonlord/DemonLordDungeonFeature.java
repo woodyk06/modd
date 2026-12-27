@@ -154,32 +154,8 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
             set(world, origin.offset(1, dy, -10), Blocks.GILDED_BLACKSTONE.defaultBlockState());
         }
 
-        // 7. sealed adamantium gate on the south side, with a chiseled frame.
-        // The centre of the gate is the sealed passage: the Key of Three Parts opens it.
-        for (int dx = -1; dx <= 1; dx++) {
-            for (int dy = 1; dy <= 4; dy++) {
-                set(world, origin.offset(dx, dy, 10),
-                        com.example.adamantium.lore.Lore.SEALED_PASSAGE.get().defaultBlockState());
-                set(world, origin.offset(dx, dy, 11),
-                        com.example.adamantium.lore.Lore.SEALED_PASSAGE.get().defaultBlockState());
-            }
-            for (int dy = 5; dy <= 6; dy++) {
-                set(world, origin.offset(dx, dy, 10), GolemRegistry.CHISELED.get().defaultBlockState());
-                set(world, origin.offset(dx, dy, 11), GolemRegistry.CHISELED.get().defaultBlockState());
-            }
-        }
-        for (int dx = -2; dx <= 2; dx++) {
-            for (int dy = 1; dy <= 4; dy++) {
-                for (int dz = 10; dz <= 11; dz++) {
-                    BlockPos frame = origin.offset(dx, dy, dz);
-                    if (Math.abs(dx) == 2 && dy <= 5) {
-                        set(world, frame, GolemRegistry.CHISELED.get().defaultBlockState());
-                    }
-                }
-            }
-            set(world, origin.offset(dx, 5, 10), GolemRegistry.CHISELED.get().defaultBlockState());
-            set(world, origin.offset(dx, 5, 11), GolemRegistry.CHISELED.get().defaultBlockState());
-        }
+        // 7. the south wall is solid like the rest of the shell: the sealed passage and the Old
+        // City are a separate structure of their own and never part of the Lord's arena.
 
         // 8. two loot chests in the southern corners
         int[][] chests = {{-6, 7}, {6, 7}};
@@ -192,9 +168,6 @@ public class DemonLordDungeonFeature extends Feature<NoFeatureConfig> {
         // 9. the master of the arena rises in front of his throne
         BlockPos lordPos = origin.offset(0, 1, -6);
         DungeonBuilder.spawn(world, DemonLordRegistry.LORD.get(), lordPos);
-
-        // 9b. the sealed passage behind the south gate, with the Seal Warden waiting below
-        com.example.adamantium.lore.SealedPassageBuilder.build(world, origin, random);
 
         // 10. eight dark obelisks in a ring around the arena: a landmark visible from afar
         ServerWorld serverWorld = world instanceof ServerWorld ? (ServerWorld) world : null;

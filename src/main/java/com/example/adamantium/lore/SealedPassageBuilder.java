@@ -9,13 +9,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
 
 /**
- * The sealed passage behind the south gate of the Demon Lord's arena. Every wall, floor and
+ * The sealed passage in front of the Old City, a rare structure of its own. Every wall, floor and
  * ceiling block is sealed stone or a sealed lamp: both are unbreakable, in survival and in
- * creative. Only the gate itself answers to the Key of Three Parts.
+ * creative. Only the gates themselves answer to the Key of Three Parts: the facade gate at dz 11
+ * and the city gate in the far wall of the hall at dz 31.
  *
- * <p>Coordinates are relative to the arena origin, matching DemonLordDungeonFeature:
- * corridor (dz 12..16) -> stairs down one block per step (dz 17..23) -> lower hall (dz 24..30),
- * far wall at dz 31. The Seal Warden waits in the hall.
+ * <p>Coordinates are relative to the structure origin: corridor (dz 12..16) -> stairs down one
+ * block per step (dz 17..23) -> lower hall (dz 24..30), far wall with the city gate at dz 31.
+ * The Seal Warden waits in the hall, the Old City begins beyond the gate.
  */
 public final class SealedPassageBuilder {
     private static final int FOUNDATION = -14;
@@ -73,13 +74,14 @@ public final class SealedPassageBuilder {
             }
         }
 
-        // 5b. The archway into the Old City: the far wall opens under the amber diamond.
+        // 5b. The archway into the Old City is sealed too: the same key opens this gate.
+        BlockState gate = Lore.SEALED_PASSAGE.get().defaultBlockState();
         for (int dx = -1; dx <= 1; dx++) {
             for (int dy = -6; dy <= -3; dy++) {
-                set(world, origin.offset(dx, dy, 31), air);
+                set(world, origin.offset(dx, dy, 31), gate);
             }
         }
-        set(world, origin.offset(0, -2, 31), air);
+        set(world, origin.offset(0, -2, 31), gate);
 
         // 6. The first enemy of the new stage.
         DungeonBuilder.spawn(world, GolemRegistry.WARDEN.get(), origin.offset(0, -6, 28));
@@ -89,9 +91,10 @@ public final class SealedPassageBuilder {
     }
 
     /**
-     * Standalone variant used by /adamantium sealed build: the same corridor, stairs and hall,
-     * but with its own sealed facade and gate one block in front of the entrance (dz 11).
-     * {@code origin} is the floor-block level, exactly as in the arena variant.
+     * Standalone variant used by the natural feature and by /adamantium sealed build and
+     * /adamantium oldcity build: the same corridor, stairs, hall, city gate and Old City, plus
+     * its own sealed facade and gate one block in front of the entrance (dz 11).
+     * {@code origin} is the floor-block level of the corridor.
      */
     public static void buildStandalone(ISeedReader world, BlockPos origin, Random random) {
         build(world, origin, random);

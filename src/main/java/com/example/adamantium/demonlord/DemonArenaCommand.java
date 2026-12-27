@@ -1,6 +1,6 @@
 package com.example.adamantium.demonlord;
 
-import com.example.adamantium.lore.OldCityBuilder;
+import com.example.adamantium.lore.SealedCityData;
 import com.example.adamantium.lore.SealedPassageBuilder;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
@@ -21,11 +21,11 @@ import net.minecraft.world.server.ServerWorld;
  * /adamantium arena tp out      - teleport to a viewing spot outside the south gate
  * /adamantium arena build       - build a fresh arena 24 blocks east of the player
  *
- * /adamantium sealed build      - build a standalone sealed passage in front of the player
- * /adamantium sealed tp         - teleport into the Seal Warden's hall of the nearest arena
+ * /adamantium sealed build      - build a sealed passage and Old City in front of the player
+ * /adamantium sealed tp         - teleport into the Seal Warden's hall of the nearest built one
  *
- * /adamantium oldcity build     - build a standalone Old City in front of the player
- * /adamantium oldcity tp        - teleport onto the Old City plaza of the nearest arena
+ * /adamantium oldcity build     - build a sealed passage and Old City in front of the player
+ * /adamantium oldcity tp        - teleport onto the Old City plaza of the nearest built one
  */
 public final class DemonArenaCommand {
     private DemonArenaCommand() {
@@ -129,8 +129,9 @@ public final class DemonArenaCommand {
     }
 
     /**
-     * A sealed passage of its own: the gate stands three blocks south of the player, the corridor,
-     * stairs and the Seal Warden's hall run on to the south behind it.
+     * The sealed passage and Old City of its own: the key-locked facade gate stands three blocks
+     * south of the player, with the corridor, the Seal Warden's hall, the second key-locked gate
+     * and the Forgotten Sentinel's plaza running on to the south behind it.
      */
     private static int sealedBuild(CommandContext<CommandSource> ctx) {
         CommandSource source = ctx.getSource();
@@ -143,6 +144,7 @@ public final class DemonArenaCommand {
         BlockPos feet = player.blockPosition();
         BlockPos origin = new BlockPos(feet.getX(), feet.getY() - 1, feet.getZ() - 8);
         SealedPassageBuilder.buildStandalone(world, origin, new Random());
+        SealedCityData.get(world).add(origin);
         source.sendSuccess(new TranslationTextComponent("command.adamantium.sealed.built",
                 origin.getX(), origin.getY() + 1, origin.getZ() + 11), true);
         return 1;
@@ -156,9 +158,9 @@ public final class DemonArenaCommand {
         }
         ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
         ServerWorld world = player.getLevel();
-        BlockPos target = DemonArenaData.get(world).nearest(player.blockPosition());
+        BlockPos target = SealedCityData.get(world).nearest(player.blockPosition());
         if (target == null) {
-            source.sendFailure(new TranslationTextComponent("command.adamantium.sealed.no_arena"));
+            source.sendFailure(new TranslationTextComponent("command.adamantium.sealed.no_city"));
             return 0;
         }
         // lower hall of the passage: on its floor, facing the Warden at dz 28
@@ -169,9 +171,9 @@ public final class DemonArenaCommand {
     }
 
     /**
-     * A standalone Old City: its arched entrance stands six blocks south of the player, with the
-     * street and the Sentinel's plaza running on behind it. The street floor is level with the
-     * player's feet.
+     * A standalone sealed passage with the Old City behind it: the key-locked facade gate stands
+     * six blocks south of the player; behind it the passage descends to the Warden's hall, the
+     * second gate and the Sentinel's plaza.
      */
     private static int oldCityBuild(CommandContext<CommandSource> ctx) {
         CommandSource source = ctx.getSource();
@@ -182,11 +184,12 @@ public final class DemonArenaCommand {
         ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
         ServerWorld world = player.getLevel();
         BlockPos feet = player.blockPosition();
-        // dz 31 lands at feet.z + 6 and the floor (dy -7) at feet.y - 1
-        BlockPos origin = new BlockPos(feet.getX(), feet.getY() + 6, feet.getZ() - 25);
-        OldCityBuilder.buildStandalone(world, origin, new Random());
+        // the facade gate (dz 11) lands at feet.z + 6; the corridor floor replaces the ground block
+        BlockPos origin = new BlockPos(feet.getX(), feet.getY() - 1, feet.getZ() - 5);
+        SealedPassageBuilder.buildStandalone(world, origin, new Random());
+        SealedCityData.get(world).add(origin);
         source.sendSuccess(new TranslationTextComponent("command.adamantium.oldcity.built",
-                origin.getX(), origin.getY() - 6, origin.getZ() + 31), true);
+                origin.getX(), origin.getY() + 1, origin.getZ() + 11), true);
         return 1;
     }
 
@@ -198,9 +201,9 @@ public final class DemonArenaCommand {
         }
         ServerPlayerEntity player = (ServerPlayerEntity) source.getEntity();
         ServerWorld world = player.getLevel();
-        BlockPos target = DemonArenaData.get(world).nearest(player.blockPosition());
+        BlockPos target = SealedCityData.get(world).nearest(player.blockPosition());
         if (target == null) {
-            source.sendFailure(new TranslationTextComponent("command.adamantium.oldcity.no_arena"));
+            source.sendFailure(new TranslationTextComponent("command.adamantium.oldcity.no_city"));
             return 0;
         }
         // Old City plaza: on the floor at dz 48, facing the Forgotten Sentinel at dz 52

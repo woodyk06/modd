@@ -2,19 +2,34 @@ package com.example.adamantium.lore;
 
 import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.path.PathNetwork;
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import net.minecraft.entity.item.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.nbt.ListNBT;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundCategory;
 import net.minecraft.util.SoundEvent;
+import net.minecraft.util.registry.Registry;
+import net.minecraft.util.registry.WorldGenRegistries;
 import net.minecraft.util.text.TranslationTextComponent;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.GenerationStage;
+import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.feature.NoFeatureConfig;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.world.BiomeLoadingEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.RegistryObject;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 
@@ -110,6 +125,13 @@ public class Lore {
             () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB)
                     .rarity(net.minecraft.item.Rarity.RARE).fireResistant()));
 
+    public static final DeferredRegister<Feature<?>> FEATURES =
+            DeferredRegister.create(ForgeRegistries.FEATURES, AdamantiumMod.MOD_ID);
+    /** The sealed passage and Old City as a rare structure of their own, independent of the arena. */
+    public static final RegistryObject<OldCityFeature> OLD_CITY =
+            FEATURES.register("old_city", OldCityFeature::new);
+    private static ConfiguredFeature<?, ?> configuredOldCity;
+
     private static net.minecraft.block.Block oldCityBlock(int light) {
         return new net.minecraft.block.Block(
                 net.minecraft.block.AbstractBlock.Properties.of(net.minecraft.block.material.Material.STONE)
@@ -127,9 +149,82 @@ public class Lore {
 
     public static void register(IEventBus bus) {
         SOUNDS.register(bus);
+        FEATURES.register(bus);
+        bus.addListener(Lore::setup);
+        MinecraftForge.EVENT_BUS.addListener(Lore::biomes);
         MinecraftForge.EVENT_BUS.addListener(Lore::onLogin);
         MinecraftForge.EVENT_BUS.addListener(Lore::onRespawn);
         MinecraftForge.EVENT_BUS.addListener(Lore::onLivingDeath);
+        MinecraftForge.EVENT_BUS.addListener(Lore::onLivingDrops);
+    }
+
+    private static void setup(FMLCommonSetupEvent event) {
+        event.enqueueWork(() -> configuredOldCity = Registry.register(WorldGenRegistries.CONFIGURED_FEATURE,
+                new ResourceLocation(AdamantiumMod.MOD_ID, "old_city"),
+                OLD_CITY.get().configured(NoFeatureConfig.INSTANCE)));
+    }
+
+    /** The sealed passage and Old City are very rare: they may appear in dry, non-ocean land biomes. */
+    private static void biomes(BiomeLoadingEvent event) {
+        Biome.Category category = event.getCategory();
+        if (category == Biome.Category.NETHER || category == Biome.Category.THEEND
+                || category == Biome.Category.MUSHROOM || category == Biome.Category.OCEAN
+                || category == Biome.Category.RIVER || configuredOldCity == null) {
+            return;
+        }
+        event.getGeneration().addFeature(GenerationStage.Decoration.SURFACE_STRUCTURES, configuredOldCity);
+    }
+
+    /** Persistent list of key pieces saved from a player's death, returned on respawn. */
+    private static final String KEPT_TAG = "AdamantiumKeptKey";
+
+    private static boolean isKeyPiece(ItemStack stack) {
+        Item item = stack.getItem();
+        if (item == KEY.get()) return true;
+        for (RegistryObject<Item> part : KEY_PARTS) {
+            if (item == part.get()) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The Key of Three Parts and its three parts never drop on death: they are kept in the
+     * player's persistent data and handed back on respawn (see {@link #restoreKeptKey}).
+     */
+    private static void onLivingDrops(LivingDropsEvent event) {
+        if (!(event.getEntityLiving() instanceof ServerPlayerEntity)) return;
+        ServerPlayerEntity player = (ServerPlayerEntity) event.getEntityLiving();
+        List<ItemStack> kept = new ArrayList<>();
+        Iterator<ItemEntity> iterator = event.getDrops().iterator();
+        while (iterator.hasNext()) {
+            ItemEntity drop = iterator.next();
+            if (!isKeyPiece(drop.getItem())) continue;
+            kept.add(drop.getItem().copy());
+            iterator.remove();
+        }
+        if (kept.isEmpty()) return;
+        CompoundNBT data = player.getPersistentData();
+        CompoundNBT saved = data.getCompound(PlayerEntity.PERSISTED_NBT_TAG);
+        ListNBT list = saved.getList(KEPT_TAG, 10);
+        for (ItemStack stack : kept) {
+            list.add(stack.save(new CompoundNBT()));
+        }
+        saved.put(KEPT_TAG, list);
+        data.put(PlayerEntity.PERSISTED_NBT_TAG, saved);
+    }
+
+    private static void restoreKeptKey(ServerPlayerEntity player) {
+        CompoundNBT data = player.getPersistentData();
+        CompoundNBT saved = data.getCompound(PlayerEntity.PERSISTED_NBT_TAG);
+        if (!saved.contains(KEPT_TAG, 9)) return;
+        ListNBT list = saved.getList(KEPT_TAG, 10);
+        saved.remove(KEPT_TAG);
+        data.put(PlayerEntity.PERSISTED_NBT_TAG, saved);
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = ItemStack.of(list.getCompound(i));
+            if (stack.isEmpty()) continue;
+            if (!player.inventory.add(stack)) player.drop(stack, false);
+        }
     }
 
     private static final ResourceLocation OLD_CITY_ADVANCEMENT =
@@ -232,7 +327,9 @@ public class Lore {
 
     private static void sync(PlayerEntity player) {
         if (player instanceof ServerPlayerEntity) {
-            PathNetwork.sendLore((ServerPlayerEntity) player, mask(player) & ALL, -1);
+            ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
+            restoreKeptKey(serverPlayer);
+            PathNetwork.sendLore(serverPlayer, mask(player) & ALL, -1);
         }
     }
 }
