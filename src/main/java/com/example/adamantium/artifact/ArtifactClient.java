@@ -50,17 +50,17 @@ public class ArtifactClient {
         return centred ? screen.getGuiLeft() - 80 : 30;
     }
 
-    private static int panelX(ContainerScreen<?> screen) {
-        return Math.max(2, buttonX(screen) - 24);
+    private static int slotX(ContainerScreen<?> screen, int index) {
+        return buttonX(screen) + 18 + (index % 2) * 20;
     }
 
     private static int slotY(ContainerScreen<?> screen, int index) {
-        return screen.getGuiTop() + 4 + index * 19;
+        return screen.getGuiTop() + 42 + (index / 2) * 20;
     }
 
     private static int hoveredSlot(ContainerScreen<?> screen, double mouseX, double mouseY) {
-        int x = panelX(screen);
         for (int i = 0; i < ArtifactData.SLOTS; i++) {
+            int x = slotX(screen, i);
             int y = slotY(screen, i);
             if (mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18) return i;
         }
@@ -89,12 +89,12 @@ public class ArtifactClient {
             if (!isInventory(event.getGui())) return;
             ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
             Minecraft minecraft = Minecraft.getInstance();
-            int x = panelX(screen);
-            int firstY = slotY(screen, 0);
             MatrixStack matrix = event.getMatrixStack();
-            minecraft.font.draw(matrix, new TranslationTextComponent("artifact.adamantium.label"),
-                    x, firstY - 11, 0xFFE8C06A);
+            TranslationTextComponent label = new TranslationTextComponent("artifact.adamantium.label");
+            int labelX = buttonX(screen) + (74 - minecraft.font.width(label)) / 2;
+            minecraft.font.draw(matrix, label, labelX, screen.getGuiTop() + 30, 0xFFE8C06A);
             for (int i = 0; i < ArtifactData.SLOTS; i++) {
+                int x = slotX(screen, i);
                 int y = slotY(screen, i);
                 boolean hover = event.getMouseX() >= x && event.getMouseX() < x + 18
                         && event.getMouseY() >= y && event.getMouseY() < y + 18;
