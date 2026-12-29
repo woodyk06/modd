@@ -31,6 +31,9 @@ public class FireRegistry {
     public static final RegistryObject<Item> FIRE_LEGGINGS = armor("fire_leggings", EquipmentSlotType.LEGS);
     public static final RegistryObject<Item> FIRE_BOOTS = armor("fire_boots", EquipmentSlotType.FEET);
 
+    /** Loads this class during mod construction so the deferred items register in time. */
+    public static void init() { }
+
     private static RegistryObject<Item> armor(String name, EquipmentSlotType slot) {
         return AdamantiumMod.ITEMS.register(name,
                 () -> new ArmorItem(FIRE_ARMOR, slot, new Item.Properties().tab(AdamantiumMod.TAB)));

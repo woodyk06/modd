@@ -83,6 +83,7 @@ public class AdamantiumMod {
 
     public AdamantiumMod() {
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        com.example.adamantium.fire.FireRegistry.init();
         BLOCKS.register(bus);
         ITEMS.register(bus);
         BigCraft.register(bus);
