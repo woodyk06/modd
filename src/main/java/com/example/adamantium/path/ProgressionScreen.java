@@ -19,8 +19,13 @@ public class ProgressionScreen extends Screen {
     private static final int SWORD_Y = 0;
     private static final int BOW_Y = 130;
     private static final int FIRE_Y = 260;
+    // canvas bounds of the whole tree: nodes and their labels
+    private static final double TREE_LEFT = 0.0D;
+    private static final double TREE_RIGHT = 4 * STEP + 34.0D;
+    private static final double TREE_TOP = -24.0D;
+    private static final double TREE_BOTTOM = FIRE_Y + 34.0D;
     private final Screen parent;
-    private double panX, panY = -130;
+    private double panX, panY;
     private double zoom = 1.0D;
     private boolean dragging;
     private double lastX, lastY;
@@ -34,6 +39,13 @@ public class ProgressionScreen extends Screen {
 
     @Override
     protected void init() {
+        // fit and centre the whole tree on open
+        double fitX = (width - 40.0D) / (TREE_RIGHT - TREE_LEFT);
+        double fitY = (height - 110.0D) / (TREE_BOTTOM - TREE_TOP);
+        zoom = Math.max(0.45D, Math.min(1.2D, Math.min(fitX, fitY)));
+        panX = width / 2.0D - (TREE_LEFT + TREE_RIGHT) / 2.0D * zoom;
+        panY = height / 2.0D - (TREE_TOP + TREE_BOTTOM) / 2.0D * zoom;
+        dragging = false;
         addButton(new Button(width / 2 - 35, height - 28, 70, 20, new TranslationTextComponent("gui.back"), b -> onClose()));
     }
 
@@ -80,20 +92,24 @@ public class ProgressionScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
         double next = Math.max(0.45D, Math.min(2.2D, zoom * (delta > 0 ? 1.15D : 1.0D / 1.15D)));
-        double cx = (mouseX - width / 2.0D - panX) / zoom;
-        double cy = (mouseY - height / 2.0D - panY) / zoom;
-        panX = mouseX - width / 2.0D - cx * next;
-        panY = mouseY - height / 2.0D - cy * next;
+        double cx = (mouseX - panX) / zoom;
+        double cy = (mouseY - panY) / zoom;
+        panX = mouseX - cx * next;
+        panY = mouseY - cy * next;
         zoom = next;
         return true;
     }
 
-    private float sx(double canvasX) {
-        return (float) (width / 2.0D + panX + canvasX * zoom);
+    private int sx(double canvasX) {
+        return (int) Math.round(panX + canvasX * zoom);
     }
 
-    private float sy(double canvasY) {
-        return (float) (height / 2.0D + panY + canvasY * zoom);
+    private int sy(double canvasY) {
+        return (int) Math.round(panY + canvasY * zoom);
+    }
+
+    private int cellSize() {
+        return Math.max(10, (int) Math.round(34.0D * zoom));
     }
 
     private static Item fireIcon(int i) {
@@ -107,51 +123,45 @@ public class ProgressionScreen extends Screen {
     }
 
     private void edge(MatrixStack stack, int y, int i, float part) {
-        float x1 = sx(i * STEP + 34);
-        float x2 = sx((i + 1) * STEP);
-        float yy = sy(y + 15);
-        float h = Math.max(1.0F, 4.0F * (float) zoom);
-        fill(stack, (int) x1, (int) yy, (int) x2, (int) (yy + h), 0xFF201A28);
+        int x1 = sx(i * STEP + 34);
+        int x2 = sx((i + 1) * STEP);
+        int yy = sy(y + 15);
+        int h = Math.max(2, (int) Math.round(4.0D * zoom));
+        fill(stack, x1, yy, x2, yy + h, 0xFF201A28);
         if (part > 0.0F) {
-            fill(stack, (int) x1, (int) yy, (int) (x1 + (x2 - x1) * Math.max(0.0F, Math.min(1.0F, part))), (int) (yy + h), 0xFFFFB040);
+            fill(stack, x1, yy, x1 + (int) ((x2 - x1) * Math.max(0.0F, Math.min(1.0F, part))), yy + h, 0xFFFFB040);
         }
     }
 
-    private void node(MatrixStack stack, int branch, int i, int x, int y, int state, Item item, boolean question, long time) {
+    /** Draws one node fully in screen pixels so the icon always stays centred in its cell. */
+    private void node(MatrixStack stack, int branch, int i, int x, int y, int state, Item item, boolean question, int mouseX, int mouseY) {
+        int fx = sx(x);
+        int fy = sy(y);
+        int fs = cellSize();
+        int ins = Math.max(1, (int) Math.round(2.0D * zoom));
         if (state == 1) {
-            float glowX = sx(x - 2);
-            float glowY = sy(y - 2);
-            fill(stack, (int) glowX, (int) glowY, (int) sx(x + 36), (int) sy(y + 36), 0x996A3010);
+            fill(stack, fx - ins, fy - ins, fx + fs + ins, fy + fs + ins, 0x996A3010);
         }
         minecraft.getTextureManager().bind(PathScreen.TEXTURE);
-        matrixBlit(stack, sx(x), sy(y), state * 34, 184, 34, 34);
+        blit(stack, fx, fy, fs, fs, state * 34, 184, 34, 34, 256, 256);
         if (question) {
-            drawCenteredString(stack, font, "?", (int) sx(x + 17), (int) sy(y + 13), 0x5A5470);
+            drawCenteredString(stack, font, "?", fx + fs / 2, fy + (fs - 8) / 2, 0x5A5470);
         } else {
-            itemRenderer.renderAndDecorateItem(new ItemStack(item), (int) sx(x + 9), (int) sy(y + 9));
+            // 16x16 icon in the middle of the scaled 34x34 cell, rounded to whole pixels
+            int off = (fs - 16) / 2;
+            itemRenderer.renderAndDecorateItem(new ItemStack(item), fx + off, fy + off);
         }
-        double mx = (lastMouseX - width / 2.0D - panX) / zoom;
-        double my = (lastMouseY - height / 2.0D - panY) / zoom;
-        if (mx >= x && mx < x + 34 && my >= y && my < y + 34) {
+        if (mouseX >= fx && mouseX < fx + fs && mouseY >= fy && mouseY < fy + fs) {
             hoverBranch = branch;
             hoverNode = i;
         }
     }
 
-    private int lastMouseX, lastMouseY;
-
-    private void matrixBlit(MatrixStack stack, float x, float y, int u, int v, int w, int h) {
-        blit(stack, (int) x, (int) y, (int) (w * zoom), (int) (h * zoom), u, v, w, h, 256, 256);
-    }
-
     @Override
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         renderBackground(stack);
-        lastMouseX = mouseX;
-        lastMouseY = mouseY;
         hoverBranch = -1;
         hoverNode = -1;
-        long time = System.currentTimeMillis();
         int swordKills = ClientPath.kills;
         int bowKills = ClientPath.bowKills;
         int fireKills = ClientPath.fireKills;
@@ -168,28 +178,25 @@ public class ProgressionScreen extends Screen {
             edge(stack, BOW_Y, i, i == 0 ? bowKills / (float) ArcherPath.KILLS : 0.0F);
         }
 
-        // labels
-        stack.pushPose();
-        stack.translate(width / 2.0F + (float) panX, height / 2.0F + (float) panY, 0.0F);
-        stack.scale((float) zoom, (float) zoom, 1.0F);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.title"), 0, SWORD_Y - 24, 0xFFD36A);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", swordKills), 0, SWORD_Y - 13, 0xD8D0E0);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.bow.title"), 0, BOW_Y - 24, 0x9AF4FF);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", bowKills), 0, BOW_Y - 13, 0xD8D0E0);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.branch"), 0, FIRE_Y - 24, 0xFF8A30);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.kills", fireKills), 0, FIRE_Y - 13, 0xD8D0E0);
-        stack.popPose();
+        // branch labels, always in whole screen pixels
+        int lx = sx(0);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.title"), lx, sy(SWORD_Y - 24), 0xFFD36A);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", swordKills), lx, sy(SWORD_Y - 13), 0xD8D0E0);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.bow.title"), lx, sy(BOW_Y - 24), 0x9AF4FF);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", bowKills), lx, sy(BOW_Y - 13), 0xD8D0E0);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.branch"), lx, sy(FIRE_Y - 24), 0xFF8A30);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.kills", fireKills), lx, sy(FIRE_Y - 13), 0xD8D0E0);
 
         // nodes
         for (int i = 0; i < 5; i++) {
             int state = i < swordOpen ? 2 : i == swordOpen ? 1 : 0;
-            node(stack, 0, i, i * STEP, SWORD_Y, state, PathScreen.icon(i), false, time);
+            node(stack, 0, i, i * STEP, SWORD_Y, state, PathScreen.icon(i), false, mouseX, mouseY);
         }
-        node(stack, 1, 0, 0, BOW_Y, bowOpen ? 2 : 1, ArcherPath.BOW.get(), false, time);
-        for (int i = 1; i < 5; i++) node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, time);
+        node(stack, 1, 0, 0, BOW_Y, bowOpen ? 2 : 1, ArcherPath.BOW.get(), false, mouseX, mouseY);
+        for (int i = 1; i < 5; i++) node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, mouseX, mouseY);
         for (int i = 0; i < 5; i++) {
             int state = i < fireOpen ? 2 : i == fireOpen ? 1 : 0;
-            node(stack, 2, i, i * STEP, FIRE_Y, state, fireIcon(i), false, time);
+            node(stack, 2, i, i * STEP, FIRE_Y, state, fireIcon(i), false, mouseX, mouseY);
         }
 
         drawCenteredString(stack, font, title, width / 2, 12, 0xFFFFFF);
