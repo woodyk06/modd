@@ -266,9 +266,10 @@
   "path.adamantium.fire.armor": "Fire armor: -12% fire damage per piece (up to -60%)",
   "item.adamantium.champion_sword": "Champion's Sword",
   "artifact.adamantium.label": "Artifacts",
-  "artifact.adamantium.tooltip": "Artifact (place into a slot left of the inventory)",
+  "artifact.adamantium.tooltip": "Artifact (place into a slot in the Artifacts window)",
   "artifact.adamantium.crown.tooltip": "+2 hearts (purple)",
   "artifact.adamantium.ancient_core.tooltip": "+1 heart (blue)",
   "artifact.adamantium.demon_heart.tooltip": "+1 heart (purple)",
-  "artifact.adamantium.champion_sword.tooltip": "+10% attack speed"
+  "artifact.adamantium.champion_sword.tooltip": "+10% attack speed",
+  "artifact.adamantium.hint": "Click a slot to place or take an artifact"
 }

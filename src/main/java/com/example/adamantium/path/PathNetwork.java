@@ -218,9 +218,11 @@ public class PathNetwork {
     /** Server to one client: contents of the six artifact slots. */
     public static class ArtifactSync {
         private final ItemStack[] stacks;
+        private final ItemStack carried;
 
-        public ArtifactSync(ItemStack[] stacks) {
+        public ArtifactSync(ItemStack[] stacks, ItemStack carried) {
             this.stacks = stacks;
+            this.carried = carried;
         }
 
         static void encode(ArtifactSync message, PacketBuffer buffer) {
@@ -228,6 +230,7 @@ public class PathNetwork {
                 ItemStack stack = i < message.stacks.length ? message.stacks[i] : ItemStack.EMPTY;
                 buffer.writeNbt(stack.save(new net.minecraft.nbt.CompoundNBT()));
             }
+            buffer.writeNbt(message.carried.save(new net.minecraft.nbt.CompoundNBT()));
         }
 
         static ArtifactSync decode(PacketBuffer buffer) {
@@ -236,18 +239,21 @@ public class PathNetwork {
                 net.minecraft.nbt.CompoundNBT tag = buffer.readNbt();
                 stacks[i] = tag == null ? ItemStack.EMPTY : ItemStack.of(tag);
             }
-            return new ArtifactSync(stacks);
+            net.minecraft.nbt.CompoundNBT carriedTag = buffer.readNbt();
+            ItemStack carried = carriedTag == null ? ItemStack.EMPTY : ItemStack.of(carriedTag);
+            return new ArtifactSync(stacks, carried);
         }
 
         static void handle(ArtifactSync message, Supplier<NetworkEvent.Context> context) {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> ArtifactClient.accept(message.stacks)));
+                    () -> () -> ArtifactClient.accept(message.stacks, message.carried)));
             context.get().setPacketHandled(true);
         }
     }
 
     public static void sendArtifacts(ServerPlayerEntity player, ItemStack[] stacks) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ArtifactSync(stacks));
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new ArtifactSync(stacks, player.inventory.getCarried()));
     }
 
     /** Client to server: click on an artifact slot (slot -1 only requests a sync). */
