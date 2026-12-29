@@ -35,9 +35,9 @@ public class SwordPath {
         return stage;
     }
 
+    /** Any sword counts for the sword branch, not only adamantium ones. */
     public static boolean isAdamantiumSword(ItemStack stack) {
-        ResourceLocation name = stack.getItem().getRegistryName();
-        return stack.getItem() instanceof SwordItem && name != null && name.getNamespace().equals(AdamantiumMod.MOD_ID);
+        return stack.getItem() instanceof SwordItem;
     }
 
     static int kills(PlayerEntity player) {

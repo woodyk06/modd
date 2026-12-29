@@ -75,8 +75,13 @@ public class ArcherPath {
                 && ((AbstractArrowEntity) source).getPersistentData().getBoolean(ARROW_TAG);
     }
 
+    /** Any arrow shot by a player counts for the bow branch, whatever the bow. */
+    private static boolean playerArrow(Object source) {
+        return source instanceof AbstractArrowEntity;
+    }
+
     private static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntityLiving() instanceof IMob) || !radiant(event.getSource().getDirectEntity())
+        if (!(event.getEntityLiving() instanceof IMob) || !playerArrow(event.getSource().getDirectEntity())
                 || !(event.getSource().getEntity() instanceof ServerPlayerEntity)) {
             return;
         }
@@ -90,7 +95,7 @@ public class ArcherPath {
     }
 
     private static void onHurt(LivingHurtEvent event) {
-        if (radiant(event.getSource().getDirectEntity()) && event.getSource().getEntity() instanceof ServerPlayerEntity
+        if (playerArrow(event.getSource().getDirectEntity()) && event.getSource().getEntity() instanceof ServerPlayerEntity
                 && unlocked(kills((ServerPlayerEntity) event.getSource().getEntity()))) {
             event.setAmount(event.getAmount() * (1.0F + BONUS / 100.0F));
         }

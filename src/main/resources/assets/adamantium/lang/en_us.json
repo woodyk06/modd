@@ -249,5 +249,19 @@
   "guide.adamantium.oldcity.text": "The entrance to the Old City is sealed too: the gate in the far wall of the Seal Warden's hall opens with the same Key of Three Parts. Beyond it the Old City begins: a street leads to a plaza with houses, columns and cold teal lamps.\n\nThe stone, bricks and lamps of the Old City, like the blocks of the sealed passage, cannot be broken even in creative mode.\n\nThe Forgotten Sentinel waits on the plaza — the Seal Warden's older, heavier brother. He also measures distance: up close he releases a shockwave, at mid range he slams his seal into the ground, and at long range he strikes with a teal bolt. When less than half his health remains, he calls cave guardians to his aid — up to three in total.\n\nThe Forgotten Sentinel always drops his tablet and the Sentinel Sigil, as well as adamantium, diamonds and, with luck, chronicle records.",
   "command.adamantium.oldcity.built": "Sealed passage and Old City raised in front of you (gate: %s %s %s)",
   "command.adamantium.oldcity.tp_done": "Teleported to the Old City of the nearest built passage (origin: %s %s %s)",
-  "command.adamantium.oldcity.no_city": "No sealed city has been built in this world yet. Build one with /adamantium oldcity build or /adamantium sealed build"
+  "command.adamantium.oldcity.no_city": "No sealed city has been built in this world yet. Build one with /adamantium oldcity build or /adamantium sealed build",
+  "item.adamantium.fire_sword": "Fire Sword",
+  "item.adamantium.fire_helmet": "Fire Helmet",
+  "item.adamantium.fire_chestplate": "Fire Chestplate",
+  "item.adamantium.fire_leggings": "Fire Leggings",
+  "item.adamantium.fire_boots": "Fire Boots",
+  "path.adamantium.prog.title": "Progression",
+  "path.adamantium.prog.button": "Progression",
+  "path.adamantium.prog.hint": "Drag to pan · scroll to zoom",
+  "path.adamantium.fire.branch": "Fire",
+  "path.adamantium.fire.kills": "Fire sword kills: %s",
+  "path.adamantium.fire.stage": "Fire stage %s",
+  "path.adamantium.fire.need": "Fire sword kills needed: %s",
+  "path.adamantium.fire.bonus": "+%s%% fire damage and ignition",
+  "path.adamantium.fire.armor": "Fire armor: -12% fire damage per piece (up to -60%)"
 }

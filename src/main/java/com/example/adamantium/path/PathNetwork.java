@@ -121,6 +121,35 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BowSync(kills, unlocked));
     }
 
+    public static class FireSync {
+        private final int kills;
+        private final boolean unlocked;
+
+        public FireSync(int kills, boolean unlocked) {
+            this.kills = kills;
+            this.unlocked = unlocked;
+        }
+
+        static void encode(FireSync message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.kills);
+            buffer.writeBoolean(message.unlocked);
+        }
+
+        static FireSync decode(PacketBuffer buffer) {
+            return new FireSync(buffer.readVarInt(), buffer.readBoolean());
+        }
+
+        static void handle(FireSync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> ClientPath.acceptFire(message.kills, message.unlocked)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendFire(ServerPlayerEntity player, int kills, boolean unlocked) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new FireSync(kills, unlocked));
+    }
+
     public static class LoreSync {
         private final int mask;
         private final int found;
@@ -184,6 +213,7 @@ public class PathNetwork {
 
     public static void register() {
         CHANNEL.registerMessage(5, Echo.class, Echo::encode, Echo::decode, Echo::handle);
+        CHANNEL.registerMessage(6, FireSync.class, FireSync::encode, FireSync::decode, FireSync::handle);
         CHANNEL.registerMessage(4, LoreSync.class, LoreSync::encode, LoreSync::decode, LoreSync::handle);
         CHANNEL.registerMessage(3, BowSync.class, BowSync::encode, BowSync::decode, BowSync::handle);
         CHANNEL.registerMessage(2, Animate.class, Animate::encode, Animate::decode, Animate::handle);

@@ -1,0 +1,26 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "X F  X",
+    "X T  X",
+    "      ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "F": {
+      "item": "minecraft:blaze_powder"
+    },
+    "T": {
+      "item": "adamantium:adamantium_boots"
+    }
+  },
+  "result": {
+    "item": "adamantium:fire_boots"
+  },
+  "time": 12000
+}
