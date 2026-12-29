@@ -1,9 +1,13 @@
 package com.example.adamantium.path;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.artifact.ArtifactClient;
+import com.example.adamantium.artifact.ArtifactData;
+import com.example.adamantium.artifact.ArtifactEvents;
 import com.example.adamantium.lore.LoreClient;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -211,7 +215,77 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new Echo(faction, found));
     }
 
+    /** Server to one client: contents of the six artifact slots. */
+    public static class ArtifactSync {
+        private final ItemStack[] stacks;
+
+        public ArtifactSync(ItemStack[] stacks) {
+            this.stacks = stacks;
+        }
+
+        static void encode(ArtifactSync message, PacketBuffer buffer) {
+            for (int i = 0; i < ArtifactData.SLOTS; i++) {
+                ItemStack stack = i < message.stacks.length ? message.stacks[i] : ItemStack.EMPTY;
+                buffer.writeNbt(stack.save(new net.minecraft.nbt.CompoundNBT()));
+            }
+        }
+
+        static ArtifactSync decode(PacketBuffer buffer) {
+            ItemStack[] stacks = new ItemStack[ArtifactData.SLOTS];
+            for (int i = 0; i < ArtifactData.SLOTS; i++) {
+                net.minecraft.nbt.CompoundNBT tag = buffer.readNbt();
+                stacks[i] = tag == null ? ItemStack.EMPTY : ItemStack.of(tag);
+            }
+            return new ArtifactSync(stacks);
+        }
+
+        static void handle(ArtifactSync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> ArtifactClient.accept(message.stacks)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendArtifacts(ServerPlayerEntity player, ItemStack[] stacks) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ArtifactSync(stacks));
+    }
+
+    /** Client to server: click on an artifact slot (slot -1 only requests a sync). */
+    public static class ArtifactClick {
+        private final int slot;
+
+        public ArtifactClick(int slot) {
+            this.slot = slot;
+        }
+
+        static void encode(ArtifactClick message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.slot);
+        }
+
+        static ArtifactClick decode(PacketBuffer buffer) {
+            return new ArtifactClick(buffer.readVarInt());
+        }
+
+        static void handle(ArtifactClick message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player != null) ArtifactEvents.click(player, message.slot);
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void clickArtifact(int slot) {
+        CHANNEL.sendToServer(new ArtifactClick(slot));
+    }
+
+    public static void requestArtifacts() {
+        clickArtifact(-1);
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(8, ArtifactClick.class, ArtifactClick::encode, ArtifactClick::decode, ArtifactClick::handle);
+        CHANNEL.registerMessage(7, ArtifactSync.class, ArtifactSync::encode, ArtifactSync::decode, ArtifactSync::handle);
         CHANNEL.registerMessage(5, Echo.class, Echo::encode, Echo::decode, Echo::handle);
         CHANNEL.registerMessage(6, FireSync.class, FireSync::encode, FireSync::decode, FireSync::handle);
         CHANNEL.registerMessage(4, LoreSync.class, LoreSync::encode, LoreSync::decode, LoreSync::handle);

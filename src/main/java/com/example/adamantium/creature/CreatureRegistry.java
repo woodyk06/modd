@@ -1,6 +1,7 @@
 package com.example.adamantium.creature;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.artifact.ArtifactItem;
 import com.example.adamantium.golem.GolemEggItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -84,6 +85,11 @@ public class CreatureRegistry {
     public static final RegistryObject<Item> OATHBREAKER = AdamantiumMod.ITEMS.register("oathbreaker",
             () -> new net.minecraft.item.SwordItem(OATHBREAKER_TIER, 8, -2.4F,
                     new Item.Properties().tab(AdamantiumMod.TAB).fireResistant()));
+    /** Artifact of the Fallen Champion: +10% attack speed while placed in an artifact slot. */
+    public static final RegistryObject<Item> CHAMPION_SWORD = AdamantiumMod.ITEMS.register("champion_sword",
+            () -> new ArtifactItem(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1)
+                    .rarity(net.minecraft.item.Rarity.EPIC).fireResistant(),
+                    "artifact.adamantium.champion_sword.tooltip"));
     public static final RegistryObject<RuinsFeature> RUINS = FEATURES.register("ancient_ruins", RuinsFeature::new);
 
     private static ConfiguredFeature<?, ?> configuredRuins;

@@ -28,7 +28,7 @@ public class InventoryButton extends Button {
     @Override
     public void render(MatrixStack stack, int mouseX, int mouseY, float partialTicks) {
         boolean centred = Math.abs(screen.getGuiLeft() - (screen.width - screen.getXSize()) / 2) < 3;
-        x = centred ? screen.getGuiLeft() - 80 : 4;
+        x = centred ? screen.getGuiLeft() - 80 : 30;
         y = screen.getGuiTop() + 4;
         super.render(stack, mouseX, mouseY, partialTicks);
     }

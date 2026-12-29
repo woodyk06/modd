@@ -1,6 +1,7 @@
 package com.example.adamantium.golem;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.artifact.ArtifactItem;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.AbstractBlock;
@@ -80,10 +81,11 @@ public class GolemRegistry {
             () -> new GolemEggItem(WARDEN, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> SENTINEL_EGG = AdamantiumMod.ITEMS.register("forgotten_sentinel_spawn_egg",
             () -> new GolemEggItem(SENTINEL, new Item.Properties().tab(AdamantiumMod.TAB)));
-    /** The crystal heart of the Ancient Golem: its unique trophy, never dropped by any other creature. */
+    /** The crystal heart of the Ancient Golem: +1 blue heart while placed in an artifact slot. */
     public static final RegistryObject<Item> ANCIENT_CORE = AdamantiumMod.ITEMS.register("ancient_core",
-            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).rarity(net.minecraft.item.Rarity.RARE)
-                    .fireResistant()));
+            () -> new ArtifactItem(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1)
+                    .rarity(net.minecraft.item.Rarity.RARE).fireResistant(),
+                    "artifact.adamantium.ancient_core.tooltip"));
     public static final RegistryObject<GolemDungeonFeature> DUNGEON =
             FEATURES.register("golem_dungeon", GolemDungeonFeature::new);
     public static final RegistryObject<AncientDungeonFeature> ANCIENT_DUNGEON =

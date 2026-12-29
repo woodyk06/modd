@@ -263,5 +263,12 @@
   "path.adamantium.fire.stage": "Огненный этап %s",
   "path.adamantium.fire.need": "Нужно убийств огненным мечом: %s",
   "path.adamantium.fire.bonus": "+%s%% огненного урона и поджога",
-  "path.adamantium.fire.armor": "Огненная броня: -12% урона от огня за часть сета (до -60%)"
+  "path.adamantium.fire.armor": "Огненная броня: -12% урона от огня за часть сета (до -60%)",
+  "item.adamantium.champion_sword": "Меч Чемпиона",
+  "artifact.adamantium.label": "Артефакты",
+  "artifact.adamantium.tooltip": "Артефакт (поместите в слот слева от инвентаря)",
+  "artifact.adamantium.crown.tooltip": "+2 сердца (фиолетовые)",
+  "artifact.adamantium.ancient_core.tooltip": "+1 сердце (синее)",
+  "artifact.adamantium.demon_heart.tooltip": "+1 сердце (фиолетовое)",
+  "artifact.adamantium.champion_sword.tooltip": "+10% к скорости атаки"
 }

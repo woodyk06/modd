@@ -117,7 +117,7 @@ public class FallenChampionEntity extends AbstractSkeletonEntity {
 
     @Override
     protected void populateDefaultEquipmentSlots(DifficultyInstance difficulty) {
-        setItemSlot(EquipmentSlotType.MAINHAND, new ItemStack(Items.IRON_SWORD));
+        setItemSlot(EquipmentSlotType.MAINHAND, new ItemStack(CreatureRegistry.CHAMPION_SWORD.get()));
         setItemSlot(EquipmentSlotType.OFFHAND, new ItemStack(Items.SHIELD));
         setItemSlot(EquipmentSlotType.HEAD, new ItemStack(Items.IRON_HELMET));
     }

@@ -1,6 +1,7 @@
 package com.example.adamantium.demonlord;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.artifact.ArtifactItem;
 import com.example.adamantium.golem.GolemEggItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -63,12 +64,14 @@ public class DemonLordRegistry {
             () -> new GolemEggItem(LORD, new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> BAT_EGG = AdamantiumMod.ITEMS.register("dark_bat_spawn_egg",
             () -> new GolemEggItem(BAT, new Item.Properties().tab(AdamantiumMod.TAB)));
-    /** Cosmetic trophy of the Demon Lord: no use yet, only for show. */
+    /** Artifact of the Demon Lord: +2 purple hearts while placed in an artifact slot. */
     public static final RegistryObject<Item> CROWN = AdamantiumMod.ITEMS.register("demon_lord_crown",
-            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1).rarity(Rarity.EPIC)));
-    /** The still-smouldering heart of the Lord: a trophy of the arena and a reagent for later work. */
+            () -> new ArtifactItem(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1).rarity(Rarity.EPIC),
+                    "artifact.adamantium.crown.tooltip"));
+    /** The still-smouldering heart of the Lord: +1 purple heart while placed in an artifact slot. */
     public static final RegistryObject<Item> HEART = AdamantiumMod.ITEMS.register("demon_heart",
-            () -> new Item(new Item.Properties().tab(AdamantiumMod.TAB).rarity(Rarity.RARE).fireResistant()));
+            () -> new ArtifactItem(new Item.Properties().tab(AdamantiumMod.TAB).stacksTo(1).rarity(Rarity.RARE).fireResistant(),
+                    "artifact.adamantium.demon_heart.tooltip"));
 
     private static final ResourceLocation ARENA_ADVANCEMENT =
             new ResourceLocation(AdamantiumMod.MOD_ID, "demonlord/arena");
