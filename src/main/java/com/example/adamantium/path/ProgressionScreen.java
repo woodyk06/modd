@@ -179,13 +179,17 @@ public class ProgressionScreen extends Screen {
         }
 
         // branch labels, always in whole screen pixels
+        // labels use fixed 10 px line spacing so they never overlap at low zoom
         int lx = sx(0);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.title"), lx, sy(SWORD_Y - 24), 0xFFD36A);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", swordKills), lx, sy(SWORD_Y - 13), 0xD8D0E0);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.bow.title"), lx, sy(BOW_Y - 24), 0x9AF4FF);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", bowKills), lx, sy(BOW_Y - 13), 0xD8D0E0);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.branch"), lx, sy(FIRE_Y - 24), 0xFF8A30);
-        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.kills", fireKills), lx, sy(FIRE_Y - 13), 0xD8D0E0);
+        int swY = sy(SWORD_Y);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.title"), lx, swY - 21, 0xFFD36A);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", swordKills), lx, swY - 11, 0xD8D0E0);
+        int bwY = sy(BOW_Y);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.bow.title"), lx, bwY - 21, 0x9AF4FF);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.kills", bowKills), lx, bwY - 11, 0xD8D0E0);
+        int fiY = sy(FIRE_Y);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.branch"), lx, fiY - 21, 0xFF8A30);
+        font.drawShadow(stack, new TranslationTextComponent("path.adamantium.fire.kills", fireKills), lx, fiY - 11, 0xD8D0E0);
 
         // nodes
         for (int i = 0; i < 5; i++) {
