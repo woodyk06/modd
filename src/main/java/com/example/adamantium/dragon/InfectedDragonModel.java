@@ -28,10 +28,14 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ModelRenderer jaw;
     private final ModelRenderer eyeRight;
     private final ModelRenderer eyeLeft;
-    private final ModelRenderer wingRight;
-    private final ModelRenderer wingLeft;
-    private ModelRenderer wristRight;
-    private ModelRenderer wristLeft;
+    private ModelRenderer wingRight;
+    private ModelRenderer wingLeft;
+    private ModelRenderer elbowRight;
+    private ModelRenderer elbowLeft;
+    private ModelRenderer palmRight;
+    private ModelRenderer palmLeft;
+    private ModelRenderer clawRight;
+    private ModelRenderer clawLeft;
     private final ModelRenderer tail1;
     private final ModelRenderer tail2;
     private final ModelRenderer tail3;
@@ -39,19 +43,31 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ModelRenderer legBackRight;
     private final ModelRenderer legBackLeft;
 
-    /** Fan bone angles (radians above horizontal, sweeps back from the planted wrist) and lengths. */
-    private static final float[] FAN_ANGLES = {1.32F, 1.02F, 0.70F, 0.36F, 0.02F, -0.20F};
-    private static final float[] FAN_LENGTHS = {16.5F, 16.0F, 15.0F, 13.5F, 11.0F, 8.5F};
-    private static final float[] PANEL_ANGLES = new float[5];
-    private static final float[] PANEL_LENGTHS = new float[5];
-    private static final float[] PANEL_CHORDS = new float[5];
+    /**
+     * Wing kinematics (Ice and Fire style): the wing leaves the shoulder, is bent at the middle
+     * elbow and its wrist ends in a claw that rests on the ground and is used as a front paw when
+     * walking. The folded membrane is a fan of long finger bones with panels between them, lying
+     * along the flank from the planted wrist up over the back and down towards the tail base.
+     */
+    private static final float ARM1 = 8.5F;   // shoulder -> elbow ("middle" bend)
+    private static final float ARM2 = 11.7F;  // elbow -> wrist
+    private static final float SHOULDER_X = 3.0F;
+    private static final float SHOULDER_Y = -1.6F;
+    private static final float SHOULDER_Z = -3.2F;
+
+    /** Fan finger elevation above horizontal (radians) and length. */
+    private static final float[] FINGER_ELEV = {1.16F, 0.90F, 0.60F, 0.30F, 0.00F, -0.26F};
+    private static final float[] FINGER_LEN = {21.5F, 22.0F, 21.0F, 18.0F, 14.0F, 9.0F};
+    private static final float[] PANEL_ELEV = new float[5];
+    private static final float[] PANEL_LEN = new float[5];
+    private static final float[] PANEL_CHORD = new float[5];
 
     static {
-        for (int i = 0; i < PANEL_ANGLES.length; i++) {
-            PANEL_ANGLES[i] = (FAN_ANGLES[i] + FAN_ANGLES[i + 1]) * 0.5F;
-            PANEL_LENGTHS[i] = Math.min(FAN_LENGTHS[i], FAN_LENGTHS[i + 1]) * 0.96F;
-            PANEL_CHORDS[i] = 2.0F * PANEL_LENGTHS[i]
-                    * MathHelper.sin((FAN_ANGLES[i] - FAN_ANGLES[i + 1]) * 0.5F) * 1.15F;
+        for (int i = 0; i < PANEL_ELEV.length; i++) {
+            PANEL_ELEV[i] = (FINGER_ELEV[i] + FINGER_ELEV[i + 1]) * 0.5F;
+            PANEL_LEN[i] = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.94F;
+            PANEL_CHORD[i] = 2.0F * PANEL_LEN[i]
+                    * MathHelper.sin((FINGER_ELEV[i] - FINGER_ELEV[i + 1]) * 0.5F) * 0.95F;
         }
     }
 
@@ -60,8 +76,17 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private ModelRenderer[] fanPanelsRight;
     private ModelRenderer[] fanPanelsLeft;
 
-    /** Arm length from shoulder to the wrist that is planted on the ground as a forepaw. */
-    private static final float ARM_LENGTH = 11.0F;
+    /** Right-wing arm pose constants; the left wing mirrors them (negated yRot / zRot). */
+    private static final float[] WALK_ROOT = {0.141F, 0.309F};
+    private static final float[] WALK_ELBOW = {2.131F, 0.691F, -3.024F};
+    private static final float[] SIT_ROOT = {0.100F, 0.244F};
+    private static final float[] SIT_ELBOW = {2.057F, 0.932F, -3.006F};
+    private static final float[] FLY_ROOT = {0.0F, 1.571F};
+    private static final float[] FLY_ELBOW = {-0.046F, -0.390F, 0.033F};
+    /** Orientation of the white walking claw pointing forward along the ground. */
+    private static final float CLAW_PITCH = 2.981F;
+    private static final float CLAW_YAW = 0.061F;
+    private static final float CLAW_ROLL = -3.142F;
 
     public InfectedDragonModel(ResourceLocation texture) {
         this.texture = texture;
@@ -213,16 +238,9 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             body.addChild(plate);
         }
 
-        // ---- wings: the wrists rest on the ground as forepaws, the fan is folded upright ----
-        wingRight = new ModelRenderer(this, 0, 0);
-        wingRight.setPos(3.0F, -1.6F, -4.2F);
-        buildWing(wingRight, 1);
-        body.addChild(wingRight);
-
-        wingLeft = new ModelRenderer(this, 0, 0);
-        wingLeft.setPos(-3.0F, -1.6F, -4.2F);
-        buildWing(wingLeft, -1);
-        body.addChild(wingLeft);
+        // ---- wings: bent at the middle, the wrist claw walks on the ground, the fan lies along the flank ----
+        buildWing(1);
+        buildWing(-1);
 
         // ---- tail: four chained segments with tall spines ----
         tail1 = new ModelRenderer(this, 0, 0);
@@ -266,61 +284,91 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     }
 
     /**
-     * Builds one wing. The root sits at the shoulder; when the root is rotated about Z the arm
-     * swings down so the wrist (at ARM_LENGTH from the shoulder) lands on the ground and acts as
-     * the dragon's forepaw. The wrist carries a palm, a white thumb-claw pointing forward, and a
-     * folded fan of six finger bones (along local +Z, tilted up by xRot) with membrane panels
-     * between them. In the aligned wrist frame +X is outward, +Y is down and +Z is towards the
-     * tail, so the grounded fan forms a tall sail rising from the wrist up and back along the flank.
+     * Builds one wing. The root bone at the shoulder and the elbow bone at (0,0,ARM1) carry the
+     * arm boxes along their local +Z; their fixed Euler angles are chosen per state in setupAnim
+     * so that the wrist (ARM2 further along the elbow) rests on the ground. The palm, the white
+     * walking claw and the fan of finger bones / membrane panels are separate body children whose
+     * pivot is moved to the computed wrist position every frame, so the whole wing can be posed
+     * freely: bones along +Z tilted up by xRot (elevation) and fanned outward by yRot.
      */
-    private void buildWing(ModelRenderer root, int sign) {
-        ModelRenderer arm = new ModelRenderer(this, 0, 0);
-        arm.addBox(sign > 0 ? 0.0F : -ARM_LENGTH, -1.0F, -1.3F, ARM_LENGTH, 2.0F, 2.6F);
-        root.addChild(arm);
+    private void buildWing(int side) {
+        ModelRenderer root = new ModelRenderer(this, 0, 0);
+        root.setPos(side * SHOULDER_X, SHOULDER_Y, SHOULDER_Z);
+        root.addBox(-0.9F, -0.9F, 0.0F, 1.8F, 1.8F, ARM1);
+        body.addChild(root);
 
-        ModelRenderer wrist = new ModelRenderer(this, 0, 0);
-        wrist.setPos(sign * ARM_LENGTH, 0.0F, 0.0F);
-        root.addChild(wrist);
+        ModelRenderer elbow = new ModelRenderer(this, 0, 0);
+        elbow.setPos(0.0F, 0.0F, ARM1);
+        elbow.addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, ARM2);
+        root.addChild(elbow);
 
-        // Wrist pad / palm that plants on the ground like a paw.
+        // Wrist pad planted on the ground like a paw.
         ModelRenderer palm = new ModelRenderer(this, 0, 0);
-        palm.addBox(-1.3F, -1.3F, -1.5F, 2.6F, 2.6F, 3.0F);
-        wrist.addChild(palm);
+        palm.addBox(-1.2F, -0.9F, -1.3F, 2.4F, 1.8F, 2.6F);
+        body.addChild(palm);
 
-        // White thumb-claw resting on the ground in front of the wrist.
-        ModelRenderer thumb = new ModelRenderer(this, 0, 64);
-        thumb.addBox(-0.6F, -0.5F, -3.8F, 1.2F, 1.0F, 3.8F);
-        thumb.setPos(0.0F, 0.8F, -0.6F);
-        wrist.addChild(thumb);
+        // White walking claw that points forward from the wrist and rests on the ground.
+        ModelRenderer claw = new ModelRenderer(this, 0, 64);
+        claw.addBox(-0.6F, -0.55F, 0.0F, 1.2F, 1.1F, 2.2F);
+        body.addChild(claw);
 
-        ModelRenderer[] fingers = new ModelRenderer[FAN_ANGLES.length];
-        for (int i = 0; i < FAN_ANGLES.length; i++) {
+        ModelRenderer[] fingers = new ModelRenderer[FINGER_ELEV.length];
+        for (int i = 0; i < FINGER_ELEV.length; i++) {
             ModelRenderer finger = new ModelRenderer(this, 0, 0);
-            finger.addBox(-0.6F, -0.6F, 0.0F, 1.2F, 1.2F, FAN_LENGTHS[i]);
-            finger.xRot = FAN_ANGLES[i];
-            wrist.addChild(finger);
+            finger.addBox(-0.55F, -0.55F, 0.0F, 1.1F, 1.1F, FINGER_LEN[i]);
+            body.addChild(finger);
             fingers[i] = finger;
         }
 
-        ModelRenderer[] panels = new ModelRenderer[PANEL_ANGLES.length];
-        for (int i = 0; i < PANEL_ANGLES.length; i++) {
-            float chord = PANEL_CHORDS[i];
+        ModelRenderer[] panels = new ModelRenderer[PANEL_ELEV.length];
+        for (int i = 0; i < PANEL_ELEV.length; i++) {
+            float chord = PANEL_CHORD[i];
             ModelRenderer panel = new ModelRenderer(this, 64, 0);
-            panel.addBox(-0.3F, -chord * 0.5F, 0.3F, 0.6F, chord, PANEL_LENGTHS[i]);
-            panel.xRot = PANEL_ANGLES[i];
-            wrist.addChild(panel);
+            panel.addBox(-0.3F, -chord * 0.5F, 0.4F, 0.6F, chord, PANEL_LEN[i]);
+            body.addChild(panel);
             panels[i] = panel;
         }
 
-        if (sign > 0) {
-            wristRight = wrist;
+        if (side > 0) {
+            wingRight = root;
+            elbowRight = elbow;
+            palmRight = palm;
+            clawRight = claw;
             fanFingersRight = fingers;
             fanPanelsRight = panels;
         } else {
-            wristLeft = wrist;
+            wingLeft = root;
+            elbowLeft = elbow;
+            palmLeft = palm;
+            clawLeft = claw;
             fanFingersLeft = fingers;
             fanPanelsLeft = panels;
         }
+    }
+
+    /** Rotates a vector by the Euler angles (xRot, then yRot, then zRot) like ModelRenderer does. */
+    private static float[] rotate(float xr, float yr, float zr, float vx, float vy, float vz) {
+        float cx = MathHelper.cos(xr);
+        float sx = MathHelper.sin(xr);
+        float y1 = vy * cx - vz * sx;
+        float z1 = vy * sx + vz * cx;
+        float cy = MathHelper.cos(yr);
+        float sy = MathHelper.sin(yr);
+        float x2 = vx * cy + z1 * sy;
+        float z2 = -vx * sy + z1 * cy;
+        float cz = MathHelper.cos(zr);
+        float sz = MathHelper.sin(zr);
+        return new float[] {x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2};
+    }
+
+    /** Position of the wrist in body-local space from the shoulder, root and elbow rotations. */
+    private static void wingWrist(float side, float rx, float ry, float rz, float ex, float ey, float ez, float[] out) {
+        float[] a = rotate(rx, ry, rz, 0.0F, 0.0F, ARM1);
+        float[] b = rotate(ex, ey, ez, 0.0F, 0.0F, ARM2);
+        float[] c = rotate(rx, ry, rz, b[0], b[1], b[2]);
+        out[0] = side * SHOULDER_X + a[0] + c[0];
+        out[1] = SHOULDER_Y + a[1] + c[1];
+        out[2] = SHOULDER_Z + a[2] + c[2];
     }
 
     private void addPlate(ModelRenderer parent, float x, float y, float z, float w, float h, float d) {
@@ -361,62 +409,89 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         float walkPhase = limbSwing * 0.6662F;
 
         // ---- wings ----
-        // Model space has +Y pointing DOWN, so positive zRot lowers the right wing (+X) and
-        // negative zRot lowers the left wing (-X). Positive yRot swings the right wing (-Z side
-        // for the arm's +X end) forward. The wrist's own zRot cancels the arm rotation so the fan
-        // can be oriented independently: xRot of the fan bones raises them from "straight back"
-        // towards "up", and wrist yRot sweeps them outward.
+        // Grounded: shoulder -> upper arm bent at the middle elbow -> forearm running down to the
+        // wrist, whose claw rests on the ground and steps alternately with the hind legs; the fan
+        // of fingers / membrane lies along the flank (top finger rises over the back, the trailing
+        // one drops to the tail base). Flight: arms spread horizontally and flap, fan flattened
+        // and swept outward.
         float breathe = MathHelper.cos(ageInTicks * 0.06F) * 0.02F;
-        float fanSpread;
-        if (airborne) {
-            // Flight: arms straight out, fan flattened and swept back, whole wing flaps around Z.
-            float flap = MathHelper.cos(ageInTicks * 0.85F) * 0.5F;
-            float sway = MathHelper.cos(ageInTicks * 0.1F) * 0.04F;
-            wingRight.zRot = 0.06F + flap;
-            wingLeft.zRot = -(0.06F + flap);
-            wingRight.yRot = -0.16F + sway;
-            wingLeft.yRot = 0.16F - sway;
-            wristRight.zRot = -wingRight.zRot + flap * 0.22F;
-            wristLeft.zRot = -wingLeft.zRot - flap * 0.22F;
-            wristRight.yRot = 1.78F + sway;
-            wristLeft.yRot = -1.78F - sway;
-            fanSpread = 0.28F;
-        } else if (sitting) {
-            // Sitting: wrists planted near the chest, the fan still upright but tucked back.
-            float sitZ = 1.04F;
-            wingRight.zRot = sitZ + breathe;
-            wingLeft.zRot = -(sitZ + breathe);
-            wingRight.yRot = -0.42F;
-            wingLeft.yRot = 0.42F;
-            wristRight.zRot = -wingRight.zRot + 0.16F;
-            wristLeft.zRot = -wingLeft.zRot - 0.16F;
-            wristRight.yRot = 0.16F;
-            wristLeft.yRot = -0.16F;
-            fanSpread = 0.82F;
-        } else {
-            // Standing / walking: wrist planted on the ground, fan folded upright like a sail
-            // along the flank. Alternates with the hind legs (right wing with left hind leg).
-            float stride = MathHelper.cos(walkPhase) * amp;
-            float groundZ = 1.21F;
-            wingRight.zRot = groundZ - 0.20F * Math.max(0.0F, stride) + breathe;
-            wingLeft.zRot = -(groundZ - 0.20F * Math.max(0.0F, -stride) + breathe);
-            wingRight.yRot = 0.06F + stride * 0.34F;
-            wingLeft.yRot = -0.06F + stride * 0.34F;
-            wristRight.zRot = -wingRight.zRot + 0.10F;
-            wristLeft.zRot = -wingLeft.zRot - 0.10F;
-            wristRight.yRot = 0.14F + stride * 0.05F;
-            wristLeft.yRot = -0.14F + stride * 0.05F;
-            fanSpread = 1.0F - 0.06F * amp;
-        }
-        for (int i = 0; i < FAN_ANGLES.length; i++) {
-            float a = FAN_ANGLES[i] * fanSpread;
-            fanFingersRight[i].xRot = a;
-            fanFingersLeft[i].xRot = a;
-        }
-        for (int i = 0; i < PANEL_ANGLES.length; i++) {
-            float a = PANEL_ANGLES[i] * fanSpread;
-            fanPanelsRight[i].xRot = a;
-            fanPanelsLeft[i].xRot = a;
+        float stride = MathHelper.cos(walkPhase) * amp;
+        float flap = MathHelper.cos(ageInTicks * 0.85F) * 0.45F;
+        float efac;
+        float phi;
+        float[] wristPos = new float[3];
+        for (int s = 0; s < 2; s++) {
+            int side = s == 0 ? 1 : -1;
+            float rx;
+            float ry;
+            float rz;
+            float ex;
+            float ey;
+            float ez;
+            if (airborne) {
+                rx = FLY_ROOT[0];
+                ry = side * FLY_ROOT[1];
+                rz = -side * (0.05F + flap);
+                ex = FLY_ELBOW[0];
+                ey = side * FLY_ELBOW[1];
+                ez = side * FLY_ELBOW[2];
+                efac = 0.30F;
+                phi = side * 1.30F;
+            } else if (sitting) {
+                rx = SIT_ROOT[0] + breathe;
+                ry = side * SIT_ROOT[1];
+                rz = 0.0F;
+                ex = SIT_ELBOW[0];
+                ey = side * SIT_ELBOW[1];
+                ez = side * SIT_ELBOW[2];
+                efac = 0.90F;
+                phi = side * 0.14F;
+            } else {
+                float step = side > 0 ? stride : -stride;
+                rx = WALK_ROOT[0] + 0.10F * Math.max(0.0F, step) + breathe;
+                ry = side * WALK_ROOT[1] + 0.36F * step;
+                rz = 0.0F;
+                ex = WALK_ELBOW[0];
+                ey = side * WALK_ELBOW[1];
+                ez = side * WALK_ELBOW[2];
+                efac = 1.0F;
+                phi = side * 0.10F;
+            }
+            ModelRenderer root = side > 0 ? wingRight : wingLeft;
+            ModelRenderer fore = side > 0 ? elbowRight : elbowLeft;
+            ModelRenderer palm = side > 0 ? palmRight : palmLeft;
+            ModelRenderer claw = side > 0 ? clawRight : clawLeft;
+            root.xRot = rx;
+            root.yRot = ry;
+            root.zRot = rz;
+            fore.xRot = ex;
+            fore.yRot = ey;
+            fore.zRot = ez;
+
+            wingWrist(side, rx, ry, rz, ex, ey, ez, wristPos);
+            float wx = wristPos[0];
+            float wy = wristPos[1];
+            float wz = wristPos[2];
+            palm.setPos(wx, wy, wz);
+            claw.setPos(wx + 0.02F * side, wy + 0.26F, wz - 0.42F);
+            claw.xRot = CLAW_PITCH;
+            claw.yRot = side * CLAW_YAW;
+            claw.zRot = side * CLAW_ROLL;
+
+            ModelRenderer[] fingers = side > 0 ? fanFingersRight : fanFingersLeft;
+            for (int i = 0; i < FINGER_ELEV.length; i++) {
+                fingers[i].setPos(wx, wy, wz);
+                fingers[i].xRot = FINGER_ELEV[i] * efac;
+                fingers[i].yRot = phi;
+                fingers[i].zRot = 0.0F;
+            }
+            ModelRenderer[] panels = side > 0 ? fanPanelsRight : fanPanelsLeft;
+            for (int i = 0; i < PANEL_ELEV.length; i++) {
+                panels[i].setPos(wx, wy, wz);
+                panels[i].xRot = PANEL_ELEV[i] * efac;
+                panels[i].yRot = phi;
+                panels[i].zRot = 0.0F;
+            }
         }
 
         // ---- head and neck: neck raised, head held almost level and slightly up ----
