@@ -49,6 +49,29 @@ public class ArtifactClient {
         return index >= 0 && index < SLOTS.length ? SLOTS[index] : ItemStack.EMPTY;
     }
 
+    private static final java.lang.reflect.Field DRAGGING_ITEM = findDraggingItem();
+
+    private static java.lang.reflect.Field findDraggingItem() {
+        try {
+            return net.minecraftforge.fml.common.ObfuscationReflectionHelper.findField(ContainerScreen.class, "field_147012_x");
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    /** Stack vanilla draws at the cursor: during a drag it lives in ContainerScreen.draggingItem. */
+    private static ItemStack cursorStack(ContainerScreen<?> screen, ItemStack carried) {
+        if (DRAGGING_ITEM != null) {
+            try {
+                Object value = DRAGGING_ITEM.get(screen);
+                if (value instanceof ItemStack && !((ItemStack) value).isEmpty()) {
+                    return ((ItemStack) value).copy();
+                }
+            } catch (Throwable ignored) { }
+        }
+        return carried;
+    }
+
     private static boolean isTarget(Object gui) {
         if (gui instanceof InventoryScreen) return true;
         return gui instanceof net.minecraft.client.gui.screen.inventory.CreativeScreen
@@ -156,9 +179,13 @@ public class ArtifactClient {
                 }
             }
             ItemStack carried = minecraft.player == null ? ItemStack.EMPTY : minecraft.player.inventory.getCarried();
-            if (!carried.isEmpty()) {
-                minecraft.getItemRenderer().renderAndDecorateFakeItem(carried, event.getMouseX() - 8,
+            ItemStack onTop = cursorStack(screen, carried);
+            if (!onTop.isEmpty()) {
+                matrix.pushPose();
+                matrix.translate(0.0D, 0.0D, 300.0D);
+                minecraft.getItemRenderer().renderAndDecorateFakeItem(onTop, event.getMouseX() - 8,
                         event.getMouseY() - 8);
+                matrix.popPose();
             }
             int slot = hovered(screen, event.getMouseX(), event.getMouseY());
             if (slot >= 0 && !SLOTS[slot].isEmpty()) {
