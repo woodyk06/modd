@@ -87,6 +87,8 @@ public class AdamantiumMod {
             () -> new BlockItem(INFECTED_COBBLESTONE.get(), new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> ENERGY_GROWTH_ITEM = ITEMS.register("energy_growth",
             () -> new BlockItem(ENERGY_GROWTH.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_GRASS_ITEM = ITEMS.register("infected_grass",
+            () -> new BlockItem(INFECTED_GRASS.get(), new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> INFECTED_SAPLING_ITEM = ITEMS.register("infected_sapling",
             () -> new BlockItem(INFECTED_SAPLING.get(), new Item.Properties().tab(TAB)));
 

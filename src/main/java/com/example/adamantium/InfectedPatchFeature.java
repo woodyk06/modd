@@ -40,10 +40,10 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
     /** Higher stage territories cover a wide area and reach deep into the ground. */
     private static int surfaceRadius(int zoneStage, Random random) {
         switch (zoneStage) {
-            case 0: return 4 + random.nextInt(2);
-            case 1: return 6 + random.nextInt(3);
-            case 2: return 10 + random.nextInt(4);
-            default: return 15 + random.nextInt(6);
+            case 0: return 8 + random.nextInt(3);
+            case 1: return 12 + random.nextInt(5);
+            case 2: return 20 + random.nextInt(7);
+            default: return 30 + random.nextInt(11);
         }
     }
 
