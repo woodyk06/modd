@@ -2,31 +2,45 @@ package com.example.adamantium.dragon;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.model.EntityModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.MathHelper;
 
 /**
- * Small dark dragon hatchling: compact quadruped body, long neck and snout, curved horns,
- * leathery wings and a tapering tail. The same model is ready for bigger growth stages,
- * which are rendered by simply scaling the entity.
+ * Small dark dragon in the style of Ice and Fire hatchlings: long raised neck, narrow snout
+ * with a separate jaw and teeth, swept-back horns, spine plates running from neck to tail tip,
+ * four clawed legs, a long tapering tail and large bat-like wings with fanned membranes.
+ * The whole model is built as a hierarchy of pivots so every part can be animated.
+ * UV atlas (128x128): scales 0..64 x 0..64, wing membrane 64..128 x 0..32,
+ * bone (horns, claws, plates) 0..16 x 64..80, glowing eyes 24..32 x 64..72.
  */
 public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ResourceLocation texture;
+
     private final ModelRenderer body;
+    private final ModelRenderer chest;
+    private final ModelRenderer hips;
     private final ModelRenderer neck;
     private final ModelRenderer head;
     private final ModelRenderer snout;
+    private final ModelRenderer jaw;
     private final ModelRenderer hornRight;
     private final ModelRenderer hornLeft;
+    private final ModelRenderer hornSmallRight;
+    private final ModelRenderer hornSmallLeft;
+    private final ModelRenderer cheekRight;
+    private final ModelRenderer cheekLeft;
     private final ModelRenderer eyeRight;
     private final ModelRenderer eyeLeft;
     private final ModelRenderer wingRight;
     private final ModelRenderer wingLeft;
-    private final ModelRenderer tailBase;
-    private final ModelRenderer tailTip;
+    private final ModelRenderer wristRight;
+    private final ModelRenderer wristLeft;
+    private final ModelRenderer tail1;
+    private final ModelRenderer tail2;
+    private final ModelRenderer tail3;
+    private final ModelRenderer tail4;
     private final ModelRenderer legFrontRight;
     private final ModelRenderer legFrontLeft;
     private final ModelRenderer legBackRight;
@@ -34,146 +48,337 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
 
     public InfectedDragonModel(ResourceLocation texture) {
         this.texture = texture;
-        texWidth = 64;
-        texHeight = 64;
+        texWidth = 128;
+        texHeight = 128;
 
+        // ---- torso ----
         body = new ModelRenderer(this, 0, 0);
-        body.addBox(-3.0F, -3.0F, -6.0F, 6.0F, 6.0F, 11.0F);
-        body.setPos(0.0F, 16.0F, 0.0F);
+        body.addBox(-3.5F, -3.5F, -8.0F, 7.0F, 7.0F, 17.0F);
+        body.setPos(0.0F, 14.0F, 0.0F);
 
+        chest = new ModelRenderer(this, 0, 0);
+        chest.addBox(-4.1F, -4.1F, -4.0F, 8.2F, 8.2F, 8.0F);
+        chest.setPos(0.0F, 0.3F, -6.5F);
+        body.addChild(chest);
+
+        hips = new ModelRenderer(this, 0, 0);
+        hips.addBox(-3.9F, -3.7F, -3.5F, 7.8F, 7.4F, 7.2F);
+        hips.setPos(0.0F, 0.5F, 7.2F);
+        body.addChild(hips);
+
+        // ---- neck and head ----
         neck = new ModelRenderer(this, 0, 0);
-        neck.addBox(-2.0F, -2.0F, -6.0F, 4.0F, 4.0F, 6.0F);
-        neck.setPos(0.0F, 14.5F, -5.5F);
-        neck.xRot = -0.45F;
+        neck.addBox(-2.6F, -2.6F, -7.5F, 5.2F, 5.2F, 9.0F);
+        neck.setPos(0.0F, -0.8F, -9.0F);
+        neck.xRot = -0.6F;
         body.addChild(neck);
 
         head = new ModelRenderer(this, 0, 0);
-        head.addBox(-3.0F, -3.5F, -5.0F, 6.0F, 5.0F, 6.0F);
-        head.setPos(0.0F, -2.5F, -5.5F);
-        head.xRot = 0.45F;
+        head.addBox(-3.0F, -2.8F, -4.5F, 6.0F, 5.4F, 7.5F);
+        head.setPos(0.0F, 0.0F, -7.0F);
+        head.xRot = 0.6F;
         neck.addChild(head);
 
         snout = new ModelRenderer(this, 0, 0);
-        snout.addBox(-1.8F, -1.2F, -3.5F, 3.6F, 2.4F, 4.0F);
-        snout.setPos(0.0F, 0.9F, -4.7F);
+        snout.addBox(-2.1F, -1.5F, -3.8F, 4.2F, 2.8F, 4.2F);
+        snout.setPos(0.0F, 0.7F, -4.2F);
+        snout.xRot = 0.06F;
         head.addChild(snout);
 
-        hornRight = new ModelRenderer(this, 0, 0);
-        hornRight.addBox(0.0F, -4.0F, -0.8F, 1.4F, 4.0F, 1.6F);
-        hornRight.setPos(1.7F, -3.0F, -1.0F);
-        hornRight.xRot = 0.55F;
+        jaw = new ModelRenderer(this, 0, 0);
+        jaw.addBox(-1.9F, -0.4F, -3.2F, 3.8F, 0.9F, 4.0F);
+        jaw.setPos(0.0F, 1.9F, -3.6F);
+        jaw.xRot = 0.12F;
+        head.addChild(jaw);
+
+        for (int side = -1; side <= 1; side += 2) {
+            ModelRenderer toothFront = new ModelRenderer(this, 0, 64);
+            toothFront.addBox(-0.35F, 0.0F, -0.35F, 0.7F, 1.3F, 0.7F);
+            toothFront.setPos(side * 1.35F, 1.05F, -3.3F);
+            snout.addChild(toothFront);
+
+            ModelRenderer toothSide = new ModelRenderer(this, 0, 64);
+            toothSide.addBox(-0.3F, 0.0F, -0.3F, 0.6F, 1.1F, 0.6F);
+            toothSide.setPos(side * 1.75F, 1.0F, -1.6F);
+            snout.addChild(toothSide);
+        }
+
+        hornRight = new ModelRenderer(this, 0, 64);
+        hornRight.addBox(-0.75F, -4.4F, -0.75F, 1.5F, 4.4F, 1.5F);
+        hornRight.setPos(1.9F, -2.4F, -0.8F);
+        hornRight.xRot = -0.85F;
         hornRight.zRot = -0.25F;
         head.addChild(hornRight);
 
-        hornLeft = new ModelRenderer(this, 0, 0);
-        hornLeft.addBox(-1.4F, -4.0F, -0.8F, 1.4F, 4.0F, 1.6F);
-        hornLeft.setPos(-1.7F, -3.0F, -1.0F);
-        hornLeft.xRot = 0.55F;
+        hornLeft = new ModelRenderer(this, 0, 64);
+        hornLeft.addBox(-0.75F, -4.4F, -0.75F, 1.5F, 4.4F, 1.5F);
+        hornLeft.setPos(-1.9F, -2.4F, -0.8F);
+        hornLeft.xRot = -0.85F;
         hornLeft.zRot = 0.25F;
         head.addChild(hornLeft);
 
-        // Bright violet eyes: the only boxes mapped to the glow part of the texture atlas.
-        eyeRight = new ModelRenderer(this, 56, 0);
-        eyeRight.addBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        eyeRight.setPos(1.1F, 0.3F, -5.15F);
+        hornSmallRight = new ModelRenderer(this, 0, 64);
+        hornSmallRight.addBox(-0.5F, -2.8F, -0.5F, 1.0F, 2.8F, 1.0F);
+        hornSmallRight.setPos(2.1F, -2.1F, 1.3F);
+        hornSmallRight.xRot = -1.0F;
+        hornSmallRight.zRot = -0.42F;
+        head.addChild(hornSmallRight);
+
+        hornSmallLeft = new ModelRenderer(this, 0, 64);
+        hornSmallLeft.addBox(-0.5F, -2.8F, -0.5F, 1.0F, 2.8F, 1.0F);
+        hornSmallLeft.setPos(-2.1F, -2.1F, 1.3F);
+        hornSmallLeft.xRot = -1.0F;
+        hornSmallLeft.zRot = 0.42F;
+        head.addChild(hornSmallLeft);
+
+        cheekRight = new ModelRenderer(this, 0, 64);
+        cheekRight.addBox(0.0F, -0.45F, -0.45F, 2.8F, 0.9F, 0.9F);
+        cheekRight.setPos(2.8F, 0.5F, 1.2F);
+        cheekRight.yRot = -0.55F;
+        cheekRight.zRot = 0.1F;
+        head.addChild(cheekRight);
+
+        cheekLeft = new ModelRenderer(this, 0, 64);
+        cheekLeft.addBox(-2.8F, -0.45F, -0.45F, 2.8F, 0.9F, 0.9F);
+        cheekLeft.setPos(-2.8F, 0.5F, 1.2F);
+        cheekLeft.yRot = 0.55F;
+        cheekLeft.zRot = -0.1F;
+        head.addChild(cheekLeft);
+
+        // Bright violet eyes sit on the sides of the skull; mapped to the glow region.
+        eyeRight = new ModelRenderer(this, 24, 64);
+        eyeRight.addBox(0.15F, -0.8F, -1.0F, 0.5F, 1.6F, 2.0F);
+        eyeRight.setPos(2.95F, -1.1F, -3.6F);
         head.addChild(eyeRight);
 
-        eyeLeft = new ModelRenderer(this, 56, 8);
-        eyeLeft.addBox(-1.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        eyeLeft.setPos(-1.1F, 0.3F, -5.15F);
+        eyeLeft = new ModelRenderer(this, 24, 64);
+        eyeLeft.addBox(-0.65F, -0.8F, -1.0F, 0.5F, 1.6F, 2.0F);
+        eyeLeft.setPos(-2.95F, -1.1F, -3.6F);
         head.addChild(eyeLeft);
 
-        wingRight = new ModelRenderer(this, 0, 32);
-        wingRight.addBox(0.0F, -0.5F, -3.5F, 1.0F, 12.0F, 9.0F);
-        wingRight.setPos(2.8F, 14.5F, -2.0F);
-        wingRight.yRot = -0.25F;
+        // ---- spine plates: neck, back and tail ----
+        float[] neckPlateZ = {-5.2F, -2.4F, 0.2F};
+        for (float z : neckPlateZ) {
+            ModelRenderer plate = new ModelRenderer(this, 0, 64);
+            plate.addBox(-0.55F, -2.2F, -1.2F, 1.1F, 2.2F, 2.4F);
+            plate.setPos(0.0F, -2.6F, z);
+            plate.xRot = -0.2F;
+            neck.addChild(plate);
+        }
+        float[] backPlateZ = {-5.8F, -2.6F, 0.6F, 3.8F, 6.8F};
+        for (float z : backPlateZ) {
+            ModelRenderer plate = new ModelRenderer(this, 0, 64);
+            plate.addBox(-0.6F, -2.3F, -1.3F, 1.2F, 2.3F, 2.6F);
+            plate.setPos(0.0F, -3.55F, z);
+            plate.xRot = -0.28F;
+            body.addChild(plate);
+        }
 
-        wingLeft = new ModelRenderer(this, 0, 32);
-        wingLeft.addBox(-1.0F, -0.5F, -3.5F, 1.0F, 12.0F, 9.0F);
-        wingLeft.setPos(-2.8F, 14.5F, -2.0F);
-        wingLeft.yRot = 0.25F;
+        // ---- wings ----
+        wingRight = new ModelRenderer(this, 0, 0);
+        wingRight.setPos(3.2F, -3.2F, -4.0F);
+        wristRight = buildWing(wingRight, 1);
+        body.addChild(wingRight);
 
-        tailBase = new ModelRenderer(this, 0, 0);
-        tailBase.addBox(-1.6F, -1.6F, 0.0F, 3.2F, 3.2F, 7.0F);
-        tailBase.setPos(0.0F, 16.5F, 5.0F);
-        tailBase.xRot = 0.35F;
+        wingLeft = new ModelRenderer(this, 0, 0);
+        wingLeft.setPos(-3.2F, -3.2F, -4.0F);
+        wristLeft = buildWing(wingLeft, -1);
+        body.addChild(wingLeft);
 
-        tailTip = new ModelRenderer(this, 0, 0);
-        tailTip.addBox(-1.0F, -1.0F, 0.0F, 2.0F, 2.0F, 6.0F);
-        tailTip.setPos(0.0F, 0.0F, 6.5F);
-        tailTip.xRot = 0.35F;
-        tailBase.addChild(tailTip);
+        // ---- tail: four chained segments curving slightly down then up ----
+        tail1 = new ModelRenderer(this, 0, 0);
+        tail1.addBox(-2.2F, -2.2F, 0.0F, 4.4F, 4.4F, 8.0F);
+        tail1.setPos(0.0F, 0.4F, 9.2F);
+        tail1.xRot = 0.16F;
+        body.addChild(tail1);
+        addPlate(tail1, 0.0F, -2.2F, 2.5F, 1.2F, 2.0F, 2.2F);
 
-        legFrontRight = new ModelRenderer(this, 0, 0);
-        legFrontRight.addBox(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F);
-        legFrontRight.setPos(2.2F, 18.5F, -3.5F);
+        tail2 = new ModelRenderer(this, 0, 0);
+        tail2.addBox(-1.7F, -1.7F, 0.0F, 3.4F, 3.4F, 8.0F);
+        tail2.setPos(0.0F, 0.0F, 7.5F);
+        tail2.xRot = 0.18F;
+        tail1.addChild(tail2);
+        addPlate(tail2, 0.0F, -1.7F, 3.0F, 1.0F, 1.7F, 2.0F);
 
-        legFrontLeft = new ModelRenderer(this, 0, 0);
-        legFrontLeft.addBox(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F);
-        legFrontLeft.setPos(-2.2F, 18.5F, -3.5F);
+        tail3 = new ModelRenderer(this, 0, 0);
+        tail3.addBox(-1.2F, -1.2F, 0.0F, 2.4F, 2.4F, 8.0F);
+        tail3.setPos(0.0F, 0.0F, 7.5F);
+        tail3.xRot = -0.22F;
+        tail2.addChild(tail3);
+        addPlate(tail3, 0.0F, -1.2F, 3.2F, 0.9F, 1.4F, 1.8F);
 
-        legBackRight = new ModelRenderer(this, 0, 0);
-        legBackRight.addBox(-1.2F, 0.0F, -1.2F, 2.4F, 6.0F, 2.4F);
-        legBackRight.setPos(2.2F, 18.5F, 3.5F);
+        tail4 = new ModelRenderer(this, 0, 0);
+        tail4.addBox(-0.75F, -0.75F, 0.0F, 1.5F, 1.5F, 7.0F);
+        tail4.setPos(0.0F, 0.0F, 7.5F);
+        tail4.xRot = -0.28F;
+        tail3.addChild(tail4);
 
-        legBackLeft = new ModelRenderer(this, 0, 0);
-        legBackLeft.addBox(-1.2F, 0.0F, -1.2F, 2.4F, 6.0F, 2.4F);
-        legBackLeft.setPos(-2.2F, 18.5F, 3.5F);
+        ModelRenderer tailSpade = new ModelRenderer(this, 0, 64);
+        tailSpade.addBox(-0.8F, -0.4F, 6.6F, 1.6F, 0.8F, 2.0F);
+        tail4.addChild(tailSpade);
+
+        // ---- legs ----
+        legFrontRight = buildLeg(-3.2F, 3.2F, -5.5F, 2.6F, 6.2F, 2.9F, 2.9F);
+        legFrontLeft = buildLeg(3.2F, 3.2F, -5.5F, 2.6F, 6.2F, 2.9F, 2.9F);
+        legBackRight = buildLeg(-3.4F, 3.3F, 4.8F, 3.2F, 6.4F, 3.4F, 3.4F);
+        legBackLeft = buildLeg(3.4F, 3.3F, 4.8F, 3.2F, 6.4F, 3.4F, 3.4F);
+    }
+
+    /**
+     * Builds one wing as a hierarchy: the root holds the upper arm bone, the wrist node holds
+     * the long leading finger and four fanned membrane panels with finger bones between them.
+     * sign = +1 for the right wing (+X), -1 for the left wing (-X); all boxes are written in
+     * the wing's local coordinates so the left wing is a true mirror image.
+     */
+    private ModelRenderer buildWing(ModelRenderer root, int sign) {
+        ModelRenderer arm = new ModelRenderer(this, 0, 0);
+        arm.addBox(sign > 0 ? 0.0F : -12.0F, -1.0F, -3.5F, 12.0F, 2.0F, 2.6F);
+        root.addChild(arm);
+
+        ModelRenderer wrist = new ModelRenderer(this, 0, 0);
+        wrist.setPos(sign * 12.0F, 0.0F, -2.2F);
+        root.addChild(wrist);
+
+        // Leading finger reaching out to the wing tip.
+        ModelRenderer finger1 = new ModelRenderer(this, 0, 0);
+        finger1.addBox(sign > 0 ? 0.0F : -20.0F, -0.8F, -0.9F, 20.0F, 1.6F, 1.8F);
+        finger1.zRot = sign * -0.12F;
+        wrist.addChild(finger1);
+
+        ModelRenderer wingClaw = new ModelRenderer(this, 0, 64);
+        wingClaw.addBox(-0.5F, -0.6F, -0.9F, 2.4F, 1.2F, 1.8F);
+        wingClaw.setPos(sign * 19.0F, 0.0F, 0.0F);
+        finger1.addChild(wingClaw);
+
+        // Fanned membrane panels with their supporting finger bones.
+        float[] angles = {0.08F, 0.42F, 0.82F};
+        float[] lengths = {18.0F, 15.0F, 11.0F};
+        float[] widths = {7.5F, 9.0F, 9.0F};
+        for (int i = 0; i < angles.length; i++) {
+            float len = lengths[i];
+            ModelRenderer panel = new ModelRenderer(this, 64, 0);
+            panel.addBox(sign > 0 ? 0.0F : -len, 0.2F, -0.6F, len, widths[i], 1.2F);
+            panel.zRot = sign * angles[i];
+            wrist.addChild(panel);
+
+            if (i > 0) {
+                ModelRenderer finger = new ModelRenderer(this, 0, 0);
+                finger.addBox(sign > 0 ? 0.0F : -len, -0.6F, -0.9F, len, 1.2F, 1.8F);
+                finger.zRot = sign * angles[i];
+                wrist.addChild(finger);
+            }
+        }
+
+        // Inner membrane triangle between the body side and the fan.
+        ModelRenderer inner = new ModelRenderer(this, 64, 0);
+        inner.addBox(sign > 0 ? 0.0F : -10.0F, 0.0F, -0.6F, 10.0F, 9.0F, 1.2F);
+        inner.setPos(sign * 2.5F, 1.2F, 0.4F);
+        inner.zRot = sign * 0.62F;
+        root.addChild(inner);
+
+        return wrist;
+    }
+
+    private void addPlate(ModelRenderer parent, float x, float y, float z, float w, float h, float d) {
+        ModelRenderer plate = new ModelRenderer(this, 0, 64);
+        plate.addBox(-w / 2.0F, -h, -d / 2.0F, w, h, d);
+        plate.setPos(x, y, z);
+        plate.xRot = -0.28F;
+        parent.addChild(plate);
+    }
+
+    /** Leg with a hip pivot (added to the body) and a foot with three claws as children. */
+    private ModelRenderer buildLeg(float x, float y, float z, float w, float h, float depth, float footLength) {
+        ModelRenderer leg = new ModelRenderer(this, 0, 0);
+        leg.addBox(-w / 2.0F, 0.0F, -depth / 2.0F, w, h, depth);
+        leg.setPos(x, y, z);
+        body.addChild(leg);
+
+        ModelRenderer foot = new ModelRenderer(this, 0, 0);
+        foot.addBox(-w / 2.0F - 0.2F, 0.0F, -footLength / 2.0F - 1.2F, w + 0.4F, 0.9F, footLength + 0.6F);
+        foot.setPos(0.0F, h - 0.3F, -1.0F);
+        leg.addChild(foot);
+
+        for (int c = -1; c <= 1; c++) {
+            ModelRenderer claw = new ModelRenderer(this, 0, 64);
+            claw.addBox(-0.4F, 0.0F, -0.9F, 0.8F, 0.8F, 1.2F);
+            claw.setPos(c * (w / 2.0F - 0.1F), 0.1F, -footLength / 2.0F - 1.5F);
+            foot.addChild(claw);
+        }
+        return leg;
     }
 
     @Override
     public void setupAnim(InfectedDragonEntity entity, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch) {
-        // Wings: slow idle breathing plus a stronger flap while airborne or running.
         boolean airborne = !entity.isOnGround();
-        float flapSpeed = airborne ? 0.9F : 0.16F;
-        float flapAmp = airborne ? 0.95F : 0.22F + limbSwingAmount * 0.3F;
+        boolean sitting = entity.isInSittingPose();
+
+        // ---- wings: idle breathing, full flap in the air, folded along the body when sitting ----
+        float flapSpeed = airborne ? 0.85F : 0.16F;
+        float flapAmp = airborne ? 0.85F : (sitting ? 0.05F : 0.12F + limbSwingAmount * 0.25F);
         float flap = MathHelper.cos(ageInTicks * flapSpeed) * flapAmp;
-        wingRight.zRot = -0.55F - flap;
-        wingLeft.zRot = 0.55F + flap;
+        float base = sitting ? 0.12F : 0.45F;
+        float sweep = sitting ? 0.95F : 0.28F;
+        float swayWing = MathHelper.cos(ageInTicks * 0.09F) * 0.04F;
+        wingRight.zRot = -(base + flap);
+        wingLeft.zRot = base + flap;
+        wingRight.yRot = -sweep + swayWing;
+        wingLeft.yRot = sweep - swayWing;
+        wristRight.zRot = 0.12F + flap * 0.35F;
+        wristLeft.zRot = -(0.12F + flap * 0.35F);
 
-        // Head and neck look where the entity looks.
-        neck.yRot = netHeadYaw * ((float) Math.PI / 180F) * 0.5F;
-        head.yRot = netHeadYaw * ((float) Math.PI / 180F) * 0.5F;
-        head.xRot = 0.45F + headPitch * ((float) Math.PI / 180F) * 0.6F;
+        // ---- head and neck follow the look direction ----
+        float yaw = netHeadYaw * ((float) Math.PI / 180F);
+        neck.yRot = yaw * 0.6F;
+        head.yRot = yaw * 0.4F;
+        neck.xRot = sitting ? -0.42F : -0.6F + MathHelper.cos(ageInTicks * 0.07F) * 0.03F;
+        head.xRot = (sitting ? 0.42F : 0.6F) + headPitch * ((float) Math.PI / 180F) * 0.65F;
 
-        // Tail sways gently; the tip curls opposite to the base.
-        float tailSway = MathHelper.cos(ageInTicks * 0.11F) * 0.18F;
-        tailBase.yRot = tailSway;
-        tailTip.yRot = tailSway * 1.6F;
-        tailBase.xRot = 0.35F + MathHelper.cos(ageInTicks * 0.08F) * 0.06F;
+        // Gentle jaw breathing and wing-claw fidgeting during flight.
+        jaw.xRot = 0.12F + MathHelper.sin(ageInTicks * 0.08F) * 0.04F + (airborne ? 0.12F : 0.0F);
 
-        // Walk cycle for all four legs.
-        legFrontRight.xRot = MathHelper.cos(limbSwing * 0.6662F) * 1.2F * limbSwingAmount;
-        legBackLeft.xRot = MathHelper.cos(limbSwing * 0.6662F) * 1.2F * limbSwingAmount;
-        legFrontLeft.xRot = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.2F * limbSwingAmount;
-        legBackRight.xRot = MathHelper.cos(limbSwing * 0.6662F + (float) Math.PI) * 1.2F * limbSwingAmount;
+        // ---- tail sway ----
+        float tailSway = MathHelper.cos(ageInTicks * 0.09F) * 0.16F;
+        tail1.yRot = tailSway * 0.5F;
+        tail2.yRot = tailSway * 0.8F;
+        tail3.yRot = tailSway * 1.1F;
+        tail4.yRot = tailSway * 1.4F;
+        float tailLift = airborne ? -0.2F : 0.0F;
+        tail1.xRot = 0.16F + tailLift + MathHelper.cos(ageInTicks * 0.07F) * 0.04F;
+        tail2.xRot = 0.18F + tailLift * 0.5F;
+        tail3.xRot = -0.22F - tailLift * 0.4F;
+        tail4.xRot = -0.28F - tailLift * 0.3F;
 
-        // Sitting pose: fold legs and tuck the wings a little.
-        if (entity.isInSittingPose()) {
-            legFrontRight.xRot = -0.9F;
-            legFrontLeft.xRot = -0.9F;
-            legBackRight.xRot = 0.9F;
-            legBackLeft.xRot = 0.9F;
-            body.y = 17.5F;
-            wingRight.zRot = -0.25F;
-            wingLeft.zRot = 0.25F;
+        // ---- legs ----
+        if (airborne) {
+            float dangle = MathHelper.cos(ageInTicks * 0.2F) * 0.12F;
+            legFrontRight.xRot = 0.35F + dangle;
+            legFrontLeft.xRot = 0.35F - dangle;
+            legBackRight.xRot = 0.45F - dangle;
+            legBackLeft.xRot = 0.45F + dangle;
+        } else if (sitting) {
+            legFrontRight.xRot = -0.55F;
+            legFrontLeft.xRot = -0.55F;
+            legBackRight.xRot = 0.75F;
+            legBackLeft.xRot = 0.75F;
         } else {
-            body.y = 16.0F;
+            float swing = MathHelper.cos(limbSwing * 0.6662F) * 1.1F * limbSwingAmount;
+            legFrontRight.xRot = swing;
+            legBackLeft.xRot = swing;
+            legFrontLeft.xRot = -swing;
+            legBackRight.xRot = -swing;
         }
-        tailBase.y = body.y + 0.5F;
+
+        // Lower the whole torso onto the haunches while sitting.
+        body.y = sitting ? 16.4F : 14.0F;
+        body.z = sitting ? 1.0F : 0.0F;
+        body.xRot = sitting ? -0.16F : 0.0F;
     }
 
     @Override
     public void renderToBuffer(MatrixStack matrixStack, IVertexBuilder buffer, int packedLight,
             int packedOverlay, float red, float green, float blue, float alpha) {
         body.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        wingRight.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        wingLeft.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        tailBase.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        legFrontRight.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        legFrontLeft.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        legBackRight.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
-        legBackLeft.render(matrixStack, buffer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 }
