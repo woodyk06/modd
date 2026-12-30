@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "adamantium:block/infected_birch_log_top",
+    "side": "adamantium:block/infected_birch_log"
+  }
+}

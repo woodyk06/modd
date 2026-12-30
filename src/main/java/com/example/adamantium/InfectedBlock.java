@@ -8,13 +8,11 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.FlowingFluidBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.state.IntegerProperty;
 import net.minecraft.state.StateContainer;
-import net.minecraft.state.properties.DoubleBlockHalf;
 import net.minecraft.util.Direction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -85,8 +83,8 @@ public class InfectedBlock extends Block {
     @Override
     public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         int stage = state.getValue(STAGE);
-        // Healthy grass left standing on infected soil is gradually corrupted as well.
-        replaceHealthyGrassAbove(world, pos);
+        // Healthy grass and trees left standing on infected soil are gradually corrupted as well.
+        InfectedTrees.afterInfected(world, pos, random);
         // Higher stages call infected monsters more often; the spawner itself enforces a stage-scaled cap.
         if (stage > 0) {
             int spawnChance = stage == 1 ? 30 : stage == 2 ? 15 : 8;
@@ -125,26 +123,17 @@ public class InfectedBlock extends Block {
         Direction dir = dirs[random.nextInt(dirs.length)];
         BlockPos target = pos.relative(dir);
         BlockState targetState = world.getBlockState(target);
+        // Logs, bark, leaves and saplings turn into their infected variants as a whole tree.
+        if (InfectedTrees.isInfectableWood(targetState)) {
+            InfectedTrees.infectTree(world, target, random);
+            return;
+        }
         Block replaced = replacedBlock(targetState.getBlock());
         if (replaced == null) return;
         world.setBlock(target, replaced.defaultBlockState()
                 .setValue(STAGE, Math.max(0, stage - (random.nextBoolean() ? 1 : 0))), 2);
-        // Grass growing on the freshly infected block should not stay healthy either.
-        replaceHealthyGrassAbove(world, target);
-    }
-
-    private static void replaceHealthyGrassAbove(World world, BlockPos pos) {
-        BlockPos plantPos = pos.above();
-        BlockState plantState = world.getBlockState(plantPos);
-        Block plant = plantState.getBlock();
-        if (plant == Blocks.GRASS || plant == Blocks.FERN) {
-            world.setBlock(plantPos, AdamantiumMod.INFECTED_GRASS.get().defaultBlockState(), 2);
-        } else if (plant == Blocks.TALL_GRASS || plant == Blocks.LARGE_FERN) {
-            if (plantState.getValue(DoublePlantBlock.HALF) == DoubleBlockHalf.LOWER) {
-                world.setBlock(plantPos.above(), Blocks.AIR.defaultBlockState(), 2);
-                world.setBlock(plantPos, AdamantiumMod.INFECTED_GRASS.get().defaultBlockState(), 2);
-            }
-        }
+        // Grass and trees growing on the freshly infected block should not stay healthy either.
+        InfectedTrees.afterInfected(world, target, random);
     }
 
     private static Block replacedBlock(Block block) {

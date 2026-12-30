@@ -12,8 +12,10 @@ import net.minecraft.world.IBlockReader;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 
-/** Corrupted grass that only survives on infected blocks and never turns into healthy double grass. */
+/** Corrupted grass that only survives on infected blocks, never yields itself and rarely drops an infected sapling. */
 public class InfectedGrassBlock extends TallGrassBlock {
+    private static final Random DROP_RANDOM = new Random();
+
     public InfectedGrassBlock(Properties properties) {
         super(properties);
     }
@@ -40,7 +42,10 @@ public class InfectedGrassBlock extends TallGrassBlock {
     @Override
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
         List<ItemStack> drops = new ArrayList<>();
-        drops.add(new ItemStack(this));
+        // The grass itself cannot be harvested; only a rare sapling survives the corruption.
+        if (DROP_RANDOM.nextFloat() < 0.08F) {
+            drops.add(new ItemStack(AdamantiumMod.INFECTED_SAPLING_ITEM.get()));
+        }
         return drops;
     }
 }

@@ -25,7 +25,8 @@ public class InfectionCoreBlock extends Block {
     public List<ItemStack> getDrops(BlockState state, LootContext.Builder builder) {
         List<ItemStack> drops = new ArrayList<>();
         drops.add(new ItemStack(this));
-        drops.add(new ItemStack(AdamantiumMod.DARK_ADAMANTIUM_SHARD.get(), 3 + DROP_RANDOM.nextInt(3)));
+        // Dark shards are exclusive to infected ore, so the core yields energy growths and dust instead.
+        drops.add(new ItemStack(AdamantiumMod.ENERGY_GROWTH_ITEM.get(), 2 + DROP_RANDOM.nextInt(3)));
         if (DROP_RANDOM.nextFloat() < 0.5F) {
             drops.add(new ItemStack(AdamantiumMod.INFECTED_DUST.get(), 2 + DROP_RANDOM.nextInt(3)));
         }

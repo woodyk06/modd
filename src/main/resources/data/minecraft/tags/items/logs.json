@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "adamantium:infected_oak_log",
+    "adamantium:infected_oak_wood",
+    "adamantium:infected_spruce_log",
+    "adamantium:infected_spruce_wood",
+    "adamantium:infected_birch_log",
+    "adamantium:infected_birch_wood",
+    "adamantium:infected_jungle_log",
+    "adamantium:infected_jungle_wood",
+    "adamantium:infected_acacia_log",
+    "adamantium:infected_acacia_wood",
+    "adamantium:infected_dark_oak_log",
+    "adamantium:infected_dark_oak_wood",
+    "adamantium:infected_crimson_log",
+    "adamantium:infected_crimson_wood",
+    "adamantium:infected_warped_log",
+    "adamantium:infected_warped_wood"
+  ]
+}

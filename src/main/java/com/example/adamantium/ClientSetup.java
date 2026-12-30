@@ -41,6 +41,12 @@ public class ClientSetup {
         // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(GolemRegistry.CRYSTAL.get(), RenderType.cutout()));
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_GRASS.get(), RenderType.cutout()));
+        event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_SAPLING.get(), RenderType.cutout()));
+        for (InfectedWoodRegistry.WoodSet set : InfectedWoodRegistry.sets()) {
+            if (set.leaves != null) {
+                event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(set.leaves.get(), RenderType.cutoutMipped()));
+            }
+        }
         RenderingRegistry.registerEntityRenderingHandler(Demon.TYPE.get(), DemonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.BEETLE.get(),
                 manager -> new CreatureRenderer<>(manager, "armored_beetle", false));
