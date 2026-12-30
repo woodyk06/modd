@@ -6,23 +6,11 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "adamantium:dark_adamantium_shard",
+          "name": "adamantium:dark_ingot",
           "functions": [
             {
               "function": "minecraft:set_count",
-              "count": {
-                "min": 2.0,
-                "max": 4.0,
-                "type": "minecraft:uniform"
-              }
-            },
-            {
-              "function": "minecraft:apply_bonus",
-              "enchantment": "minecraft:fortune",
-              "formula": "minecraft:uniform_bonus_count",
-              "parameters": {
-                "bonusMultiplier": 1
-              }
+              "count": 1
             },
             {
               "function": "minecraft:explosion_decay"

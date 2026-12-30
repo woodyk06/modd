@@ -107,6 +107,8 @@ public class AdamantiumMod {
 
     public static final RegistryObject<Item> DARK_ADAMANTIUM_SHARD = ITEMS.register("dark_adamantium_shard",
             () -> new Item(new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> DARK_INGOT = ITEMS.register("dark_ingot",
+            () -> new Item(new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> INFECTED_DUST = ITEMS.register("infected_dust",
             () -> new Item(new Item.Properties().tab(TAB)));
 
