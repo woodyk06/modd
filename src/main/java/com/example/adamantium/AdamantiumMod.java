@@ -253,11 +253,12 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(32).squared().chance(2);
 
+        // by far the rarest ore: one tiny vein in every eighth chunk, deep down
         private static final ConfiguredFeature<?, ?> DARK_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
-                        DARK_ORE.get().defaultBlockState(), 3))
-                        .range(24).squared().count(3);
+                        DARK_ORE.get().defaultBlockState(), 2))
+                        .range(16).squared().chance(8);
 
         private static final ConfiguredFeature<?, ?> INFECTED_SURFACE_FEATURE =
                 INFECTED_SURFACE.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
