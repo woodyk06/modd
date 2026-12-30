@@ -50,6 +50,9 @@ public class InfectedDragonEntity extends TameableEntity {
 
     private static final DataParameter<Integer> DATA_STAGE =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
+    /** Synced flight state: client-side onGround is unreliable for non-player mobs. */
+    private static final DataParameter<Boolean> DATA_FLYING =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
 
     private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(
             Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -84,6 +87,11 @@ public class InfectedDragonEntity extends TameableEntity {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(DATA_STAGE, 0);
+        entityData.define(DATA_FLYING, false);
+    }
+
+    public boolean isFlying() {
+        return entityData.get(DATA_FLYING);
     }
 
     @Override
@@ -204,6 +212,12 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (!level.isClientSide) {
+            boolean flying = !isOnGround() && !isPassenger();
+            if (entityData.get(DATA_FLYING) != flying) {
+                entityData.set(DATA_FLYING, flying);
+            }
+        }
         if (level.isClientSide) {
             // A tiny wisp of violet breath curling from the snout while the dragon is awake.
             if (tickCount % 12 == 0 && !isInSittingPose() && random.nextFloat() < 0.35F) {

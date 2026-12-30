@@ -59,10 +59,9 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private static final float[] FINGER_YAW = {0.0F, 1.885F, 1.676F, 1.326F, 0.908F, 0.489F, 0.140F};
     private static final float[] FINGER_LEN = {9.95F, 15.5F, 19.5F, 21.5F, 20.0F, 16.5F, 11.5F};
     private static final float SIT_EFAC = 0.93F;
-    /** Flight: fan nearly flat, swept from the leading edge out forward to the trailing edge back. */
-    private static final float[] FLY_ELEV = {0.05F, 0.0F, -0.03F, -0.04F, -0.02F, 0.02F, 0.06F};
-    private static final float FLY_PHI0 = 1.52F;
-    private static final float FLY_DPHI = 0.235F;
+    /** Flight: the same fan flattened almost horizontally and spread to the side, flapping as a whole. */
+    private static final float[] FLY_ELEV = {0.02F, 0.06F, 0.10F, 0.12F, 0.10F, 0.05F, 0.0F};
+    private static final float[] FLY_YAW = {1.42F, 1.885F, 1.676F, 1.326F, 0.908F, 0.489F, 0.140F};
     /** Panel geometry (chord across the gap, length along the bisector) for ground and flight. */
     private static final float[] GROUND_PANEL_CHORD = new float[6];
     private static final float[] GROUND_PANEL_LEN = new float[6];
@@ -85,8 +84,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             GROUND_PANEL_CHORD[i] = gap * g0;
             GROUND_PANEL_LEN[i] = g0 * MathHelper.sqrt(Math.max(0.0F, 1.0F - gap * gap * 0.25F));
             float f0 = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.95F;
-            float fgap = panelGap(FLY_ELEV[i], FLY_PHI0 - i * FLY_DPHI,
-                    FLY_ELEV[i + 1], FLY_PHI0 - (i + 1) * FLY_DPHI);
+            float fgap = panelGap(FLY_ELEV[i], FLY_YAW[i], FLY_ELEV[i + 1], FLY_YAW[i + 1]);
             FLY_PANEL_CHORD[i] = fgap * f0;
             FLY_PANEL_LEN[i] = f0 * MathHelper.sqrt(Math.max(0.0F, 1.0F - fgap * fgap * 0.25F));
         }
@@ -525,7 +523,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     @Override
     public void setupAnim(InfectedDragonEntity entity, float limbSwing, float limbSwingAmount,
             float ageInTicks, float netHeadYaw, float headPitch) {
-        boolean airborne = !entity.isOnGround();
+        boolean airborne = entity.isFlying();
         boolean sitting = entity.isInSittingPose();
         float amp = MathHelper.clamp(limbSwingAmount, 0.0F, 1.0F);
         float walkPhase = limbSwing * 0.6662F;
@@ -553,7 +551,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             if (airborne) {
                 for (int i = 0; i < FINGER_LEN.length; i++) {
                     fanElev[i] = FLY_ELEV[i] + flapElev;
-                    fanYaw[i] = FLY_PHI0 - i * FLY_DPHI;
+                    fanYaw[i] = FLY_YAW[i];
                 }
             } else {
                 for (int i = 1; i < FINGER_LEN.length; i++) {
@@ -584,7 +582,8 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             for (int i = 0; i < FINGER_LEN.length; i++) {
                 fingers[i].setPos(hx, hy, hz);
                 fingers[i].xRot = fanElev[i];
-                fingers[i].yRot = i == 0 ? fanYaw[0] : side * fanYaw[i];
+                // Grounded support finger yaw is already computed with the side sign included.
+                fingers[i].yRot = (!airborne && i == 0) ? fanYaw[0] : side * fanYaw[i];
                 fingers[i].zRot = 0.0F;
             }
 
@@ -597,12 +596,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             if (airborne) {
                 for (int i = 0; i < 6; i++) {
                     posePanel(flat[i], side, hx, hy, hz,
-                            FLY_ELEV[i] + flapElev, FLY_PHI0 - i * FLY_DPHI,
-                            FLY_ELEV[i + 1] + flapElev, FLY_PHI0 - (i + 1) * FLY_DPHI);
+                            fanElev[i], fanYaw[i], fanElev[i + 1], fanYaw[i + 1]);
                 }
             } else {
                 for (int i = 0; i < 6; i++) {
-                    // posePanel expects right-wing yaw convention, mirrored by 'side' internally.
                     float p0 = i == 0 ? fanYaw[0] * side : fanYaw[i];
                     posePanel(ground[i], side, hx, hy, hz, fanElev[i], p0, fanElev[i + 1], fanYaw[i + 1]);
                 }
