@@ -50,16 +50,16 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
      * between them, hanging from the bend at the elbow down along the flank to the ground and
      * sweeping back towards the tail base.
      */
-    private static final float ARM1 = 5.71F;  // shoulder -> elbow ("middle" bend)
-    private static final float ARM2 = 16.92F; // elbow -> wrist
-    private static final float SHOULDER_X = 3.0F;
-    private static final float SHOULDER_Y = -3.0F;
+    private static final float ARM1 = 11.23F; // shoulder -> elbow (peak of the raised wing)
+    private static final float ARM2 = 22.34F; // elbow -> wrist (planted on the ground)
+    private static final float SHOULDER_X = 3.2F;
+    private static final float SHOULDER_Y = -3.3F;
     private static final float SHOULDER_Z = -2.5F;
 
-    /** Fan finger elevation (negative = hanging down) and sideways yaw, plus length. */
-    private static final float[] FINGER_ELEV = {-1.29F, -1.10F, -0.85F, -0.60F, -0.35F, -0.10F};
-    private static final float[] FINGER_YAW = {0.60F, 0.55F, 0.42F, 0.30F, 0.18F, 0.08F};
-    private static final float[] FINGER_LEN = {16.9F, 19.0F, 19.5F, 18.0F, 15.0F, 10.5F};
+    /** Fan finger elevation (negative = swept down), sideways yaw from +Z towards +X, plus length. */
+    private static final float[] FINGER_ELEV = {-1.42F, -1.32F, -1.18F, -1.00F, -0.78F, -0.50F};
+    private static final float[] FINGER_YAW = {1.42F, 1.24F, 1.04F, 0.84F, 0.64F, 0.42F};
+    private static final float[] FINGER_LEN = {22.5F, 24.5F, 25.5F, 25.0F, 21.5F, 16.0F};
     /** Flight: fingers lie flat in the horizontal plane, spread by yaw from leading edge back. */
     private static final float FLY_PHI0 = 1.18F;
     private static final float FLY_DPHI = 0.17F;
@@ -84,10 +84,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private ModelRenderer[] fanPanelsLeft;
 
     /** Right-wing arm pose constants; the left wing mirrors them (negated yRot / zRot). */
-    private static final float[] WALK_ROOT = {0.830F, 0.675F};
-    private static final float[] WALK_ELBOW = {-2.142F, -0.024F, 0.027F};
-    private static final float[] SIT_ROOT = {0.830F, 0.675F};
-    private static final float[] SIT_ELBOW = {-2.142F, -0.024F, 0.027F};
+    private static final float[] WALK_ROOT = {1.043F, 1.012F};
+    private static final float[] WALK_ELBOW = {-2.570F, 0.270F, -0.495F};
+    private static final float[] SIT_ROOT = {1.043F, 1.012F};
+    private static final float[] SIT_ELBOW = {-2.570F, 0.270F, -0.495F};
     private static final float[] FLY_ROOT = {0.0F, 1.571F};
     private static final float[] FLY_ELBOW = {-0.046F, -0.390F, 0.033F};
     /** Orientation of the white walking claw pointing forward along the ground. */
