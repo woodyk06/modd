@@ -225,55 +225,59 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     }
 
     /**
-     * Builds one wing as a hierarchy: the root holds the upper arm bone, the wrist node holds
-     * the long leading finger and four fanned membrane panels with finger bones between them.
-     * sign = +1 for the right wing (+X), -1 for the left wing (-X); all boxes are written in
-     * the wing's local coordinates so the left wing is a true mirror image.
+     * Builds one wing lying in the horizontal plane (like a bat or Ice and Fire dragon at rest):
+     * the root holds the upper arm bone going straight out sideways, the wrist node holds the
+     * long leading finger and a flat fan of membrane panels that sweep backwards around the Y
+     * axis, each with its own finger bone. sign = +1 for the right wing (+X), -1 for the left
+     * wing (-X); boxes are written in local coordinates so the left wing is a true mirror.
      */
     private ModelRenderer buildWing(ModelRenderer root, int sign) {
         ModelRenderer arm = new ModelRenderer(this, 0, 0);
-        arm.addBox(sign > 0 ? 0.0F : -12.0F, -1.0F, -3.5F, 12.0F, 2.0F, 2.6F);
+        arm.addBox(sign > 0 ? 0.0F : -11.0F, -0.9F, -1.4F, 11.0F, 1.8F, 2.8F);
         root.addChild(arm);
 
         ModelRenderer wrist = new ModelRenderer(this, 0, 0);
-        wrist.setPos(sign * 12.0F, 0.0F, -2.2F);
+        wrist.setPos(sign * 10.5F, 0.0F, 0.0F);
         root.addChild(wrist);
 
-        // Leading finger reaching out to the wing tip.
+        // Leading finger: almost straight out from the wrist, only slightly forward.
         ModelRenderer finger1 = new ModelRenderer(this, 0, 0);
-        finger1.addBox(sign > 0 ? 0.0F : -20.0F, -0.8F, -0.9F, 20.0F, 1.6F, 1.8F);
-        finger1.zRot = sign * -0.12F;
+        finger1.addBox(sign > 0 ? 0.0F : -21.0F, -0.7F, -0.9F, 21.0F, 1.4F, 1.8F);
+        finger1.yRot = -sign * -0.10F;
         wrist.addChild(finger1);
 
         ModelRenderer wingClaw = new ModelRenderer(this, 0, 64);
-        wingClaw.addBox(-0.5F, -0.6F, -0.9F, 2.4F, 1.2F, 1.8F);
-        wingClaw.setPos(sign * 19.0F, 0.0F, 0.0F);
+        wingClaw.addBox(sign > 0 ? 0.0F : -2.6F, -0.6F, -0.9F, 2.6F, 1.2F, 1.8F);
+        wingClaw.setPos(sign * 19.6F, 0.0F, 0.0F);
         finger1.addChild(wingClaw);
 
-        // Fanned membrane panels with their supporting finger bones.
-        float[] angles = {0.08F, 0.42F, 0.82F};
-        float[] lengths = {18.0F, 15.0F, 11.0F};
-        float[] widths = {7.5F, 9.0F, 9.0F};
+        // Flat membrane fan: panels and finger bones sweep back in the horizontal plane.
+        float[] angles = {0.14F, 0.40F, 0.74F, 1.10F};
+        float[] lengths = {19.0F, 16.5F, 13.5F, 10.5F};
+        float[] widths = {8.0F, 9.5F, 9.5F, 8.5F};
         for (int i = 0; i < angles.length; i++) {
             float len = lengths[i];
             ModelRenderer panel = new ModelRenderer(this, 64, 0);
-            panel.addBox(sign > 0 ? 0.0F : -len, 0.2F, -0.6F, len, widths[i], 1.2F);
-            panel.zRot = sign * angles[i];
+            panel.addBox(sign > 0 ? 0.0F : -len, 0.05F * i, -0.5F, len, 0.8F, widths[i]);
+            panel.yRot = -sign * angles[i];
             wrist.addChild(panel);
 
-            if (i > 0) {
-                ModelRenderer finger = new ModelRenderer(this, 0, 0);
-                finger.addBox(sign > 0 ? 0.0F : -len, -0.6F, -0.9F, len, 1.2F, 1.8F);
-                finger.zRot = sign * angles[i];
-                wrist.addChild(finger);
-            }
+            ModelRenderer finger = new ModelRenderer(this, 0, 0);
+            finger.addBox(sign > 0 ? 0.0F : -len, -0.9F + 0.05F * i, -0.8F, len, 0.9F, 1.6F);
+            finger.yRot = -sign * angles[i];
+            wrist.addChild(finger);
         }
+        // Short trailing finger closing the back edge of the fan.
+        ModelRenderer finger5 = new ModelRenderer(this, 0, 0);
+        finger5.addBox(sign > 0 ? 0.0F : -7.5F, -0.75F, -0.8F, 7.5F, 0.9F, 1.6F);
+        finger5.yRot = -sign * 1.42F;
+        wrist.addChild(finger5);
 
-        // Inner membrane triangle between the body side and the fan.
+        // Inner membrane panel stretching from the body flank towards the fan.
         ModelRenderer inner = new ModelRenderer(this, 64, 0);
-        inner.addBox(sign > 0 ? 0.0F : -10.0F, 0.0F, -0.6F, 10.0F, 9.0F, 1.2F);
-        inner.setPos(sign * 2.5F, 1.2F, 0.4F);
-        inner.zRot = sign * 0.62F;
+        inner.addBox(sign > 0 ? 0.0F : -11.0F, -0.9F, -0.5F, 11.0F, 0.8F, 10.0F);
+        inner.setPos(sign * 1.0F, 1.4F, 0.4F);
+        inner.yRot = -sign * 0.62F;
         root.addChild(inner);
 
         return wrist;
@@ -314,19 +318,21 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         boolean airborne = !entity.isOnGround();
         boolean sitting = entity.isInSittingPose();
 
-        // ---- wings: idle breathing, full flap in the air, folded along the body when sitting ----
+        // ---- wings: horizontal spread, gentle dihedral breathing, full flap in the air,
+        //      swept back and lowered along the flanks when sitting ----
         float flapSpeed = airborne ? 0.85F : 0.16F;
-        float flapAmp = airborne ? 0.85F : (sitting ? 0.05F : 0.12F + limbSwingAmount * 0.25F);
+        float flapAmp = airborne ? 0.45F : (sitting ? 0.03F : 0.06F + limbSwingAmount * 0.10F);
         float flap = MathHelper.cos(ageInTicks * flapSpeed) * flapAmp;
-        float base = sitting ? 0.12F : 0.45F;
-        float sweep = sitting ? 0.95F : 0.28F;
+        float base = sitting ? -0.55F : (airborne ? 0.10F : 0.16F);
+        float sweep = sitting ? 1.15F : (airborne ? 0.05F : 0.18F);
+        float fold = sitting ? 0.35F : 0.0F;
         float swayWing = MathHelper.cos(ageInTicks * 0.09F) * 0.04F;
         wingRight.zRot = -(base + flap);
         wingLeft.zRot = base + flap;
         wingRight.yRot = -sweep + swayWing;
         wingLeft.yRot = sweep - swayWing;
-        wristRight.zRot = 0.12F + flap * 0.35F;
-        wristLeft.zRot = -(0.12F + flap * 0.35F);
+        wristRight.yRot = -fold;
+        wristLeft.yRot = fold;
 
         // ---- head and neck follow the look direction ----
         float yaw = netHeadYaw * ((float) Math.PI / 180F);
