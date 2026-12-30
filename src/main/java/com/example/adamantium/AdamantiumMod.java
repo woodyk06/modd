@@ -12,6 +12,7 @@ import net.minecraft.world.gen.GenerationStage;
 import net.minecraft.world.gen.feature.ConfiguredFeature;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.OreFeatureConfig;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.common.ToolType;
 import net.minecraftforge.event.world.BiomeLoadingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -96,6 +97,65 @@ public class AdamantiumMod {
             () -> new Item(new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> INFECTED_DUST = ITEMS.register("infected_dust",
             () -> new Item(new Item.Properties().tab(TAB)));
+
+    // spawn eggs for infected mobs
+    public static final RegistryObject<Item> INFECTED_ZOMBIE_SPAWN_EGG = ITEMS.register("infected_zombie_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_ZOMBIE.get(),
+                    0x2A1638, 0x4C8A3A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_SKELETON_SPAWN_EGG = ITEMS.register("infected_skeleton_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_SKELETON.get(),
+                    0x2A1638, 0xB9B39F, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_CREEPER_SPAWN_EGG = ITEMS.register("infected_creeper_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_CREEPER.get(),
+                    0x2A1638, 0x4FA34F, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_SPIDER_SPAWN_EGG = ITEMS.register("infected_spider_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_SPIDER.get(),
+                    0x2A1638, 0x5A2E6B, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_HUSK_SPAWN_EGG = ITEMS.register("infected_husk_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_HUSK.get(),
+                    0x2A1638, 0x8C7B52, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_DROWNED_SPAWN_EGG = ITEMS.register("infected_drowned_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_DROWNED.get(),
+                    0x2A1638, 0x2E7F82, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_STRAY_SPAWN_EGG = ITEMS.register("infected_stray_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_STRAY.get(),
+                    0x2A1638, 0x7FA6B8, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_WITHER_SKELETON_SPAWN_EGG = ITEMS.register("infected_wither_skeleton_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_WITHER_SKELETON.get(),
+                    0x2A1638, 0x7A3F9A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_PILLAGER_SPAWN_EGG = ITEMS.register("infected_pillager_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_PILLAGER.get(),
+                    0x2A1638, 0x5E6E8C, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_VINDICATOR_SPAWN_EGG = ITEMS.register("infected_vindicator_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_VINDICATOR.get(),
+                    0x2A1638, 0x6E7F9E, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_EVOKER_SPAWN_EGG = ITEMS.register("infected_evoker_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_EVOKER.get(),
+                    0x2A1638, 0x8A5AA8, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_WITCH_SPAWN_EGG = ITEMS.register("infected_witch_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_WITCH.get(),
+                    0x2A1638, 0x6B3F8A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_RAVAGER_SPAWN_EGG = ITEMS.register("infected_ravager_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_RAVAGER.get(),
+                    0x2A1638, 0x8C4F4F, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_SLIME_SPAWN_EGG = ITEMS.register("infected_slime_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_SLIME.get(),
+                    0x2A1638, 0x5FBF3F, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_ENDERMAN_SPAWN_EGG = ITEMS.register("infected_enderman_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_ENDERMAN.get(),
+                    0x2A1638, 0x8A4FD0, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_COW_SPAWN_EGG = ITEMS.register("infected_cow_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_COW.get(),
+                    0x2A1638, 0x7B5A4A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_PIG_SPAWN_EGG = ITEMS.register("infected_pig_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_PIG.get(),
+                    0x2A1638, 0x9A6A7A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_SHEEP_SPAWN_EGG = ITEMS.register("infected_sheep_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_SHEEP.get(),
+                    0x2A1638, 0xA89A8A, new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_CHICKEN_SPAWN_EGG = ITEMS.register("infected_chicken_spawn_egg",
+            () -> new ForgeSpawnEggItem(() -> com.example.adamantium.infection.InfectionRegistry.INFECTED_CHICKEN.get(),
+                    0x2A1638, 0xB8A65A, new Item.Properties().tab(TAB)));
 
     public static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(ForgeRegistries.FEATURES, MOD_ID);

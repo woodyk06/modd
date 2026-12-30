@@ -4,6 +4,7 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.monster.CreeperEntity;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 public class InfectedCreeperEntity extends CreeperEntity implements InfectedMob {
@@ -19,6 +20,11 @@ public class InfectedCreeperEntity extends CreeperEntity implements InfectedMob 
                 .add(Attributes.ARMOR, 3.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.28D)
                 .add(Attributes.FOLLOW_RANGE, 40.0D);
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return EntityType.CREEPER.getDefaultLootTable();
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.monster.ZombieEntity;
 import net.minecraft.nbt.CompoundNBT;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.IServerWorld;
 import net.minecraft.world.World;
@@ -34,6 +35,11 @@ public class InfectedZombieEntity extends ZombieEntity implements InfectedMob {
         this.setBaby(false);
         this.setCanBreakDoors(true);
         return result;
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return EntityType.ZOMBIE.getDefaultLootTable();
     }
 
     @Override

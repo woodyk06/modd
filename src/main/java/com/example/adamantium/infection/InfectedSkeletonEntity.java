@@ -7,6 +7,7 @@ import net.minecraft.entity.monster.AbstractSkeletonEntity;
 import net.minecraft.entity.monster.SkeletonEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 public class InfectedSkeletonEntity extends SkeletonEntity implements InfectedMob {
@@ -29,6 +30,11 @@ public class InfectedSkeletonEntity extends SkeletonEntity implements InfectedMo
         AbstractArrowEntity arrow = super.getArrow(stack, velocity);
         arrow.setBaseDamage(arrow.getBaseDamage() + 2.0D);
         return arrow;
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return EntityType.SKELETON.getDefaultLootTable();
     }
 
     @Override

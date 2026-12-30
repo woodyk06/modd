@@ -8,6 +8,7 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.monster.SpiderEntity;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 
 public class InfectedSpiderEntity extends SpiderEntity implements InfectedMob {
@@ -32,6 +33,11 @@ public class InfectedSpiderEntity extends SpiderEntity implements InfectedMob {
             ((LivingEntity) target).addEffect(new EffectInstance(Effects.POISON, 100, 0));
         }
         return hurt;
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return EntityType.SPIDER.getDefaultLootTable();
     }
 
     @Override

@@ -1,0 +1,22 @@
+package com.example.adamantium.infection;
+
+import com.example.adamantium.AdamantiumMod;
+import net.minecraft.client.renderer.entity.EntityRendererManager;
+import net.minecraft.client.renderer.entity.SheepRenderer;
+import net.minecraft.util.ResourceLocation;
+import net.minecraft.entity.passive.SheepEntity;
+
+public class InfectedSheepRenderer extends SheepRenderer {
+    private static final ResourceLocation TEXTURE =
+            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/entity/infected_sheep.png");
+
+    public InfectedSheepRenderer(EntityRendererManager manager) {
+        super(manager);
+        this.addLayer(new InfectedCrystalLayer<>(this, 0.55F, 0.95F));
+    }
+
+    @Override
+    public ResourceLocation getTextureLocation(SheepEntity entity) {
+        return TEXTURE;
+    }
+}

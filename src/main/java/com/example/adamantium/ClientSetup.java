@@ -19,6 +19,21 @@ import com.example.adamantium.infection.InfectedCreeperRenderer;
 import com.example.adamantium.infection.InfectedSkeletonRenderer;
 import com.example.adamantium.infection.InfectedSpiderRenderer;
 import com.example.adamantium.infection.InfectedZombieRenderer;
+import com.example.adamantium.infection.InfectedHuskRenderer;
+import com.example.adamantium.infection.InfectedDrownedRenderer;
+import com.example.adamantium.infection.InfectedStrayRenderer;
+import com.example.adamantium.infection.InfectedWitherSkeletonRenderer;
+import com.example.adamantium.infection.InfectedPillagerRenderer;
+import com.example.adamantium.infection.InfectedVindicatorRenderer;
+import com.example.adamantium.infection.InfectedEvokerRenderer;
+import com.example.adamantium.infection.InfectedWitchRenderer;
+import com.example.adamantium.infection.InfectedRavagerRenderer;
+import com.example.adamantium.infection.InfectedSlimeRenderer;
+import com.example.adamantium.infection.InfectedEndermanRenderer;
+import com.example.adamantium.infection.InfectedCowRenderer;
+import com.example.adamantium.infection.InfectedPigRenderer;
+import com.example.adamantium.infection.InfectedSheepRenderer;
+import com.example.adamantium.infection.InfectedChickenRenderer;
 import com.example.adamantium.path.BowClient;
 import net.minecraft.client.gui.ScreenManager;
 import net.minecraft.client.renderer.RenderType;
@@ -73,5 +88,35 @@ public class ClientSetup {
                 InfectedCreeperRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_SPIDER.get(),
                 InfectedSpiderRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_HUSK.get(),
+                InfectedHuskRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_DROWNED.get(),
+                InfectedDrownedRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_STRAY.get(),
+                InfectedStrayRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_WITHER_SKELETON.get(),
+                InfectedWitherSkeletonRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_PILLAGER.get(),
+                InfectedPillagerRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_VINDICATOR.get(),
+                InfectedVindicatorRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_EVOKER.get(),
+                InfectedEvokerRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_WITCH.get(),
+                InfectedWitchRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_RAVAGER.get(),
+                InfectedRavagerRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_SLIME.get(),
+                InfectedSlimeRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_ENDERMAN.get(),
+                InfectedEndermanRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_COW.get(),
+                InfectedCowRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_PIG.get(),
+                InfectedPigRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_SHEEP.get(),
+                InfectedSheepRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_CHICKEN.get(),
+                InfectedChickenRenderer::new);
     }
 }
