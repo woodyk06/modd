@@ -44,37 +44,59 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ModelRenderer legBackLeft;
 
     /**
-     * Wing kinematics (Ice and Fire style): the wing leaves the shoulder on top of the back, is
-     * bent at the middle elbow and its wrist ends in a claw that rests on the ground and is used
-     * as a front paw when walking. The folded membrane is a fan of long finger bones with panels
-     * between them, hanging from the bend at the elbow down along the flank to the ground and
-     * sweeping back towards the tail base.
+     * Wing kinematics (Ice and Fire style): the wing leaves the shoulder on top of the back, bends
+     * at the middle elbow out to the side, and its forearm runs down to the wrist whose claw rests
+     * on the ground and is used as a front paw when walking. From the elbow bend a fan of finger
+     * bones spreads out horizontally to the side and back like an open wing; thin membrane panels
+     * fill the gaps between neighbouring fingers.
      */
-    private static final float ARM1 = 15.36F; // shoulder -> elbow (peak of the raised wing)
-    private static final float ARM2 = 24.39F; // elbow -> wrist (planted on the ground)
+    private static final float ARM1 = 5.48F;  // shoulder -> elbow (bend out to the side)
+    private static final float ARM2 = 15.41F; // elbow -> wrist (planted on the ground as support)
     private static final float SHOULDER_X = 3.2F;
     private static final float SHOULDER_Y = -3.5F;
     private static final float SHOULDER_Z = -2.5F;
 
-    /** Fan finger elevation (negative = swept down), sideways yaw from +Z towards +X, plus length. */
-    private static final float[] FINGER_ELEV = {-1.42F, -1.30F, -1.12F, -0.90F, -0.62F, -0.30F};
-    private static final float[] FINGER_YAW = {1.25F, 1.12F, 0.95F, 0.78F, 0.58F, 0.36F};
-    private static final float[] FINGER_LEN = {24.5F, 27.5F, 29.5F, 29.5F, 26.5F, 20.0F};
+    /** Fan finger elevation (negative = dipped down), sideways yaw from +Z towards +X, plus length. */
+    private static final float[] FINGER_ELEV = {-0.22F, -0.08F, 0.04F, 0.12F, 0.18F, 0.24F};
+    private static final float[] FINGER_YAW = {1.65F, 1.38F, 1.10F, 0.82F, 0.56F, 0.30F};
+    private static final float[] FINGER_LEN = {14.0F, 16.0F, 16.5F, 15.5F, 12.5F, 8.5F};
     /** Flight: fingers lie flat in the horizontal plane, spread by yaw from leading edge back. */
     private static final float FLY_PHI0 = 1.18F;
     private static final float FLY_DPHI = 0.17F;
-    private static final float[] PANEL_ELEV = new float[5];
-    private static final float[] PANEL_YAW = new float[5];
+    /** Membrane panel length and gap (chord) between the neighbouring fingers. */
     private static final float[] PANEL_LEN = new float[5];
     private static final float[] PANEL_CHORD = new float[5];
 
     static {
-        for (int i = 0; i < PANEL_ELEV.length; i++) {
-            PANEL_ELEV[i] = (FINGER_ELEV[i] + FINGER_ELEV[i + 1]) * 0.5F;
-            PANEL_YAW[i] = (FINGER_YAW[i] + FINGER_YAW[i + 1]) * 0.5F;
+        for (int i = 0; i < PANEL_LEN.length; i++) {
             PANEL_LEN[i] = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.94F;
-            PANEL_CHORD[i] = 2.0F * PANEL_LEN[i]
-                    * MathHelper.sin((FINGER_ELEV[i] - FINGER_ELEV[i + 1]) * 0.5F) * 1.05F;
+            float e0 = FINGER_ELEV[i];
+            float p0 = FINGER_YAW[i];
+            float e1 = FINGER_ELEV[i + 1];
+            float p1 = FINGER_YAW[i + 1];
+            float c0 = MathHelper.cos(e0);
+            float c1 = MathHelper.cos(e1);
+            float d0x = MathHelper.sin(p0) * c0;
+            float d0y = -MathHelper.sin(e0);
+            float d0z = MathHelper.cos(p0) * c0;
+            float d1x = MathHelper.sin(p1) * c1;
+            float d1y = -MathHelper.sin(e1);
+            float d1z = MathHelper.cos(p1) * c1;
+            float zx = d0x + d1x;
+            float zy = d0y + d1y;
+            float zz = d0z + d1z;
+            float zl = MathHelper.sqrt(zx * zx + zy * zy + zz * zz);
+            zx /= zl;
+            zy /= zl;
+            zz /= zl;
+            float ox = d1x - d0x;
+            float oy = d1y - d0y;
+            float oz = d1z - d0z;
+            float dot = ox * zx + oy * zy + oz * zz;
+            ox -= dot * zx;
+            oy -= dot * zy;
+            oz -= dot * zz;
+            PANEL_CHORD[i] = MathHelper.sqrt(ox * ox + oy * oy + oz * oz) * PANEL_LEN[i];
         }
     }
 
@@ -84,10 +106,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private ModelRenderer[] fanPanelsLeft;
 
     /** Right-wing arm pose constants; the left wing mirrors them (negated yRot / zRot). */
-    private static final float[] WALK_ROOT = {0.849F, 1.321F};
-    private static final float[] WALK_ELBOW = {-2.293F, -0.048F, 0.055F};
-    private static final float[] SIT_ROOT = {0.849F, 1.321F};
-    private static final float[] SIT_ELBOW = {-2.293F, -0.048F, 0.055F};
+    private static final float[] WALK_ROOT = {0.374F, 1.230F};
+    private static final float[] WALK_ELBOW = {-1.647F, -0.169F, 0.067F};
+    private static final float[] SIT_ROOT = {0.374F, 1.230F};
+    private static final float[] SIT_ELBOW = {-1.647F, -0.169F, 0.067F};
     private static final float[] FLY_ROOT = {0.0F, 1.571F};
     private static final float[] FLY_ELBOW = {-0.046F, -0.390F, 0.033F};
     /** Orientation of the white walking claw pointing forward along the ground. */
@@ -327,8 +349,8 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             fingers[i] = finger;
         }
 
-        ModelRenderer[] panels = new ModelRenderer[PANEL_ELEV.length];
-        for (int i = 0; i < PANEL_ELEV.length; i++) {
+        ModelRenderer[] panels = new ModelRenderer[PANEL_LEN.length];
+        for (int i = 0; i < PANEL_LEN.length; i++) {
             float chord = PANEL_CHORD[i];
             ModelRenderer panel = new ModelRenderer(this, 64, 0);
             panel.addBox(-0.3F, -chord * 0.5F, 0.4F, 0.6F, chord, PANEL_LEN[i]);
@@ -366,6 +388,58 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         float cz = MathHelper.cos(zr);
         float sz = MathHelper.sin(zr);
         return new float[] {x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2};
+    }
+
+    /**
+     * Places a membrane panel at the fan hub so that its length runs along the bisector of two
+     * neighbouring fingers and its chord spans the gap between them (right-wing math, mirrored by
+     * side for the left wing).
+     */
+    private static void posePanel(ModelRenderer panel, int side, float px, float py, float pz,
+            float e0, float p0, float e1, float p1) {
+        float c0 = MathHelper.cos(e0);
+        float c1 = MathHelper.cos(e1);
+        float d0x = MathHelper.sin(p0) * c0;
+        float d0y = -MathHelper.sin(e0);
+        float d0z = MathHelper.cos(p0) * c0;
+        float d1x = MathHelper.sin(p1) * c1;
+        float d1y = -MathHelper.sin(e1);
+        float d1z = MathHelper.cos(p1) * c1;
+        float zx = d0x + d1x;
+        float zy = d0y + d1y;
+        float zz = d0z + d1z;
+        float zl = MathHelper.sqrt(zx * zx + zy * zy + zz * zz);
+        zx /= zl;
+        zy /= zl;
+        zz /= zl;
+        float ox = d1x - d0x;
+        float oy = d1y - d0y;
+        float oz = d1z - d0z;
+        float dot = ox * zx + oy * zy + oz * zz;
+        ox -= dot * zx;
+        oy -= dot * zy;
+        oz -= dot * zz;
+        float ol = MathHelper.sqrt(ox * ox + oy * oy + oz * oz);
+        if (ol < 1.0E-4F) {
+            ox = 1.0F;
+            oy = 0.0F;
+            oz = 0.0F;
+        } else {
+            ox /= ol;
+            oy /= ol;
+            oz /= ol;
+        }
+        // panel local axes: Y = chord direction (finger to finger), Z = bisector, X = Y x Z
+        float xx = oy * zz - oz * zy;
+        float xy = oz * zx - ox * zz;
+        float xz = ox * zy - oy * zx;
+        float ex = (float) Math.atan2(oz, zz);
+        float ey = (float) Math.asin(Math.max(-1.0F, Math.min(1.0F, -xz)));
+        float ez = (float) Math.atan2(xy, xx);
+        panel.setPos(px, py, pz);
+        panel.xRot = ex;
+        panel.yRot = side * ey;
+        panel.zRot = side * ez;
     }
 
     /** Computes the elbow bend (hub) and the wrist in body-local space. */
@@ -502,16 +576,23 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
                 }
             }
             ModelRenderer[] panels = side > 0 ? fanPanelsRight : fanPanelsLeft;
-            for (int i = 0; i < PANEL_ELEV.length; i++) {
-                panels[i].setPos(hx, hy, hz);
-                panels[i].zRot = 0.0F;
+            for (int i = 0; i < PANEL_LEN.length; i++) {
+                float e0;
+                float p0;
+                float e1;
+                float p1;
                 if (airborne) {
-                    panels[i].xRot = 0.0F;
-                    panels[i].yRot = side * (FLY_PHI0 + FLY_DPHI * 0.5F - i * FLY_DPHI);
+                    e0 = 0.0F;
+                    e1 = 0.0F;
+                    p0 = FLY_PHI0 - i * FLY_DPHI;
+                    p1 = FLY_PHI0 - (i + 1) * FLY_DPHI;
                 } else {
-                    panels[i].xRot = PANEL_ELEV[i] * efac;
-                    panels[i].yRot = side * PANEL_YAW[i];
+                    e0 = FINGER_ELEV[i] * efac;
+                    e1 = FINGER_ELEV[i + 1] * efac;
+                    p0 = FINGER_YAW[i];
+                    p1 = FINGER_YAW[i + 1];
                 }
+                posePanel(panels[i], side, hx, hy, hz, e0, p0, e1, p1);
             }
         }
 
