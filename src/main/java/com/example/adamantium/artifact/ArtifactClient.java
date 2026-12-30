@@ -56,17 +56,27 @@ public class ArtifactClient {
                 == net.minecraft.item.ItemGroup.TAB_INVENTORY.getId();
     }
 
-    /** Slots sit right of the leggings/boots armor slots: two rows of three. */
+    /** Panel sits under the Progression button, outside the left edge of the survival inventory. */
+    private static int panelX(ContainerScreen<?> screen) {
+        boolean centred = Math.abs(screen.getGuiLeft() - (screen.width - screen.getXSize()) / 2) < 3;
+        return centred ? screen.getGuiLeft() - 80 : 30;
+    }
+
+    private static int panelY(ContainerScreen<?> screen) {
+        return screen.getGuiTop() + 32;
+    }
+
+    /** Survival slots live in the side panel; creative slots sit right of the armor column. */
     private static int slotX(ContainerScreen<?> screen, int index) {
         if (screen instanceof InventoryScreen) {
-            return screen.getGuiLeft() + 26 + (index % 3) * 18;
+            return panelX(screen) + 10 + (index % 3) * 18;
         }
         return screen.getGuiLeft() + 126 + (index % 3) * 18;
     }
 
     private static int slotY(ContainerScreen<?> screen, int index) {
         if (screen instanceof InventoryScreen) {
-            return screen.getGuiTop() + 44 + (index / 3) * 18;
+            return panelY(screen) + 16 + (index / 3) * 18;
         }
         return screen.getGuiTop() + 6 + (index / 3) * 27;
     }
@@ -111,8 +121,15 @@ public class ArtifactClient {
             net.minecraft.util.text.TranslationTextComponent label =
                     new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
             if (screen instanceof InventoryScreen) {
-                int labelX = screen.getGuiLeft() + 26 + (54 - minecraft.font.width(label)) / 2;
-                minecraft.font.draw(matrix, label, labelX, screen.getGuiTop() + 32, 0xFF404040);
+                int px = panelX(screen);
+                int py = panelY(screen);
+                AbstractGui.fill(matrix, px, py, px + 74, py + 56, 0xFF2A2236);
+                AbstractGui.fill(matrix, px, py, px + 74, py + 1, 0xFF8A7AA8);
+                AbstractGui.fill(matrix, px, py + 55, px + 74, py + 56, 0xFF14101C);
+                AbstractGui.fill(matrix, px, py, px + 1, py + 56, 0xFF8A7AA8);
+                AbstractGui.fill(matrix, px + 73, py, px + 74, py + 56, 0xFF14101C);
+                int labelX = px + (74 - minecraft.font.width(label)) / 2;
+                minecraft.font.draw(matrix, label, labelX, py + 4, 0xFFE8E0F0);
             } else {
                 float scale = 0.7F;
                 float labelX = screen.getGuiLeft() + 126 + (54 - minecraft.font.width(label) * scale) / 2;
