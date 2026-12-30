@@ -221,6 +221,7 @@ public class AdamantiumMod {
         com.example.adamantium.path.ArcherPath.register(bus);
         com.example.adamantium.fire.FirePath.register();
         com.example.adamantium.artifact.ArtifactEvents.register();
+        com.example.adamantium.bestiary.Bestiary.register();
         com.example.adamantium.lore.Lore.register(bus);
         com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
         com.example.adamantium.creature.CreatureRegistry.register(bus);

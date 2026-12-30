@@ -4,6 +4,7 @@ import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.artifact.ArtifactClient;
 import com.example.adamantium.artifact.ArtifactData;
 import com.example.adamantium.artifact.ArtifactEvents;
+import com.example.adamantium.bestiary.BestiaryClient;
 import com.example.adamantium.lore.LoreClient;
 import java.util.function.Supplier;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -294,7 +295,39 @@ public class PathNetwork {
         clickArtifact(-1, ItemStack.EMPTY);
     }
 
+    /** Server to one client: the bestiary discovery mask and the creature that was just found. */
+    public static class BestiarySync {
+        private final int mask;
+        private final int found;
+
+        public BestiarySync(int mask, int found) {
+            this.mask = mask;
+            this.found = found;
+        }
+
+        static void encode(BestiarySync message, PacketBuffer buffer) {
+            buffer.writeVarInt(message.mask);
+            buffer.writeVarInt(message.found);
+        }
+
+        static BestiarySync decode(PacketBuffer buffer) {
+            int mask = buffer.readVarInt();
+            return new BestiarySync(mask, buffer.readVarInt());
+        }
+
+        static void handle(BestiarySync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> BestiaryClient.accept(message.mask, message.found)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendBestiary(ServerPlayerEntity player, int mask, int found) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BestiarySync(mask, found));
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(9, BestiarySync.class, BestiarySync::encode, BestiarySync::decode, BestiarySync::handle);
         CHANNEL.registerMessage(8, ArtifactClick.class, ArtifactClick::encode, ArtifactClick::decode, ArtifactClick::handle);
         CHANNEL.registerMessage(7, ArtifactSync.class, ArtifactSync::encode, ArtifactSync::decode, ArtifactSync::handle);
         CHANNEL.registerMessage(5, Echo.class, Echo::encode, Echo::decode, Echo::handle);
