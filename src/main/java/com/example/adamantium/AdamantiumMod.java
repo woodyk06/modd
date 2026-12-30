@@ -47,6 +47,13 @@ public class AdamantiumMod {
     public static final RegistryObject<Item> ADAMANTIUM_ORE_ITEM = ITEMS.register("adamantium_ore",
             () -> new BlockItem(ADAMANTIUM_ORE.get(), new Item.Properties().tab(TAB)));
 
+    public static final RegistryObject<Block> DARK_ORE = BLOCKS.register("dark_ore",
+            () -> new OreBlock(Block.Properties.copy(Blocks.DIAMOND_ORE)
+                    .harvestTool(ToolType.PICKAXE).harvestLevel(2)));
+
+    public static final RegistryObject<Item> DARK_ORE_ITEM = ITEMS.register("dark_ore",
+            () -> new BlockItem(DARK_ORE.get(), new Item.Properties().tab(TAB)));
+
     public static final RegistryObject<Block> INFECTED_STONE = BLOCKS.register("infected_stone",
             () -> new InfectedBlock(Block.Properties.copy(Blocks.STONE).randomTicks()
                     .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
@@ -246,6 +253,12 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(32).squared().chance(2);
 
+        private static final ConfiguredFeature<?, ?> DARK_ORE_FEATURE =
+                Feature.ORE.configured(new OreFeatureConfig(
+                        OreFeatureConfig.FillerBlockType.NATURAL_STONE,
+                        DARK_ORE.get().defaultBlockState(), 3))
+                        .range(24).squared().count(3);
+
         private static final ConfiguredFeature<?, ?> INFECTED_SURFACE_FEATURE =
                 INFECTED_SURFACE.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
         private static final ConfiguredFeature<?, ?> INFECTED_UNDERGROUND_FEATURE =
@@ -259,6 +272,8 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE_FEATURE);
                 event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
                         EXTRA_ORE_FEATURE);
+                event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
+                        DARK_ORE_FEATURE);
                 event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
                         INFECTED_SURFACE_FEATURE);
                 event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,

@@ -1,0 +1,11 @@
+{
+  "type": "adamantium:smelter",
+  "ingredient": {
+    "item": "adamantium:dark_adamantium_shard"
+  },
+  "count": 5,
+  "result": {
+    "item": "minecraft:emerald"
+  },
+  "time": 600
+}

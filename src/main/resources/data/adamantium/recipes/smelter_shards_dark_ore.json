@@ -1,0 +1,11 @@
+{
+  "type": "adamantium:smelter",
+  "ingredient": {
+    "item": "adamantium:dark_adamantium_shard"
+  },
+  "count": 10,
+  "result": {
+    "item": "adamantium:dark_ore"
+  },
+  "time": 1200
+}

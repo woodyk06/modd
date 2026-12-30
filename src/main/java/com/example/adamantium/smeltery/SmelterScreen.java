@@ -15,7 +15,9 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/smelter.png");
     private static final int BOOK_WIDTH = 92;
+    private static final int BOOK_ROWS = 4;
     private boolean bookOpen;
+    private int bookScroll;
 
     public SmelterScreen(SmelterContainer container, PlayerInventory inv, ITextComponent title) {
         super(container, inv, title);
@@ -57,8 +59,17 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
         font.draw(stack, new TranslationTextComponent("container.adamantium.recipes"), bookX() + 6, topPos + 6, 0x404040);
         ItemStack hovered = ItemStack.EMPTY;
         List<SmelterRecipe> recipes = SmelterRecipe.all(minecraft.level);
-        for (int i = 0; i < recipes.size() && i < 4; i++) {
-            SmelterRecipe recipe = recipes.get(i);
+        int maxScroll = Math.max(0, recipes.size() - BOOK_ROWS);
+        if (bookScroll > maxScroll) bookScroll = maxScroll;
+        if (bookScroll < 0) bookScroll = 0;
+        if (maxScroll > 0) {
+            String page = (bookScroll + 1) + "/" + (maxScroll + 1);
+            font.draw(stack, page, bookX() + BOOK_WIDTH - 4 - font.width(page), topPos + 6, 0x404040);
+        }
+        for (int i = 0; i < BOOK_ROWS; i++) {
+            int index = bookScroll + i;
+            if (index >= recipes.size()) break;
+            SmelterRecipe recipe = recipes.get(index);
             int y = topPos + 18 + i * 36;
             boolean over = mouseX >= bookX() + 3 && mouseX < bookX() + BOOK_WIDTH - 3 && mouseY >= y && mouseY < y + 34;
             fill(stack, bookX() + 3, y, bookX() + BOOK_WIDTH - 3, y + 34, over ? 0xFFF0A050 : 0xFF8B8B8B);
@@ -105,11 +116,22 @@ public class SmelterScreen extends ContainerScreen<SmelterContainer> {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!inBook(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
-        int index = (int) (mouseY - topPos - 18) / 36;
-        if (mouseY >= topPos + 18 && index < SmelterRecipe.all(minecraft.level).size() && index < 4) {
+        int index = bookScroll + (int) (mouseY - topPos - 18) / 36;
+        if (mouseY >= topPos + 18 && index < SmelterRecipe.all(minecraft.level).size() && index < bookScroll + BOOK_ROWS) {
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, index);
         }
         return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (inBook(mouseX, mouseY)) {
+            int maxScroll = Math.max(0, SmelterRecipe.all(minecraft.level).size() - BOOK_ROWS);
+            int next = Math.max(0, Math.min(maxScroll, bookScroll - (int) Math.signum(delta)));
+            if (next != bookScroll) bookScroll = next;
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     @Override
