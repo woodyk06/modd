@@ -12,7 +12,9 @@ public class InfectedEndermanRenderer extends EndermanRenderer {
 
     public InfectedEndermanRenderer(EntityRendererManager manager) {
         super(manager);
-        this.addLayer(new InfectedCrystalLayer<>(this, 1.20F, 1.15F));
+        // The enderman torso sits much higher and is far thinner than a regular mob, so the growths are
+        // lifted onto its back and shrunk to hug the narrow body instead of floating around the legs.
+        this.addLayer(new InfectedCrystalLayer<>(this, 2.00F, 0.80F));
     }
 
     @Override
