@@ -49,29 +49,6 @@ public class ArtifactClient {
         return index >= 0 && index < SLOTS.length ? SLOTS[index] : ItemStack.EMPTY;
     }
 
-    private static final java.lang.reflect.Field DRAGGING_ITEM = findDraggingItem();
-
-    private static java.lang.reflect.Field findDraggingItem() {
-        try {
-            return net.minecraftforge.fml.common.ObfuscationReflectionHelper.findField(ContainerScreen.class, "field_147012_x");
-        } catch (Throwable ignored) {
-            return null;
-        }
-    }
-
-    /** Stack vanilla draws at the cursor: during a drag it lives in ContainerScreen.draggingItem. */
-    private static ItemStack cursorStack(ContainerScreen<?> screen, ItemStack carried) {
-        if (DRAGGING_ITEM != null) {
-            try {
-                Object value = DRAGGING_ITEM.get(screen);
-                if (value instanceof ItemStack && !((ItemStack) value).isEmpty()) {
-                    return ((ItemStack) value).copy();
-                }
-            } catch (Throwable ignored) { }
-        }
-        return carried;
-    }
-
     private static boolean isTarget(Object gui) {
         if (gui instanceof InventoryScreen) return true;
         return gui instanceof net.minecraft.client.gui.screen.inventory.CreativeScreen
@@ -136,11 +113,13 @@ public class ArtifactClient {
         }
 
         @SubscribeEvent
-        public static void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
-            if (!isTarget(event.getGui())) return;
-            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
+        public static void onDraw(net.minecraftforge.client.event.GuiContainerEvent.DrawForeground event) {
+            ContainerScreen<?> screen = event.getGuiContainer();
+            if (!isTarget(screen)) return;
             Minecraft minecraft = Minecraft.getInstance();
             MatrixStack matrix = event.getMatrixStack();
+            int mouseX = event.getMouseX();
+            int mouseY = event.getMouseY();
             net.minecraft.util.text.TranslationTextComponent label =
                     new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
             if (screen instanceof InventoryScreen) {
@@ -165,8 +144,7 @@ public class ArtifactClient {
             for (int i = 0; i < ArtifactData.SLOTS; i++) {
                 int x = slotX(screen, i);
                 int y = slotY(screen, i);
-                boolean hover = event.getMouseX() >= x && event.getMouseX() < x + 18
-                        && event.getMouseY() >= y && event.getMouseY() < y + 18;
+                boolean hover = mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18;
                 AbstractGui.fill(matrix, x, y, x + 18, y + 18, 0xFF8B8B8B);
                 AbstractGui.fill(matrix, x, y, x + 18, y + 1, 0xFF373737);
                 AbstractGui.fill(matrix, x, y, x + 1, y + 18, 0xFF373737);
@@ -178,21 +156,12 @@ public class ArtifactClient {
                     minecraft.getItemRenderer().renderAndDecorateFakeItem(stack, x + 1, y + 1);
                 }
             }
-            ItemStack carried = minecraft.player == null ? ItemStack.EMPTY : minecraft.player.inventory.getCarried();
-            ItemStack onTop = cursorStack(screen, carried);
-            if (!onTop.isEmpty()) {
-                matrix.pushPose();
-                matrix.translate(0.0D, 0.0D, 300.0D);
-                minecraft.getItemRenderer().renderAndDecorateFakeItem(onTop, event.getMouseX() - 8,
-                        event.getMouseY() - 8);
-                matrix.popPose();
-            }
-            int slot = hovered(screen, event.getMouseX(), event.getMouseY());
+            int slot = hovered(screen, mouseX, mouseY);
             if (slot >= 0 && !SLOTS[slot].isEmpty()) {
                 screen.renderComponentTooltip(matrix, SLOTS[slot].getTooltipLines(minecraft.player,
                         minecraft.options.advancedItemTooltips ? net.minecraft.client.util.ITooltipFlag.TooltipFlags.ADVANCED
                                 : net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL),
-                        event.getMouseX(), event.getMouseY());
+                        mouseX, mouseY);
             }
         }
 
