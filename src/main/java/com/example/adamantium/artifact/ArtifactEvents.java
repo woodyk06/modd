@@ -99,14 +99,15 @@ public final class ArtifactEvents {
     }
 
     /** Handles a click on artifact slot {@code slot}; -1 just asks for a fresh sync. */
-    public static void click(ServerPlayerEntity player, int slot) {
+    public static void click(ServerPlayerEntity player, int slot, ItemStack clientCarried) {
         ItemStack[] stacks = ArtifactData.read(player);
         if (slot < 0 || slot >= ArtifactData.SLOTS) {
             PathNetwork.sendArtifacts(player, stacks);
             refresh(player, false);
             return;
         }
-        ItemStack carried = player.inventory.getCarried();
+        // In creative the cursor item may exist only on the client, so the client reports it.
+        ItemStack carried = player.isCreative() ? clientCarried : player.inventory.getCarried();
         ItemStack stored = stacks[slot];
         if (carried.isEmpty()) {
             if (stored.isEmpty()) return;

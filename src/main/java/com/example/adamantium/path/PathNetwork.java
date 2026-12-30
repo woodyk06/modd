@@ -259,34 +259,39 @@ public class PathNetwork {
     /** Client to server: click on an artifact slot (slot -1 only requests a sync). */
     public static class ArtifactClick {
         private final int slot;
+        private final ItemStack carried;
 
-        public ArtifactClick(int slot) {
+        public ArtifactClick(int slot, ItemStack carried) {
             this.slot = slot;
+            this.carried = carried == null ? ItemStack.EMPTY : carried;
         }
 
         static void encode(ArtifactClick message, PacketBuffer buffer) {
             buffer.writeVarInt(message.slot);
+            buffer.writeNbt(message.carried.save(new net.minecraft.nbt.CompoundNBT()));
         }
 
         static ArtifactClick decode(PacketBuffer buffer) {
-            return new ArtifactClick(buffer.readVarInt());
+            int slot = buffer.readVarInt();
+            net.minecraft.nbt.CompoundNBT tag = buffer.readNbt();
+            return new ArtifactClick(slot, tag == null ? ItemStack.EMPTY : ItemStack.of(tag));
         }
 
         static void handle(ArtifactClick message, Supplier<NetworkEvent.Context> context) {
             context.get().enqueueWork(() -> {
                 ServerPlayerEntity player = context.get().getSender();
-                if (player != null) ArtifactEvents.click(player, message.slot);
+                if (player != null) ArtifactEvents.click(player, message.slot, message.carried);
             });
             context.get().setPacketHandled(true);
         }
     }
 
-    public static void clickArtifact(int slot) {
-        CHANNEL.sendToServer(new ArtifactClick(slot));
+    public static void clickArtifact(int slot, ItemStack carried) {
+        CHANNEL.sendToServer(new ArtifactClick(slot, carried));
     }
 
     public static void requestArtifacts() {
-        clickArtifact(-1);
+        clickArtifact(-1, ItemStack.EMPTY);
     }
 
     public static void register() {

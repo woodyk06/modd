@@ -49,13 +49,26 @@ public class ArtifactClient {
         return index >= 0 && index < SLOTS.length ? SLOTS[index] : ItemStack.EMPTY;
     }
 
+    private static boolean isTarget(Object gui) {
+        if (gui instanceof InventoryScreen) return true;
+        return gui instanceof net.minecraft.client.gui.screen.inventory.CreativeScreen
+                && ((net.minecraft.client.gui.screen.inventory.CreativeScreen) gui).getSelectedTab()
+                == net.minecraft.item.ItemGroup.TAB_INVENTORY.getId();
+    }
+
     /** Slots sit right of the leggings/boots armor slots: two rows of three. */
     private static int slotX(ContainerScreen<?> screen, int index) {
-        return screen.getGuiLeft() + 26 + (index % 3) * 20;
+        if (screen instanceof InventoryScreen) {
+            return screen.getGuiLeft() + 26 + (index % 3) * 20;
+        }
+        return screen.getGuiLeft() + 126 + (index % 3) * 20;
     }
 
     private static int slotY(ContainerScreen<?> screen, int index) {
-        return screen.getGuiTop() + 44 + (index / 3) * 18;
+        if (screen instanceof InventoryScreen) {
+            return screen.getGuiTop() + 44 + (index / 3) * 18;
+        }
+        return screen.getGuiTop() + 15 + (index / 3) * 21;
     }
 
     private static int hovered(ContainerScreen<?> screen, double mouseX, double mouseY) {
@@ -71,31 +84,37 @@ public class ArtifactClient {
     public static class Events {
         @SubscribeEvent
         public static void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
-            if (event.getGui() instanceof InventoryScreen) {
+            if (event.getGui() instanceof InventoryScreen
+                    || event.getGui() instanceof net.minecraft.client.gui.screen.inventory.CreativeScreen) {
                 PathNetwork.requestArtifacts();
             }
         }
 
         @SubscribeEvent
         public static void onClick(GuiScreenEvent.MouseClickedEvent.Pre event) {
-            if (!(event.getGui() instanceof InventoryScreen)) return;
+            if (!isTarget(event.getGui())) return;
             ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
             int slot = hovered(screen, event.getMouseX(), event.getMouseY());
             if (slot < 0) return;
-            PathNetwork.clickArtifact(slot);
+            Minecraft minecraft = Minecraft.getInstance();
+            ItemStack cursor = minecraft.player == null ? ItemStack.EMPTY : minecraft.player.inventory.getCarried();
+            PathNetwork.clickArtifact(slot, cursor);
             event.setCanceled(true);
         }
 
         @SubscribeEvent
         public static void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
-            if (!(event.getGui() instanceof InventoryScreen)) return;
+            if (!isTarget(event.getGui())) return;
             ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
             Minecraft minecraft = Minecraft.getInstance();
             MatrixStack matrix = event.getMatrixStack();
             net.minecraft.util.text.TranslationTextComponent label =
                     new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
-            int labelX = screen.getGuiLeft() + 26 + (60 - minecraft.font.width(label)) / 2;
-            minecraft.font.draw(matrix, label, labelX, screen.getGuiTop() + 32, 0xFF404040);
+            int labelX = screen instanceof InventoryScreen
+                    ? screen.getGuiLeft() + 26 + (60 - minecraft.font.width(label)) / 2
+                    : screen.getGuiLeft() + 126;
+            int labelY = screen instanceof InventoryScreen ? screen.getGuiTop() + 32 : screen.getGuiTop() + 4;
+            minecraft.font.draw(matrix, label, labelX, labelY, 0xFF404040);
             for (int i = 0; i < ArtifactData.SLOTS; i++) {
                 int x = slotX(screen, i);
                 int y = slotY(screen, i);
