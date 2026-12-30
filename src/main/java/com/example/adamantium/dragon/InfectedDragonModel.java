@@ -56,10 +56,14 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private static final float SUPPORT_X = 5.9F;
     private static final float SUPPORT_Y = 23.9F;
     private static final float SUPPORT_Z = 1.1F;
-    /** Fan fingers 1..6 (index 0 is the ground support): elevation (+ up), yaw (+X out), length. */
-    private static final float[] FINGER_ELEV = {0.0F, -0.80F, -0.42F, -0.03F, 0.32F, 0.64F, 0.92F};
-    private static final float[] FINGER_YAW = {0.0F, 0.75F, 0.75F, 0.75F, 0.75F, 0.75F, 0.75F};
-    private static final float[] FINGER_LEN = {12.0F, 11.5F, 14.0F, 17.5F, 20.0F, 20.0F, 17.0F};
+    /**
+     * Fan fingers 1..6 (index 0 is the ground support): elevation (+ up), yaw (+X out), length.
+     * All ribs have almost the same radius (about the hub-to-ground-claw distance), so the fan is a
+     * round peacock hand-fan spread over ~140 degrees from the ground claw up to +64 degrees.
+     */
+    private static final float[] FINGER_ELEV = {0.0F, -0.83F, -0.47F, -0.09F, 0.31F, 0.72F, 1.12F};
+    private static final float[] FINGER_YAW = {0.0F, 0.70F, 0.70F, 0.70F, 0.70F, 0.70F, 0.70F};
+    private static final float[] FINGER_LEN = {12.6F, 12.8F, 13.2F, 13.6F, 13.8F, 13.5F, 12.8F};
     private static final float SIT_EFAC = 0.93F;
     /** Flight: the same fan flattened almost horizontally and spread to the side, flapping as a whole. */
     private static final float[] FLY_ELEV = {0.02F, 0.06F, 0.10F, 0.12F, 0.10F, 0.05F, 0.0F};
@@ -79,13 +83,13 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         float se = -(float) Math.asin(sdy / sl);
         float sp = (float) Math.atan2(sdx, sdz);
         for (int i = 0; i < 6; i++) {
-            float g0 = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.96F;
+            float g0 = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.88F;
             float e0 = i == 0 ? se : FINGER_ELEV[i];
             float p0 = i == 0 ? sp : FINGER_YAW[i];
             float gap = panelGap(e0, p0, FINGER_ELEV[i + 1], FINGER_YAW[i + 1]);
             GROUND_PANEL_CHORD[i] = gap * g0;
             GROUND_PANEL_LEN[i] = g0 * MathHelper.sqrt(Math.max(0.0F, 1.0F - gap * gap * 0.25F));
-            float f0 = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.95F;
+            float f0 = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.88F;
             float fgap = panelGap(FLY_ELEV[i], FLY_YAW[i], FLY_ELEV[i + 1], FLY_YAW[i + 1]);
             FLY_PANEL_CHORD[i] = fgap * f0;
             FLY_PANEL_LEN[i] = f0 * MathHelper.sqrt(Math.max(0.0F, 1.0F - fgap * fgap * 0.25F));
@@ -314,7 +318,8 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         ModelRenderer[] fingers = new ModelRenderer[FINGER_LEN.length];
         for (int i = 0; i < FINGER_LEN.length; i++) {
             float len = FINGER_LEN[i];
-            ModelRenderer finger = new ModelRenderer(this, 0, 0);
+            // Pale bone ribs like the Ice and Fire hatchling, standing out against the violet membrane.
+            ModelRenderer finger = new ModelRenderer(this, 0, 64);
             float th = i == 0 ? 0.72F : 0.55F;
             finger.addBox(-th, -th, 0.0F, th * 2.0F, th * 2.0F, len);
             if (i == 0) {
