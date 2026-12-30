@@ -46,6 +46,59 @@ public class AdamantiumMod {
     public static final RegistryObject<Item> ADAMANTIUM_ORE_ITEM = ITEMS.register("adamantium_ore",
             () -> new BlockItem(ADAMANTIUM_ORE.get(), new Item.Properties().tab(TAB)));
 
+    public static final RegistryObject<Block> INFECTED_STONE = BLOCKS.register("infected_stone",
+            () -> new InfectedBlock(Block.Properties.copy(Blocks.STONE).randomTicks()
+                    .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
+                    .harvestTool(ToolType.PICKAXE).harvestLevel(1), InfectedBlock.Kind.STONE));
+    public static final RegistryObject<Block> INFECTED_DIRT = BLOCKS.register("infected_dirt",
+            () -> new InfectedBlock(Block.Properties.copy(Blocks.DIRT).randomTicks()
+                    .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
+                    .harvestTool(ToolType.SHOVEL).harvestLevel(0), InfectedBlock.Kind.DIRT));
+    public static final RegistryObject<Block> INFECTED_ORE = BLOCKS.register("infected_ore",
+            () -> new InfectedBlock(Block.Properties.copy(Blocks.DIAMOND_ORE).randomTicks()
+                    .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
+                    .harvestTool(ToolType.PICKAXE).harvestLevel(2), InfectedBlock.Kind.ORE));
+    public static final RegistryObject<Block> INFECTED_COBBLESTONE = BLOCKS.register("infected_cobblestone",
+            () -> new InfectedBlock(Block.Properties.copy(Blocks.COBBLESTONE).randomTicks()
+                    .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
+                    .harvestTool(ToolType.PICKAXE).harvestLevel(1), InfectedBlock.Kind.COBBLESTONE));
+    public static final RegistryObject<Block> INFECTION_CORE = BLOCKS.register("infection_core",
+            () -> new InfectionCoreBlock(Block.Properties.copy(Blocks.DIAMOND_BLOCK).strength(3.0F, 6.0F)
+                    .randomTicks().lightLevel(state -> 12).harvestTool(ToolType.PICKAXE).harvestLevel(2)));
+    public static final RegistryObject<Item> INFECTION_CORE_ITEM = ITEMS.register("infection_core",
+            () -> new BlockItem(INFECTION_CORE.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Block> ENERGY_GROWTH = BLOCKS.register("energy_growth",
+            () -> new Block(Block.Properties.copy(Blocks.GLASS)
+                    .strength(0.6F).lightLevel(state -> 8).noOcclusion()));
+    public static final RegistryObject<Block> INFECTED_GRASS = BLOCKS.register("infected_grass",
+            () -> new InfectedGrassBlock(Block.Properties.copy(Blocks.GRASS)
+                    .lightLevel(state -> 2)));
+
+    public static final RegistryObject<Item> INFECTED_STONE_ITEM = ITEMS.register("infected_stone",
+            () -> new BlockItem(INFECTED_STONE.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_DIRT_ITEM = ITEMS.register("infected_dirt",
+            () -> new BlockItem(INFECTED_DIRT.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_ORE_ITEM = ITEMS.register("infected_ore",
+            () -> new BlockItem(INFECTED_ORE.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_COBBLESTONE_ITEM = ITEMS.register("infected_cobblestone",
+            () -> new BlockItem(INFECTED_COBBLESTONE.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> ENERGY_GROWTH_ITEM = ITEMS.register("energy_growth",
+            () -> new BlockItem(ENERGY_GROWTH.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_GRASS_ITEM = ITEMS.register("infected_grass",
+            () -> new BlockItem(INFECTED_GRASS.get(), new Item.Properties().tab(TAB)));
+
+    public static final RegistryObject<Item> DARK_ADAMANTIUM_SHARD = ITEMS.register("dark_adamantium_shard",
+            () -> new Item(new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_DUST = ITEMS.register("infected_dust",
+            () -> new Item(new Item.Properties().tab(TAB)));
+
+    public static final DeferredRegister<Feature<?>> FEATURES =
+            DeferredRegister.create(ForgeRegistries.FEATURES, MOD_ID);
+    public static final RegistryObject<Feature<net.minecraft.world.gen.feature.NoFeatureConfig>> INFECTED_SURFACE =
+            FEATURES.register("infected_surface", () -> new InfectedPatchFeature(true));
+    public static final RegistryObject<Feature<net.minecraft.world.gen.feature.NoFeatureConfig>> INFECTED_UNDERGROUND =
+            FEATURES.register("infected_underground", () -> new InfectedPatchFeature(false));
+
     public static final RegistryObject<Item> ADAMANTIUM_INGOT = ITEMS.register("adamantium_ingot",
             () -> new Item(new Item.Properties().tab(TAB)));
 
@@ -86,6 +139,7 @@ public class AdamantiumMod {
         com.example.adamantium.fire.FireRegistry.init();
         BLOCKS.register(bus);
         ITEMS.register(bus);
+        FEATURES.register(bus);
         BigCraft.register(bus);
         Demon.register(bus);
         GuideBook.register();
@@ -101,6 +155,7 @@ public class AdamantiumMod {
         com.example.adamantium.smeltery.SmelteryRegistry.register(bus);
         com.example.adamantium.creature.CreatureRegistry.register(bus);
         com.example.adamantium.demonlord.DemonLordRegistry.register(bus);
+        com.example.adamantium.infection.InfectionRegistry.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
@@ -118,6 +173,11 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(32).squared().chance(2);
 
+        private static final ConfiguredFeature<?, ?> INFECTED_SURFACE_FEATURE =
+                INFECTED_SURFACE.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
+        private static final ConfiguredFeature<?, ?> INFECTED_UNDERGROUND_FEATURE =
+                INFECTED_UNDERGROUND.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
+
         @SubscribeEvent
         public static void onBiomeLoading(BiomeLoadingEvent event) {
             if (event.getCategory() != Biome.Category.NETHER &&
@@ -126,6 +186,10 @@ public class AdamantiumMod {
                         ADAMANTIUM_ORE_FEATURE);
                 event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
                         EXTRA_ORE_FEATURE);
+                event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
+                        INFECTED_SURFACE_FEATURE);
+                event.getGeneration().addFeature(GenerationStage.Decoration.UNDERGROUND_ORES,
+                        INFECTED_UNDERGROUND_FEATURE);
             }
         }
     }

@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "adamantium:block/infected_ore_0"
+    },
+    "stage=1": {
+      "model": "adamantium:block/infected_ore_1"
+    },
+    "stage=2": {
+      "model": "adamantium:block/infected_ore_2"
+    },
+    "stage=3": {
+      "model": "adamantium:block/infected_ore_3"
+    }
+  }
+}

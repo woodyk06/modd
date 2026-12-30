@@ -271,5 +271,18 @@
   "artifact.adamantium.ancient_core.tooltip": "+1 heart (blue)",
   "artifact.adamantium.demon_heart.tooltip": "+1 heart (purple)",
   "artifact.adamantium.champion_sword.tooltip": "+10% attack speed",
-  "artifact.adamantium.hint": "Click a slot to place or take an artifact"
+  "artifact.adamantium.hint": "Click a slot to place or take an artifact",
+  "block.adamantium.infected_stone": "Infected Stone",
+  "block.adamantium.infected_dirt": "Infected Earth",
+  "block.adamantium.infected_ore": "Infected Adamantium Ore",
+  "item.adamantium.dark_adamantium_shard": "Dark Adamantium Shard",
+  "block.adamantium.infected_cobblestone": "Infected Cobblestone",
+  "block.adamantium.energy_growth": "Energy Growth",
+  "block.adamantium.infected_grass": "Infected Grass",
+  "block.adamantium.infection_core": "Infection Core",
+  "item.adamantium.infected_dust": "Infected Dust",
+  "entity.adamantium.infected_zombie": "Infected Zombie",
+  "entity.adamantium.infected_skeleton": "Infected Skeleton",
+  "entity.adamantium.infected_creeper": "Infected Creeper",
+  "entity.adamantium.infected_spider": "Infected Spider"
 }

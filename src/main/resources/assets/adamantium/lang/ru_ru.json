@@ -271,5 +271,18 @@
   "artifact.adamantium.ancient_core.tooltip": "+1 сердце (синее)",
   "artifact.adamantium.demon_heart.tooltip": "+1 сердце (фиолетовое)",
   "artifact.adamantium.champion_sword.tooltip": "+10% к скорости атаки",
-  "artifact.adamantium.hint": "Клик по слоту: положить или забрать артефакт"
+  "artifact.adamantium.hint": "Клик по слоту: положить или забрать артефакт",
+  "block.adamantium.infected_stone": "Заражённый камень",
+  "block.adamantium.infected_dirt": "Заражённая земля",
+  "block.adamantium.infected_ore": "Заражённая адамантиевая руда",
+  "item.adamantium.dark_adamantium_shard": "Осколок тёмного адамантия",
+  "block.adamantium.infected_cobblestone": "Заражённый булыжник",
+  "block.adamantium.energy_growth": "Энергетический нарост",
+  "block.adamantium.infected_grass": "Заражённая трава",
+  "block.adamantium.infection_core": "Ядро заражения",
+  "item.adamantium.infected_dust": "Заражённая пыль",
+  "entity.adamantium.infected_zombie": "Заражённый зомби",
+  "entity.adamantium.infected_skeleton": "Заражённый скелет",
+  "entity.adamantium.infected_creeper": "Заражённый крипер",
+  "entity.adamantium.infected_spider": "Заражённый паук"
 }

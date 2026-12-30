@@ -14,6 +14,11 @@ import com.example.adamantium.creature.CreatureRenderer;
 import com.example.adamantium.demonlord.DarkBatRenderer;
 import com.example.adamantium.demonlord.DemonLordRegistry;
 import com.example.adamantium.demonlord.DemonLordRenderer;
+import com.example.adamantium.infection.InfectionRegistry;
+import com.example.adamantium.infection.InfectedCreeperRenderer;
+import com.example.adamantium.infection.InfectedSkeletonRenderer;
+import com.example.adamantium.infection.InfectedSpiderRenderer;
+import com.example.adamantium.infection.InfectedZombieRenderer;
 import com.example.adamantium.path.BowClient;
 import net.minecraft.client.gui.ScreenManager;
 import net.minecraft.client.renderer.RenderType;
@@ -35,6 +40,7 @@ public class ClientSetup {
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
         // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(GolemRegistry.CRYSTAL.get(), RenderType.cutout()));
+        event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_GRASS.get(), RenderType.cutout()));
         RenderingRegistry.registerEntityRenderingHandler(Demon.TYPE.get(), DemonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.BEETLE.get(),
                 manager -> new CreatureRenderer<>(manager, "armored_beetle", false));
@@ -53,5 +59,13 @@ public class ClientSetup {
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.CHAMPION.get(), ChampionRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.LORD.get(), DemonLordRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.BAT.get(), DarkBatRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_ZOMBIE.get(),
+                InfectedZombieRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_SKELETON.get(),
+                InfectedSkeletonRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_CREEPER.get(),
+                InfectedCreeperRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_SPIDER.get(),
+                InfectedSpiderRenderer::new);
     }
 }
