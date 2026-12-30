@@ -12,6 +12,8 @@ import com.example.adamantium.creature.ChampionRenderer;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
 import com.example.adamantium.demonlord.DarkBatRenderer;
+import com.example.adamantium.dragon.InfectedDragonRenderer;
+import com.example.adamantium.dragon.InfectedDragonRegistry;
 import com.example.adamantium.demonlord.DemonLordRegistry;
 import com.example.adamantium.demonlord.DemonLordRenderer;
 import com.example.adamantium.infection.InfectionRegistry;
@@ -82,6 +84,7 @@ public class ClientSetup {
                 manager -> new AncientGolemRenderer(manager));
         RenderingRegistry.registerEntityRenderingHandler(CreatureRegistry.CHAMPION.get(), ChampionRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.LORD.get(), DemonLordRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(InfectedDragonRegistry.DRAGON.get(), InfectedDragonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.BAT.get(), DarkBatRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_ZOMBIE.get(),
                 InfectedZombieRenderer::new);

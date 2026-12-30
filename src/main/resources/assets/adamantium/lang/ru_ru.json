@@ -425,5 +425,7 @@
   "block.adamantium.infected_portal": "Заражённый портал",
   "dimension.adamantium.infected_wastes": "Заражённые пустоши",
   "biome.adamantium.infected_wastes": "Заражённые пустоши",
-  "block.adamantium.dark_door": "?????? ?????"
+  "block.adamantium.dark_door": "?????? ?????",
+  "entity.adamantium.infected_dragon": "Тёмный дракон",
+  "item.adamantium.infected_dragon_spawn_egg": "Яйцо призыва тёмного дракона"
 }

@@ -39,7 +39,7 @@ public class InfectedWastesChunkGenerator extends ChunkGenerator {
             Codec.unit(() -> new InfectedWastesChunkGenerator(0L));
     /** World spans block coordinates [-500, 500) on both horizontal axes. */
     public static final int HALF_SIZE = 500;
-    private static final int ROOM_HEIGHT = 112;
+    public static final int ROOM_HEIGHT = 112;
 
     private final long seed;
 

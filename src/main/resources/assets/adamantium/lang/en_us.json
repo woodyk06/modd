@@ -425,5 +425,7 @@
   "block.adamantium.infected_portal": "Infected Portal",
   "dimension.adamantium.infected_wastes": "Infected Wastes",
   "biome.adamantium.infected_wastes": "Infected Wastes",
-  "block.adamantium.dark_door": "Dark Door"
+  "block.adamantium.dark_door": "Dark Door",
+  "entity.adamantium.infected_dragon": "Dark Dragon",
+  "item.adamantium.infected_dragon_spawn_egg": "Dark Dragon Spawn Egg"
 }
