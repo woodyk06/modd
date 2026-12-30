@@ -12,7 +12,7 @@ import net.minecraft.util.math.MathHelper;
  * long raised neck, there are no front legs at all, and the folded wings double as forelimbs -
  * the wrists rest on the ground like front paws while the long wing fingers rise and sweep back
  * over the body. Only the two hind legs are real legs. Spines run from the neck to the tail tip.
- * UV atlas (128x128): scales 0..64 x 0..64, wing membrane 64..128 x 0..32,
+ * UV atlas (128x128): scales 0..64 x 0..64, wing membrane 64..128 x 0..64,
  * bone (horns, claws, plates) 0..16 x 64..80, eyes 16..48 x 64..96.
  */
 public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
@@ -36,28 +36,30 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ModelRenderer legBackLeft;
 
     /**
-     * Wing kinematics copied from the Ice and Fire hatchling: each wing is a single hand-fan whose
-     * hub sits on the flank just behind the shoulder, joined to the shoulder by a short thick wing
-     * base. The first (shortest) finger runs down to a broad paw and a claw planted on the ground
-     * and steps like a front leg; the other six fingers radiate from the same hub out to the side,
-     * up and back, and membrane panels fill every gap between neighbouring fingers. In flight all
-     * fingers lie nearly flat in the horizontal plane and the whole fan flaps gently.
+     * Wing kinematics copied from the Ice and Fire hatchling: each wing is one big upright hand-fan
+     * (a sail) whose hub sits high on the flank just behind the shoulder, joined to the shoulder by
+     * a short thick wing base. All fingers lie in a single plane tilted slightly outboard (yaw 0.75
+     * from straight back): the leading support finger runs down to a broad paw and a claw planted
+     * on the ground and steps like a front leg, while fingers 1..6 radiate upward and backward from
+     * the hub, membrane panels fill every gap between neighbouring fingers, and the fan reads as a
+     * solid sail with slightly protruding bone claw tips. In flight the fan spreads out sideways
+     * almost horizontally and the whole fan flaps gently.
      */
     private static final float SHOULDER_X = 2.8F;
     private static final float SHOULDER_Y = -3.0F;
     private static final float SHOULDER_Z = -2.2F;
-    private static final float HUB_X = 4.6F;
-    private static final float HUB_Y = 0.6F;
+    private static final float HUB_X = 3.8F;
+    private static final float HUB_Y = -1.8F;
     private static final float HUB_Z = -1.2F;
 
     /** Support finger (index 0) rest target on the ground, world coordinates of the right wing. */
-    private static final float SUPPORT_X = 8.0F;
+    private static final float SUPPORT_X = 5.9F;
     private static final float SUPPORT_Y = 23.9F;
-    private static final float SUPPORT_Z = -0.3F;
+    private static final float SUPPORT_Z = 1.1F;
     /** Fan fingers 1..6 (index 0 is the ground support): elevation (+ up), yaw (+X out), length. */
-    private static final float[] FINGER_ELEV = {0.0F, 0.38F, 0.66F, 0.84F, 0.77F, 0.52F, 0.17F};
-    private static final float[] FINGER_YAW = {0.0F, 1.885F, 1.676F, 1.326F, 0.908F, 0.489F, 0.140F};
-    private static final float[] FINGER_LEN = {9.95F, 15.5F, 19.5F, 21.5F, 20.0F, 16.5F, 11.5F};
+    private static final float[] FINGER_ELEV = {0.0F, -0.80F, -0.42F, -0.03F, 0.32F, 0.64F, 0.92F};
+    private static final float[] FINGER_YAW = {0.0F, 0.75F, 0.75F, 0.75F, 0.75F, 0.75F, 0.75F};
+    private static final float[] FINGER_LEN = {12.0F, 11.5F, 14.0F, 17.5F, 20.0F, 20.0F, 17.0F};
     private static final float SIT_EFAC = 0.93F;
     /** Flight: the same fan flattened almost horizontally and spread to the side, flapping as a whole. */
     private static final float[] FLY_ELEV = {0.02F, 0.06F, 0.10F, 0.12F, 0.10F, 0.05F, 0.0F};
@@ -247,7 +249,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             body.addChild(plate);
         }
 
-        // ---- wings: bent at the middle, the wrist claw walks on the ground, the fan lies along the flank ----
+        // ---- wings: shoulder hub with a ground-planted support finger and an upright sail fan ----
         buildWing(1);
         buildWing(-1);
 
@@ -302,8 +304,11 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         ModelRenderer base = new ModelRenderer(this, 0, 0);
         poseAxis(base, side * SHOULDER_X, SHOULDER_Y, SHOULDER_Z,
                 HUB_X - SHOULDER_X, HUB_Y - SHOULDER_Y, HUB_Z - SHOULDER_Z, side);
+        float bdx = HUB_X - SHOULDER_X;
+        float bdy = HUB_Y - SHOULDER_Y;
+        float bdz = HUB_Z - SHOULDER_Z;
         base.addBox(-1.15F, -1.0F, 0.0F, 2.3F, 2.0F,
-                MathHelper.sqrt(1.8F * 1.8F + 3.6F * 3.6F + 1.0F * 1.0F));
+                MathHelper.sqrt(bdx * bdx + bdy * bdy + bdz * bdz) + 0.4F);
         body.addChild(base);
 
         ModelRenderer[] fingers = new ModelRenderer[FINGER_LEN.length];
