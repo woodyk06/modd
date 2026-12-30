@@ -420,6 +420,6 @@
   "bestiary.adamantium.infected_sheep.drops": "Баранина (1–2).",
   "bestiary.adamantium.infected_chicken.weakness": "Огонь: +50% урона. Солнечный свет не вредит.",
   "bestiary.adamantium.infected_chicken.drops": "Перо (0–2), курица (1).",
-  "block.adamantium.dark_ore": "?????? ????",
-  "item.adamantium.dark_ingot": "?????? ??????"
+  "block.adamantium.dark_ore": "Тёмная руда",
+  "item.adamantium.dark_ingot": "Тёмный слиток"
 }
