@@ -17,8 +17,8 @@ import net.minecraft.world.gen.feature.NoFeatureConfig;
  */
 public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
     // Infection centres are rare, but every centre grows into a substantial territory.
-    private static final int SURFACE_RARITY = 220; // in chunks
-    private static final int UNDERGROUND_RARITY = 110; // in chunks
+    private static final int SURFACE_RARITY = 440; // in chunks
+    private static final int UNDERGROUND_RARITY = 220; // in chunks
     private final boolean surface;
 
     public InfectedPatchFeature(boolean surface) {
@@ -40,19 +40,19 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
     /** Higher stage territories cover a wide area and reach deep into the ground. */
     private static int surfaceRadius(int zoneStage, Random random) {
         switch (zoneStage) {
-            case 0: return 8 + random.nextInt(3);
-            case 1: return 12 + random.nextInt(5);
-            case 2: return 20 + random.nextInt(7);
-            default: return 30 + random.nextInt(11);
+            case 0: return 12 + random.nextInt(4);
+            case 1: return 18 + random.nextInt(7);
+            case 2: return 30 + random.nextInt(10);
+            default: return 45 + random.nextInt(16);
         }
     }
 
     private static int surfaceDepth(int zoneStage, Random random) {
         switch (zoneStage) {
-            case 0: return 2;
-            case 1: return 3 + random.nextInt(2);
-            case 2: return 5 + random.nextInt(2);
-            default: return 7 + random.nextInt(3);
+            case 0: return 3;
+            case 1: return 4 + random.nextInt(3);
+            case 2: return 7 + random.nextInt(3);
+            default: return 10 + random.nextInt(4);
         }
     }
 
@@ -96,6 +96,12 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
                 // The heart of the territory keeps the zone stage; only the far rim is one stage weaker.
                 int stage = Math.max(0, zoneStage - (dist > 0.74D ? 1 : 0));
                 int colTop = tops[dx + radius][dz + radius];
+                BlockPos topPos = new BlockPos(x + dx, colTop, z + dz);
+                if (world.getBlockState(topPos).getBlock() == Blocks.WATER) {
+                    // Open water inside the territory gets its own corrupted surface; natural ground is left alone.
+                    world.setBlock(topPos, InfectedWaterFluid.sourceState(), 2);
+                    continue;
+                }
                 int depth = 1 + random.nextInt(maxDepth);
                 for (int dy = 0; dy <= depth; dy++) {
                     BlockPos pos = new BlockPos(x + dx, colTop - dy, z + dz);
@@ -124,13 +130,11 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
                         if (wasAir && random.nextFloat() < 0.14F + stage * 0.05F) {
                             // Stronger territories grow denser corrupted grass.
                             world.setBlock(plantPos, AdamantiumMod.INFECTED_GRASS.get().defaultBlockState(), 2);
+                        } else if (stage == 3 && random.nextFloat() < 0.15F
+                                && world.getBlockState(plantPos).isAir(world, plantPos)) {
+                            // Energy growth only ever sits on freshly infected solid ground, never over water or canopies.
+                            world.setBlock(plantPos, AdamantiumMod.ENERGY_GROWTH.get().defaultBlockState(), 2);
                         }
-                    }
-                }
-                if (stage == 3 && random.nextFloat() < 0.15F) {
-                    BlockPos above = new BlockPos(x + dx, colTop + 1, z + dz);
-                    if (world.getBlockState(above).isAir(world, above)) {
-                        world.setBlock(above, AdamantiumMod.ENERGY_GROWTH.get().defaultBlockState(), 2);
                     }
                 }
             }
@@ -155,14 +159,14 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
         if (maxY < 8) return false;
         int cy = 8 + random.nextInt(maxY - 7);
         int zoneStage = randomStage(random);
-        int baseRadius = zoneStage == 0 ? 4 : zoneStage == 1 ? 6 : zoneStage == 2 ? 9 : 13;
-        int spread = zoneStage >= 2 ? 3 : 2;
+        int baseRadius = zoneStage == 0 ? 6 : zoneStage == 1 ? 9 : zoneStage == 2 ? 14 : 20;
+        int spread = zoneStage == 3 ? 4 : 3;
         int rx = baseRadius + random.nextInt(spread);
         int rz = baseRadius + random.nextInt(spread);
-        int ry = zoneStage == 0 ? 2 + random.nextInt(2)
-                : zoneStage == 1 ? 3 + random.nextInt(2)
-                : zoneStage == 2 ? 5 + random.nextInt(2)
-                : 7 + random.nextInt(3);
+        int ry = zoneStage == 0 ? 3 + random.nextInt(2)
+                : zoneStage == 1 ? 4 + random.nextInt(3)
+                : zoneStage == 2 ? 7 + random.nextInt(3)
+                : 10 + random.nextInt(4);
         boolean placed = false;
         for (int dx = -rx; dx <= rx; dx++) {
             for (int dy = -ry; dy <= ry; dy++) {
@@ -170,6 +174,7 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
                     double dist = (dx * dx) / (double) (rx * rx) + (dy * dy) / (double) (ry * ry)
                             + (dz * dz) / (double) (rz * rz);
                     if (dist > 1.0D - random.nextDouble() * 0.35D) continue;
+                    if (cy + dy < 1) continue;
                     BlockPos pos = new BlockPos(x + dx, cy + dy, z + dz);
                     if (world.getBlockState(pos).getBlock() != Blocks.STONE) continue;
                     int stage = Math.max(0, zoneStage - (dist > 0.74D ? 1 : 0));

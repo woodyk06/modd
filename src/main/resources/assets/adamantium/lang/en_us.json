@@ -349,5 +349,8 @@
   "item.adamantium.infected_zombie_spawn_egg": "Infected Zombie Spawn Egg",
   "item.adamantium.infected_skeleton_spawn_egg": "Infected Skeleton Spawn Egg",
   "item.adamantium.infected_creeper_spawn_egg": "Infected Creeper Spawn Egg",
-  "item.adamantium.infected_spider_spawn_egg": "Infected Spider Spawn Egg"
+  "item.adamantium.infected_spider_spawn_egg": "Infected Spider Spawn Egg",
+  "block.adamantium.infected_vines": "Infected Vines",
+  "block.adamantium.infected_water": "Infected Water",
+  "fluid.adamantium.infected_water": "Infected Water"
 }

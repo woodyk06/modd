@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.RotatedPillarBlock;
+import net.minecraft.block.VineBlock;
 import net.minecraft.state.properties.DoubleBlockHalf;
 import net.minecraft.util.Direction;
 import net.minecraft.util.math.BlockPos;
@@ -22,8 +23,11 @@ public final class InfectedTrees {
     private InfectedTrees() {
     }
 
-    /** Infected state for a vanilla log, wood, leaves or sapling block, preserving axis and leaf decay data. */
+    /** Infected state for a vanilla log, wood, leaves, sapling or vine block, preserving its shape data. */
     public static BlockState infectedState(BlockState old) {
+        if (old.getBlock() == Blocks.VINE) {
+            return infectedVineState(old);
+        }
         RegistryObject<Block> target = InfectedWoodRegistry.infectedFor(old.getBlock());
         if (target != null) {
             BlockState state = target.get().defaultBlockState();
@@ -45,7 +49,56 @@ public final class InfectedTrees {
     }
 
     public static boolean isInfectableWood(BlockState state) {
-        return InfectedWoodRegistry.infectedFor(state.getBlock()) != null || isVanillaSapling(state.getBlock());
+        return InfectedWoodRegistry.infectedFor(state.getBlock()) != null || isVanillaSapling(state.getBlock())
+                || state.getBlock() == Blocks.VINE;
+    }
+
+    /** Copies every face attachment of a vanilla vine onto its infected counterpart. */
+    private static BlockState infectedVineState(BlockState old) {
+        BlockState state = AdamantiumMod.INFECTED_VINES.get().defaultBlockState();
+        if (old.hasProperty(VineBlock.UP)) state = state.setValue(VineBlock.UP, old.getValue(VineBlock.UP));
+        if (old.hasProperty(VineBlock.NORTH)) state = state.setValue(VineBlock.NORTH, old.getValue(VineBlock.NORTH));
+        if (old.hasProperty(VineBlock.EAST)) state = state.setValue(VineBlock.EAST, old.getValue(VineBlock.EAST));
+        if (old.hasProperty(VineBlock.SOUTH)) state = state.setValue(VineBlock.SOUTH, old.getValue(VineBlock.SOUTH));
+        if (old.hasProperty(VineBlock.WEST)) state = state.setValue(VineBlock.WEST, old.getValue(VineBlock.WEST));
+        return state;
+    }
+
+    /** Corrupts a whole connected cluster of vanilla vines without touching infected ones. */
+    public static boolean infectVines(IWorld world, BlockPos start, Random random) {
+        BlockPos origin = start.immutable();
+        if (world.getBlockState(origin).getBlock() != Blocks.VINE) return false;
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Set<BlockPos> visited = new HashSet<>();
+        queue.add(origin);
+        int converted = 0;
+        while (!queue.isEmpty() && converted < 512) {
+            BlockPos pos = queue.poll();
+            if (!visited.add(pos)) continue;
+            BlockState state = world.getBlockState(pos);
+            if (state.getBlock() != Blocks.VINE) continue;
+            world.setBlock(pos, infectedVineState(state), 2);
+            converted++;
+            for (Direction dir : Direction.values()) {
+                BlockPos next = pos.relative(dir);
+                int dx = next.getX() - origin.getX();
+                int dy = next.getY() - origin.getY();
+                int dz = next.getZ() - origin.getZ();
+                if (dx < -4 || dx > 4 || dz < -4 || dz > 4 || dy < -12 || dy > 6) continue;
+                if (visited.contains(next)) continue;
+                if (world.getBlockState(next).getBlock() == Blocks.VINE) queue.add(next.immutable());
+            }
+        }
+        return converted > 0;
+    }
+
+    private static void infectAdjacentVines(IWorld world, BlockPos pos, Random random) {
+        for (Direction dir : Direction.values()) {
+            BlockPos side = pos.relative(dir);
+            if (world.getBlockState(side).getBlock() == Blocks.VINE) {
+                infectVines(world, side, random);
+            }
+        }
     }
 
     private static boolean isVanillaSapling(Block block) {
@@ -61,6 +114,9 @@ public final class InfectedTrees {
         BlockState first = world.getBlockState(start);
         BlockState firstInfected = infectedState(first);
         if (firstInfected == null) return false;
+        if (first.getBlock() == Blocks.VINE) {
+            return infectVines(world, start, random);
+        }
         if (!(first.getBlock() instanceof RotatedPillarBlock) && !(first.getBlock() instanceof LeavesBlock)) {
             world.setBlock(start, firstInfected, 2);
             return true;
@@ -77,6 +133,8 @@ public final class InfectedTrees {
             if (infected == null) continue;
             world.setBlock(pos, infected, 2);
             converted++;
+            // Vines hanging on corrupted trunks and leaves turn infected together with the tree.
+            infectAdjacentVines(world, pos, random);
             for (Direction dir : Direction.values()) {
                 BlockPos next = pos.relative(dir);
                 int dx = next.getX() - start.getX();
@@ -110,6 +168,9 @@ public final class InfectedTrees {
         } else if (isInfectableWood(plantState)) {
             infectTree(world, plantPos, random);
         }
+        // Vines clinging to the sides of the fresh infected soil or the plant above it are corrupted too.
+        infectAdjacentVines(world, soilPos, random);
+        infectAdjacentVines(world, plantPos, random);
     }
 
     /** Same as {@link #afterInfected} but with a plain World, used by block ticks. */

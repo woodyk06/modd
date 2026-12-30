@@ -349,5 +349,8 @@
   "item.adamantium.infected_zombie_spawn_egg": "Яйцо призыва: Заражённый зомби",
   "item.adamantium.infected_skeleton_spawn_egg": "Яйцо призыва: Заражённый скелет",
   "item.adamantium.infected_creeper_spawn_egg": "Яйцо призыва: Заражённый крипер",
-  "item.adamantium.infected_spider_spawn_egg": "Яйцо призыва: Заражённый паук"
+  "item.adamantium.infected_spider_spawn_egg": "Яйцо призыва: Заражённый паук",
+  "block.adamantium.infected_vines": "Заражённые лианы",
+  "block.adamantium.infected_water": "Заражённая вода",
+  "fluid.adamantium.infected_water": "Заражённая вода"
 }

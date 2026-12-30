@@ -123,6 +123,11 @@ public class InfectedBlock extends Block {
         Direction dir = dirs[random.nextInt(dirs.length)];
         BlockPos target = pos.relative(dir);
         BlockState targetState = world.getBlockState(target);
+        // Water touched by the infection slowly turns into its corrupted counterpart.
+        if (targetState.getBlock() == Blocks.WATER && world.getFluidState(target).isSource()) {
+            world.setBlock(target, InfectedWaterFluid.sourceState(), 3);
+            return;
+        }
         // Logs, bark, leaves and saplings turn into their infected variants as a whole tree.
         if (InfectedTrees.isInfectableWood(targetState)) {
             InfectedTrees.infectTree(world, target, random);

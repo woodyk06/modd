@@ -77,6 +77,9 @@ public class AdamantiumMod {
     public static final RegistryObject<Block> INFECTED_SAPLING = BLOCKS.register("infected_sapling",
             () -> new InfectedSaplingBlock(Block.Properties.copy(Blocks.OAK_SAPLING)
                     .lightLevel(state -> 2)));
+    public static final RegistryObject<Block> INFECTED_VINES = BLOCKS.register("infected_vines",
+            () -> new InfectedVinesBlock(Block.Properties.copy(Blocks.VINE)
+                    .lightLevel(state -> 3)));
 
     public static final RegistryObject<Item> INFECTED_STONE_ITEM = ITEMS.register("infected_stone",
             () -> new BlockItem(INFECTED_STONE.get(), new Item.Properties().tab(TAB)));
@@ -92,6 +95,8 @@ public class AdamantiumMod {
             () -> new BlockItem(INFECTED_GRASS.get(), new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> INFECTED_SAPLING_ITEM = ITEMS.register("infected_sapling",
             () -> new BlockItem(INFECTED_SAPLING.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> INFECTED_VINES_ITEM = ITEMS.register("infected_vines",
+            () -> new BlockItem(INFECTED_VINES.get(), new Item.Properties().tab(TAB)));
 
     public static final RegistryObject<Item> DARK_ADAMANTIUM_SHARD = ITEMS.register("dark_adamantium_shard",
             () -> new Item(new Item.Properties().tab(TAB)));
@@ -222,6 +227,7 @@ public class AdamantiumMod {
         com.example.adamantium.demonlord.DemonLordRegistry.register(bus);
         com.example.adamantium.infection.InfectionRegistry.register(bus);
         InfectedWoodRegistry.register(bus);
+        InfectedWaterFluid.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
