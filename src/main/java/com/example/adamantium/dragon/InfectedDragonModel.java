@@ -44,30 +44,34 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private final ModelRenderer legBackLeft;
 
     /**
-     * Wing kinematics (Ice and Fire style): the wing leaves the shoulder, is bent at the middle
-     * elbow and its wrist ends in a claw that rests on the ground and is used as a front paw when
-     * walking. The folded membrane is a fan of long finger bones with panels between them, lying
-     * along the flank from the planted wrist up over the back and down towards the tail base.
+     * Wing kinematics (Ice and Fire style): the wing leaves the shoulder on top of the back, is
+     * bent at the middle elbow and its wrist ends in a claw that rests on the ground and is used
+     * as a front paw when walking. The folded membrane is a fan of long finger bones with panels
+     * between them, hanging from the bend at the elbow down along the flank to the ground and
+     * sweeping back towards the tail base.
      */
-    private static final float ARM1 = 5.94F;  // shoulder -> elbow ("middle" bend)
-    private static final float ARM2 = 13.8F;  // elbow -> wrist
+    private static final float ARM1 = 5.71F;  // shoulder -> elbow ("middle" bend)
+    private static final float ARM2 = 16.92F; // elbow -> wrist
     private static final float SHOULDER_X = 3.0F;
-    private static final float SHOULDER_Y = -1.6F;
-    private static final float SHOULDER_Z = -3.2F;
+    private static final float SHOULDER_Y = -3.0F;
+    private static final float SHOULDER_Z = -2.5F;
 
-    /** Fan finger elevation above horizontal (radians) and length. */
-    private static final float[] FINGER_ELEV = {0.62F, 0.46F, 0.30F, 0.14F, 0.00F, -0.14F};
-    private static final float[] FINGER_LEN = {20.0F, 20.5F, 19.5F, 17.0F, 13.5F, 9.0F};
-    /** Flight: fingers spread in the horizontal plane by yaw, from leading edge back. */
-    private static final float FLY_PHI0 = 1.92F;
+    /** Fan finger elevation (negative = hanging down) and sideways yaw, plus length. */
+    private static final float[] FINGER_ELEV = {-1.29F, -1.10F, -0.85F, -0.60F, -0.35F, -0.10F};
+    private static final float[] FINGER_YAW = {0.60F, 0.55F, 0.42F, 0.30F, 0.18F, 0.08F};
+    private static final float[] FINGER_LEN = {16.9F, 19.0F, 19.5F, 18.0F, 15.0F, 10.5F};
+    /** Flight: fingers lie flat in the horizontal plane, spread by yaw from leading edge back. */
+    private static final float FLY_PHI0 = 1.18F;
     private static final float FLY_DPHI = 0.17F;
     private static final float[] PANEL_ELEV = new float[5];
+    private static final float[] PANEL_YAW = new float[5];
     private static final float[] PANEL_LEN = new float[5];
     private static final float[] PANEL_CHORD = new float[5];
 
     static {
         for (int i = 0; i < PANEL_ELEV.length; i++) {
             PANEL_ELEV[i] = (FINGER_ELEV[i] + FINGER_ELEV[i + 1]) * 0.5F;
+            PANEL_YAW[i] = (FINGER_YAW[i] + FINGER_YAW[i + 1]) * 0.5F;
             PANEL_LEN[i] = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.94F;
             PANEL_CHORD[i] = 2.0F * PANEL_LEN[i]
                     * MathHelper.sin((FINGER_ELEV[i] - FINGER_ELEV[i + 1]) * 0.5F) * 1.05F;
@@ -80,10 +84,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private ModelRenderer[] fanPanelsLeft;
 
     /** Right-wing arm pose constants; the left wing mirrors them (negated yRot / zRot). */
-    private static final float[] WALK_ROOT = {0.220F, 0.464F};
-    private static final float[] WALK_ELBOW = {2.309F, 0.394F, -3.049F};
-    private static final float[] SIT_ROOT = {0.222F, 0.447F};
-    private static final float[] SIT_ELBOW = {2.294F, 0.336F, -3.063F};
+    private static final float[] WALK_ROOT = {0.830F, 0.675F};
+    private static final float[] WALK_ELBOW = {-2.142F, -0.024F, 0.027F};
+    private static final float[] SIT_ROOT = {0.830F, 0.675F};
+    private static final float[] SIT_ELBOW = {-2.142F, -0.024F, 0.027F};
     private static final float[] FLY_ROOT = {0.0F, 1.571F};
     private static final float[] FLY_ELBOW = {-0.046F, -0.390F, 0.033F};
     /** Orientation of the white walking claw pointing forward along the ground. */
@@ -289,10 +293,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     /**
      * Builds one wing. The root bone at the shoulder and the elbow bone at (0,0,ARM1) carry the
      * arm boxes along their local +Z; their fixed Euler angles are chosen per state in setupAnim
-     * so that the wrist (ARM2 further along the elbow) rests on the ground. The palm, the white
-     * walking claw and the fan of finger bones / membrane panels are separate body children whose
-     * pivot is moved to the computed wrist position every frame, so the whole wing can be posed
-     * freely: bones along +Z tilted up by xRot (elevation) and fanned outward by yRot.
+     * so that the wrist (ARM2 further along the elbow) rests on the ground. The palm and the white
+     * walking claw are body children moved to the computed wrist every frame; the fan of finger
+     * bones / membrane panels are body children moved to the elbow bend (hub) every frame, so the
+     * whole wing is posed freely: bones along +Z tilted by xRot (elevation) and yawed by yRot.
      */
     private void buildWing(int side) {
         ModelRenderer root = new ModelRenderer(this, 0, 0);
@@ -312,7 +316,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
 
         // White walking claw that points forward from the wrist and rests on the ground.
         ModelRenderer claw = new ModelRenderer(this, 0, 64);
-        claw.addBox(-0.6F, -0.55F, 0.0F, 1.2F, 1.1F, 2.2F);
+        claw.addBox(-0.6F, -0.55F, 0.0F, 1.2F, 1.1F, 2.9F);
         body.addChild(claw);
 
         ModelRenderer[] fingers = new ModelRenderer[FINGER_ELEV.length];
@@ -364,14 +368,18 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         return new float[] {x2 * cz - y1 * sz, x2 * sz + y1 * cz, z2};
     }
 
-    /** Position of the wrist in body-local space from the shoulder, root and elbow rotations. */
-    private static void wingWrist(float side, float rx, float ry, float rz, float ex, float ey, float ez, float[] out) {
+    /** Computes the elbow bend (hub) and the wrist in body-local space. */
+    private static void wingJoints(float side, float rx, float ry, float rz, float ex, float ey, float ez,
+            float[] hub, float[] wrist) {
         float[] a = rotate(rx, ry, rz, 0.0F, 0.0F, ARM1);
+        hub[0] = side * SHOULDER_X + a[0];
+        hub[1] = SHOULDER_Y + a[1];
+        hub[2] = SHOULDER_Z + a[2];
         float[] b = rotate(ex, ey, ez, 0.0F, 0.0F, ARM2);
         float[] c = rotate(rx, ry, rz, b[0], b[1], b[2]);
-        out[0] = side * SHOULDER_X + a[0] + c[0];
-        out[1] = SHOULDER_Y + a[1] + c[1];
-        out[2] = SHOULDER_Z + a[2] + c[2];
+        wrist[0] = hub[0] + c[0];
+        wrist[1] = hub[1] + c[1];
+        wrist[2] = hub[2] + c[2];
     }
 
     private void addPlate(ModelRenderer parent, float x, float y, float z, float w, float h, float d) {
@@ -412,16 +420,16 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         float walkPhase = limbSwing * 0.6662F;
 
         // ---- wings ----
-        // Grounded: shoulder -> upper arm bent at the middle elbow -> forearm running down to the
-        // wrist, whose claw rests on the ground and steps alternately with the hind legs; the fan
-        // of fingers / membrane lies along the flank (top finger rises over the back, the trailing
-        // one drops to the tail base). Flight: arms spread horizontally and flap, fan flattened
-        // and swept outward.
+        // Grounded: shoulder on top of the back -> upper arm bent at the middle elbow -> forearm
+        // running down to the wrist, whose claw rests on the ground and steps alternately with the
+        // hind legs; the fan of fingers / membrane hangs from the elbow bend down along the flank
+        // to the ground, sweeping towards the tail base. Flight: arms spread horizontally and flap,
+        // fan flattened and swept outward.
         float breathe = MathHelper.cos(ageInTicks * 0.06F) * 0.02F;
         float stride = MathHelper.cos(walkPhase) * amp;
         float flap = MathHelper.cos(ageInTicks * 0.85F) * 0.45F;
         float efac;
-        float phi;
+        float[] hubPos = new float[3];
         float[] wristPos = new float[3];
         for (int s = 0; s < 2; s++) {
             int side = s == 0 ? 1 : -1;
@@ -438,8 +446,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
                 ex = FLY_ELBOW[0];
                 ey = side * FLY_ELBOW[1];
                 ez = side * FLY_ELBOW[2];
-                efac = 0.30F;
-                phi = side * 1.30F;
+                efac = 1.0F;
             } else if (sitting) {
                 rx = SIT_ROOT[0] + breathe;
                 ry = side * SIT_ROOT[1];
@@ -447,18 +454,16 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
                 ex = SIT_ELBOW[0];
                 ey = side * SIT_ELBOW[1];
                 ez = side * SIT_ELBOW[2];
-                efac = 0.90F;
-                phi = side * 0.14F;
+                efac = 0.92F;
             } else {
                 float step = side > 0 ? stride : -stride;
                 rx = WALK_ROOT[0] + 0.10F * Math.max(0.0F, step) + breathe;
-                ry = side * WALK_ROOT[1] + 0.36F * stride;
+                ry = side * WALK_ROOT[1] + 0.18F * stride;
                 rz = 0.0F;
                 ex = WALK_ELBOW[0];
                 ey = side * WALK_ELBOW[1];
                 ez = side * WALK_ELBOW[2];
                 efac = 1.0F;
-                phi = side * 0.10F;
             }
             ModelRenderer root = side > 0 ? wingRight : wingLeft;
             ModelRenderer fore = side > 0 ? elbowRight : elbowLeft;
@@ -471,7 +476,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             fore.yRot = ey;
             fore.zRot = ez;
 
-            wingWrist(side, rx, ry, rz, ex, ey, ez, wristPos);
+            wingJoints(side, rx, ry, rz, ex, ey, ez, hubPos, wristPos);
+            float hx = hubPos[0];
+            float hy = hubPos[1];
+            float hz = hubPos[2];
             float wx = wristPos[0];
             float wy = wristPos[1];
             float wz = wristPos[2];
@@ -483,26 +491,26 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
 
             ModelRenderer[] fingers = side > 0 ? fanFingersRight : fanFingersLeft;
             for (int i = 0; i < FINGER_ELEV.length; i++) {
-                fingers[i].setPos(wx, wy, wz);
+                fingers[i].setPos(hx, hy, hz);
                 fingers[i].zRot = 0.0F;
                 if (airborne) {
                     fingers[i].xRot = 0.0F;
                     fingers[i].yRot = side * (FLY_PHI0 - i * FLY_DPHI);
                 } else {
                     fingers[i].xRot = FINGER_ELEV[i] * efac;
-                    fingers[i].yRot = phi;
+                    fingers[i].yRot = side * FINGER_YAW[i];
                 }
             }
             ModelRenderer[] panels = side > 0 ? fanPanelsRight : fanPanelsLeft;
             for (int i = 0; i < PANEL_ELEV.length; i++) {
-                panels[i].setPos(wx, wy, wz);
+                panels[i].setPos(hx, hy, hz);
                 panels[i].zRot = 0.0F;
                 if (airborne) {
                     panels[i].xRot = 0.0F;
                     panels[i].yRot = side * (FLY_PHI0 + FLY_DPHI * 0.5F - i * FLY_DPHI);
                 } else {
                     panels[i].xRot = PANEL_ELEV[i] * efac;
-                    panels[i].yRot = phi;
+                    panels[i].yRot = side * PANEL_YAW[i];
                 }
             }
         }
