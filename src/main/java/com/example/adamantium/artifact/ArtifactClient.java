@@ -120,6 +120,8 @@ public class ArtifactClient {
             MatrixStack matrix = event.getMatrixStack();
             int mouseX = event.getMouseX();
             int mouseY = event.getMouseY();
+            matrix.pushPose();
+            matrix.translate(-screen.getGuiLeft(), -screen.getGuiTop(), 0.0D);
             net.minecraft.util.text.TranslationTextComponent label =
                     new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
             if (screen instanceof InventoryScreen) {
@@ -163,6 +165,7 @@ public class ArtifactClient {
                                 : net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL),
                         mouseX, mouseY);
             }
+            matrix.popPose();
         }
 
         @SubscribeEvent
