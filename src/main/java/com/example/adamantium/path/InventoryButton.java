@@ -58,8 +58,6 @@ public class InventoryButton extends Button {
         public static void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
             if (event.getGui() instanceof InventoryScreen || event.getGui() instanceof CreativeScreen) {
                 event.addWidget(new InventoryButton((ContainerScreen<?>) event.getGui()));
-                event.addWidget(new com.example.adamantium.artifact.InventoryArtifactButton(
-                        (ContainerScreen<?>) event.getGui()));
             }
         }
     }

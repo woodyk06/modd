@@ -7,7 +7,7 @@ import com.example.adamantium.path.PathNetwork;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.AbstractGui;
-import net.minecraft.client.gui.screen.inventory.CreativeScreen;
+import net.minecraft.client.gui.screen.inventory.ContainerScreen;
 import net.minecraft.client.gui.screen.inventory.InventoryScreen;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -17,7 +17,7 @@ import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Keeps the synced artifact slots and draws the coloured bonus hearts on the HUD. */
+/** Draws the six artifact slots inside the survival inventory and the coloured bonus hearts on the HUD. */
 public class ArtifactClient {
     private static final ItemStack[] SLOTS = new ItemStack[ArtifactData.SLOTS];
     static {
@@ -49,12 +49,80 @@ public class ArtifactClient {
         return index >= 0 && index < SLOTS.length ? SLOTS[index] : ItemStack.EMPTY;
     }
 
+    /** Slots sit right of the leggings/boots armor slots: two rows of three. */
+    private static int slotX(ContainerScreen<?> screen, int index) {
+        return screen.getGuiLeft() + 26 + (index % 3) * 20;
+    }
+
+    private static int slotY(ContainerScreen<?> screen, int index) {
+        return screen.getGuiTop() + 44 + (index / 3) * 18;
+    }
+
+    private static int hovered(ContainerScreen<?> screen, double mouseX, double mouseY) {
+        for (int i = 0; i < ArtifactData.SLOTS; i++) {
+            int x = slotX(screen, i);
+            int y = slotY(screen, i);
+            if (mouseX >= x && mouseX < x + 18 && mouseY >= y && mouseY < y + 18) return i;
+        }
+        return -1;
+    }
+
     @Mod.EventBusSubscriber(modid = AdamantiumMod.MOD_ID, value = Dist.CLIENT)
     public static class Events {
         @SubscribeEvent
         public static void onInit(GuiScreenEvent.InitGuiEvent.Post event) {
-            if (event.getGui() instanceof InventoryScreen || event.getGui() instanceof CreativeScreen) {
+            if (event.getGui() instanceof InventoryScreen) {
                 PathNetwork.requestArtifacts();
+            }
+        }
+
+        @SubscribeEvent
+        public static void onClick(GuiScreenEvent.MouseClickedEvent.Pre event) {
+            if (!(event.getGui() instanceof InventoryScreen)) return;
+            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
+            int slot = hovered(screen, event.getMouseX(), event.getMouseY());
+            if (slot < 0) return;
+            PathNetwork.clickArtifact(slot);
+            event.setCanceled(true);
+        }
+
+        @SubscribeEvent
+        public static void onDraw(GuiScreenEvent.DrawScreenEvent.Post event) {
+            if (!(event.getGui() instanceof InventoryScreen)) return;
+            ContainerScreen<?> screen = (ContainerScreen<?>) event.getGui();
+            Minecraft minecraft = Minecraft.getInstance();
+            MatrixStack matrix = event.getMatrixStack();
+            net.minecraft.util.text.TranslationTextComponent label =
+                    new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
+            int labelX = screen.getGuiLeft() + 26 + (60 - minecraft.font.width(label)) / 2;
+            minecraft.font.draw(matrix, label, labelX, screen.getGuiTop() + 32, 0xFF404040);
+            for (int i = 0; i < ArtifactData.SLOTS; i++) {
+                int x = slotX(screen, i);
+                int y = slotY(screen, i);
+                boolean hover = event.getMouseX() >= x && event.getMouseX() < x + 18
+                        && event.getMouseY() >= y && event.getMouseY() < y + 18;
+                AbstractGui.fill(matrix, x, y, x + 18, y + 18, 0xFF8B8B8B);
+                AbstractGui.fill(matrix, x, y, x + 18, y + 1, 0xFF373737);
+                AbstractGui.fill(matrix, x, y, x + 1, y + 18, 0xFF373737);
+                AbstractGui.fill(matrix, x, y + 17, x + 18, y + 18, 0xFFFFFFFF);
+                AbstractGui.fill(matrix, x + 17, y, x + 18, y + 18, 0xFFFFFFFF);
+                if (hover) AbstractGui.fill(matrix, x + 1, y + 1, x + 17, y + 17, 0x33FFFFFF);
+                ItemStack stack = SLOTS[i];
+                if (!stack.isEmpty()) {
+                    minecraft.getItemRenderer().renderAndDecorateFakeItem(stack, x + 1, y + 1);
+                }
+            }
+            ItemStack carried = minecraft.player == null ? ItemStack.EMPTY : minecraft.player.inventory.getCarried();
+            if (!carried.isEmpty()) {
+                minecraft.getItemRenderer().renderAndDecorateFakeItem(carried, event.getMouseX() - 8,
+                        event.getMouseY() - 8);
+            }
+            int slot = hovered(screen, event.getMouseX(), event.getMouseY());
+            if (slot >= 0 && !SLOTS[slot].isEmpty()) {
+                screen.renderComponentTooltip(matrix, SLOTS[slot].getTooltipLines(minecraft.player,
+                        minecraft.options.advancedItemTooltips ? net.minecraft.client.util.ITooltipFlag.TooltipFlags.ADVANCED
+                                : net.minecraft.client.util.ITooltipFlag.TooltipFlags.NORMAL),
+                        event.getMouseX(), event.getMouseY());
             }
         }
 
