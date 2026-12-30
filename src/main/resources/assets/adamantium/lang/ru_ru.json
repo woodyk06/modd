@@ -421,5 +421,9 @@
   "bestiary.adamantium.infected_chicken.weakness": "Огонь: +50% урона. Солнечный свет не вредит.",
   "bestiary.adamantium.infected_chicken.drops": "Перо (0–2), курица (1).",
   "block.adamantium.dark_ore": "Тёмная руда",
-  "item.adamantium.dark_ingot": "Тёмный слиток"
+  "item.adamantium.dark_ingot": "Тёмный слиток",
+  "block.adamantium.infected_portal": "Заражённый портал",
+  "dimension.adamantium.infected_wastes": "Заражённые пустоши",
+  "biome.adamantium.infected_wastes": "Заражённые пустоши",
+  "block.adamantium.dark_door": "?????? ?????"
 }

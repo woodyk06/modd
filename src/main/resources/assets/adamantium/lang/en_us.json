@@ -421,5 +421,9 @@
   "bestiary.adamantium.infected_chicken.weakness": "Fire: +50% damage. Sunlight does not harm it.",
   "bestiary.adamantium.infected_chicken.drops": "Feather (0–2), raw chicken (1).",
   "block.adamantium.dark_ore": "Dark Ore",
-  "item.adamantium.dark_ingot": "Dark Ingot"
+  "item.adamantium.dark_ingot": "Dark Ingot",
+  "block.adamantium.infected_portal": "Infected Portal",
+  "dimension.adamantium.infected_wastes": "Infected Wastes",
+  "biome.adamantium.infected_wastes": "Infected Wastes",
+  "block.adamantium.dark_door": "Dark Door"
 }

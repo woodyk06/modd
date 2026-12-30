@@ -69,7 +69,8 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
         BlockPos ground = new BlockPos(x, top - 1, z);
         Block groundBlock = world.getBlockState(ground).getBlock();
         if (groundBlock != Blocks.GRASS_BLOCK && groundBlock != Blocks.DIRT && groundBlock != Blocks.PODZOL
-                && groundBlock != Blocks.COARSE_DIRT && groundBlock != Blocks.STONE) {
+                && groundBlock != Blocks.COARSE_DIRT && groundBlock != Blocks.STONE
+                && !(groundBlock instanceof InfectedBlock)) {
             return false;
         }
         if (!world.getFluidState(ground.above()).isEmpty()) return false;
@@ -107,7 +108,8 @@ public class InfectedPatchFeature extends Feature<NoFeatureConfig> {
                     BlockPos pos = new BlockPos(x + dx, colTop - dy, z + dz);
                     Block current = world.getBlockState(pos).getBlock();
                     if (current != Blocks.GRASS_BLOCK && current != Blocks.DIRT && current != Blocks.PODZOL
-                            && current != Blocks.COARSE_DIRT && current != Blocks.STONE) {
+                            && current != Blocks.COARSE_DIRT && current != Blocks.STONE
+                            && !(current instanceof InfectedBlock)) {
                         break;
                     }
                     double roll = random.nextDouble();

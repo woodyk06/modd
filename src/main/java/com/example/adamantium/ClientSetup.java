@@ -58,6 +58,8 @@ public class ClientSetup {
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_GRASS.get(), RenderType.cutout()));
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_SAPLING.get(), RenderType.cutout()));
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_VINES.get(), RenderType.cutout()));
+        event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_PORTAL.get(), RenderType.translucent()));
+        event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.DARK_DOOR.get(), RenderType.cutout()));
         for (InfectedWoodRegistry.WoodSet set : InfectedWoodRegistry.sets()) {
             if (set.leaves != null) {
                 event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(set.leaves.get(), RenderType.cutoutMipped()));

@@ -70,6 +70,8 @@ public class AdamantiumMod {
             () -> new InfectedBlock(Block.Properties.copy(Blocks.COBBLESTONE).randomTicks()
                     .lightLevel(state -> InfectedBlock.lightFor(state.getValue(InfectedBlock.STAGE)))
                     .harvestTool(ToolType.PICKAXE).harvestLevel(1), InfectedBlock.Kind.COBBLESTONE));
+    public static final RegistryObject<Block> INFECTED_PORTAL = BLOCKS.register("infected_portal",
+            () -> new InfectedPortalBlock(Block.Properties.copy(Blocks.NETHER_PORTAL)));
     public static final RegistryObject<Block> INFECTION_CORE = BLOCKS.register("infection_core",
             () -> new InfectionCoreBlock(Block.Properties.copy(Blocks.DIAMOND_BLOCK).strength(3.0F, 6.0F)
                     .randomTicks().lightLevel(state -> 12).harvestTool(ToolType.PICKAXE).harvestLevel(2)));
@@ -87,6 +89,9 @@ public class AdamantiumMod {
     public static final RegistryObject<Block> INFECTED_VINES = BLOCKS.register("infected_vines",
             () -> new InfectedVinesBlock(Block.Properties.copy(Blocks.VINE)
                     .lightLevel(state -> 3)));
+    public static final RegistryObject<Block> DARK_DOOR = BLOCKS.register("dark_door",
+            () -> new net.minecraft.block.DoorBlock(Block.Properties.copy(Blocks.DARK_OAK_DOOR)
+                    .strength(3.0F, 6.0F)));
 
     public static final RegistryObject<Item> INFECTED_STONE_ITEM = ITEMS.register("infected_stone",
             () -> new BlockItem(INFECTED_STONE.get(), new Item.Properties().tab(TAB)));
@@ -104,6 +109,8 @@ public class AdamantiumMod {
             () -> new BlockItem(INFECTED_SAPLING.get(), new Item.Properties().tab(TAB)));
     public static final RegistryObject<Item> INFECTED_VINES_ITEM = ITEMS.register("infected_vines",
             () -> new BlockItem(INFECTED_VINES.get(), new Item.Properties().tab(TAB)));
+    public static final RegistryObject<Item> DARK_DOOR_ITEM = ITEMS.register("dark_door",
+            () -> new BlockItem(DARK_DOOR.get(), new Item.Properties().tab(TAB)));
 
     public static final RegistryObject<Item> DARK_ADAMANTIUM_SHARD = ITEMS.register("dark_adamantium_shard",
             () -> new Item(new Item.Properties().tab(TAB)));
@@ -238,33 +245,34 @@ public class AdamantiumMod {
         com.example.adamantium.infection.InfectionRegistry.register(bus);
         InfectedWoodRegistry.register(bus);
         InfectedWaterFluid.register(bus);
+        InfectedDimension.register(bus);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(WorldGen.class);
     }
 
     public static class WorldGen {
-        private static final ConfiguredFeature<?, ?> ADAMANTIUM_ORE_FEATURE =
+        public static final ConfiguredFeature<?, ?> ADAMANTIUM_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(32).squared().count(6);
 
         // one extra vein in every fourth chunk
-        private static final ConfiguredFeature<?, ?> EXTRA_ORE_FEATURE =
+        public static final ConfiguredFeature<?, ?> EXTRA_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         ADAMANTIUM_ORE.get().defaultBlockState(), 4))
                         .range(32).squared().chance(2);
 
         // by far the rarest ore: one tiny vein in every eighth chunk, deep down
-        private static final ConfiguredFeature<?, ?> DARK_ORE_FEATURE =
+        public static final ConfiguredFeature<?, ?> DARK_ORE_FEATURE =
                 Feature.ORE.configured(new OreFeatureConfig(
                         OreFeatureConfig.FillerBlockType.NATURAL_STONE,
                         DARK_ORE.get().defaultBlockState(), 2))
                         .range(16).squared().chance(8);
 
-        private static final ConfiguredFeature<?, ?> INFECTED_SURFACE_FEATURE =
+        public static final ConfiguredFeature<?, ?> INFECTED_SURFACE_FEATURE =
                 INFECTED_SURFACE.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
-        private static final ConfiguredFeature<?, ?> INFECTED_UNDERGROUND_FEATURE =
+        public static final ConfiguredFeature<?, ?> INFECTED_UNDERGROUND_FEATURE =
                 INFECTED_UNDERGROUND.get().configured(net.minecraft.world.gen.feature.NoFeatureConfig.INSTANCE);
 
         @SubscribeEvent
