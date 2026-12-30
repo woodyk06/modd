@@ -358,30 +358,30 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             // Folded wing standing on its wrist like a front leg. The upper arm reaches down to
             // the ground; the wing finger and membrane sweep up and back over the flank.
             float breathe = MathHelper.cos(ageInTicks * 0.07F) * 0.02F;
-            float foldZ = sitting ? 0.88F : 1.16F;
-            float fingerUp = sitting ? 1.55F : 1.72F;
-            float sweep = sitting ? 1.08F : 1.18F;
             if (sitting) {
-                wingRight.zRot = foldZ + breathe;
-                wingLeft.zRot = -(foldZ + breathe);
+                // Sitting: wings tucked along the flanks, wrists still resting on the ground.
+                wingRight.zRot = 0.88F + breathe;
+                wingLeft.zRot = -(0.88F + breathe);
                 wingRight.yRot = 0.06F;
                 wingLeft.yRot = 0.06F;
-                wristRight.zRot = -fingerUp;
-                wristLeft.zRot = fingerUp;
-                wristRight.yRot = -sweep;
-                wristLeft.yRot = sweep;
+                wristRight.zRot = -1.55F;
+                wristLeft.zRot = 1.55F;
+                wristRight.yRot = -1.08F;
+                wristLeft.yRot = 1.08F;
             } else {
-                // Wings alternate with the hind legs: right wing with left leg, left wing with right.
+                // Standing / walking: the wings are spread wide open like in the hatchling photos.
+                // The wrist stays planted on the ground as a forepaw, the wing fingers rise up and
+                // fan out over the back, and the whole wing swings fore-aft with the hind legs.
                 float stride = MathHelper.cos(walkPhase) * amp;
                 float lift = MathHelper.cos(walkPhase) * amp;
-                wingRight.zRot = foldZ - 0.18F * Math.max(0.0F, lift) + breathe;
-                wingLeft.zRot = -(foldZ - 0.18F * Math.max(0.0F, -lift) + breathe);
-                wingRight.yRot = 0.04F + stride * 0.62F;
-                wingLeft.yRot = 0.04F + stride * 0.62F;
-                wristRight.zRot = -(fingerUp - 0.22F * Math.max(0.0F, lift));
-                wristLeft.zRot = fingerUp - 0.22F * Math.max(0.0F, -lift);
-                wristRight.yRot = -sweep + stride * 0.12F;
-                wristLeft.yRot = sweep + stride * 0.12F;
+                wingRight.zRot = 1.16F - 0.18F * Math.max(0.0F, lift) + breathe;
+                wingLeft.zRot = -(1.16F - 0.18F * Math.max(0.0F, -lift) + breathe);
+                wingRight.yRot = -0.35F + stride * 0.55F;
+                wingLeft.yRot = 0.35F + stride * 0.55F;
+                wristRight.zRot = -(2.0F - 0.22F * Math.max(0.0F, lift));
+                wristLeft.zRot = 2.0F - 0.22F * Math.max(0.0F, -lift);
+                wristRight.yRot = -0.15F + stride * 0.10F;
+                wristLeft.yRot = 0.15F + stride * 0.10F;
             }
         }
 
