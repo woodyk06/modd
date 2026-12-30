@@ -155,7 +155,9 @@ public class ArtifactClient {
                 if (hover) AbstractGui.fill(matrix, x + 1, y + 1, x + 17, y + 17, 0x33FFFFFF);
                 ItemStack stack = SLOTS[i];
                 if (!stack.isEmpty()) {
-                    minecraft.getItemRenderer().renderAndDecorateFakeItem(stack, x + 1, y + 1);
+                    // ItemRenderer uses the GL matrix (already shifted by guiLeft/guiTop here), not MatrixStack.
+                    minecraft.getItemRenderer().renderAndDecorateFakeItem(stack, x + 1 - screen.getGuiLeft(),
+                            y + 1 - screen.getGuiTop());
                 }
             }
             int slot = hovered(screen, mouseX, mouseY);
