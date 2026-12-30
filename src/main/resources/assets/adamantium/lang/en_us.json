@@ -427,5 +427,9 @@
   "biome.adamantium.infected_wastes": "Infected Wastes",
   "block.adamantium.dark_door": "Dark Door",
   "entity.adamantium.infected_dragon": "Dark Dragon",
-  "item.adamantium.infected_dragon_spawn_egg": "Dark Dragon Spawn Egg"
+  "item.adamantium.infected_dragon_spawn_egg": "Dark Dragon Spawn Egg",
+  "subtitles.entity.infected_dragon.ambient": "Dark Dragon chirps",
+  "subtitles.entity.infected_dragon.hurt": "Dark Dragon yelps",
+  "subtitles.entity.infected_dragon.death": "Dark Dragon whimpers",
+  "subtitles.entity.infected_dragon.growl": "Dark Dragon growls"
 }

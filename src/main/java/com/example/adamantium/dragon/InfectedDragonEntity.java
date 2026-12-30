@@ -151,7 +151,7 @@ public class InfectedDragonEntity extends TameableEntity {
                     setPersistenceRequired();
                     spawnTamingParticles(true);
                     level.broadcastEntityEvent(this, (byte) 7);
-                    playSound(SoundEvents.ENDER_DRAGON_GROWL, 0.7F, 1.7F);
+                    playSound(InfectedDragonRegistry.DRAGON_GROWL.get(), 0.9F, 0.95F + random.nextFloat() * 0.1F);
                 } else if (isOwnedBy(player)) {
                     if (getHealth() < getMaxHealth()) {
                         consume(player, stack);
@@ -219,32 +219,32 @@ public class InfectedDragonEntity extends TameableEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.ENDER_DRAGON_AMBIENT;
+        return InfectedDragonRegistry.DRAGON_AMBIENT_1.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return SoundEvents.ENDER_DRAGON_HURT;
+        return InfectedDragonRegistry.DRAGON_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.ENDER_DRAGON_DEATH;
+        return InfectedDragonRegistry.DRAGON_DEATH.get();
     }
 
     @Override
     protected float getSoundVolume() {
-        return 0.38F;
+        return 0.8F;
     }
 
     @Override
     public float getVoicePitch() {
-        return 1.55F + random.nextFloat() * 0.2F;
+        return 0.95F + random.nextFloat() * 0.12F;
     }
 
     @Override
     public int getAmbientSoundInterval() {
-        return 200;
+        return 170;
     }
 
     @Override
