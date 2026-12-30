@@ -49,15 +49,18 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
      * walking. The folded membrane is a fan of long finger bones with panels between them, lying
      * along the flank from the planted wrist up over the back and down towards the tail base.
      */
-    private static final float ARM1 = 8.5F;   // shoulder -> elbow ("middle" bend)
-    private static final float ARM2 = 11.7F;  // elbow -> wrist
+    private static final float ARM1 = 5.94F;  // shoulder -> elbow ("middle" bend)
+    private static final float ARM2 = 13.8F;  // elbow -> wrist
     private static final float SHOULDER_X = 3.0F;
     private static final float SHOULDER_Y = -1.6F;
     private static final float SHOULDER_Z = -3.2F;
 
     /** Fan finger elevation above horizontal (radians) and length. */
-    private static final float[] FINGER_ELEV = {1.16F, 0.90F, 0.60F, 0.30F, 0.00F, -0.26F};
-    private static final float[] FINGER_LEN = {21.5F, 22.0F, 21.0F, 18.0F, 14.0F, 9.0F};
+    private static final float[] FINGER_ELEV = {0.62F, 0.46F, 0.30F, 0.14F, 0.00F, -0.14F};
+    private static final float[] FINGER_LEN = {20.0F, 20.5F, 19.5F, 17.0F, 13.5F, 9.0F};
+    /** Flight: fingers spread in the horizontal plane by yaw, from leading edge back. */
+    private static final float FLY_PHI0 = 1.92F;
+    private static final float FLY_DPHI = 0.17F;
     private static final float[] PANEL_ELEV = new float[5];
     private static final float[] PANEL_LEN = new float[5];
     private static final float[] PANEL_CHORD = new float[5];
@@ -67,7 +70,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             PANEL_ELEV[i] = (FINGER_ELEV[i] + FINGER_ELEV[i + 1]) * 0.5F;
             PANEL_LEN[i] = Math.min(FINGER_LEN[i], FINGER_LEN[i + 1]) * 0.94F;
             PANEL_CHORD[i] = 2.0F * PANEL_LEN[i]
-                    * MathHelper.sin((FINGER_ELEV[i] - FINGER_ELEV[i + 1]) * 0.5F) * 0.95F;
+                    * MathHelper.sin((FINGER_ELEV[i] - FINGER_ELEV[i + 1]) * 0.5F) * 1.05F;
         }
     }
 
@@ -77,10 +80,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
     private ModelRenderer[] fanPanelsLeft;
 
     /** Right-wing arm pose constants; the left wing mirrors them (negated yRot / zRot). */
-    private static final float[] WALK_ROOT = {0.141F, 0.309F};
-    private static final float[] WALK_ELBOW = {2.131F, 0.691F, -3.024F};
-    private static final float[] SIT_ROOT = {0.100F, 0.244F};
-    private static final float[] SIT_ELBOW = {2.057F, 0.932F, -3.006F};
+    private static final float[] WALK_ROOT = {0.220F, 0.464F};
+    private static final float[] WALK_ELBOW = {2.309F, 0.394F, -3.049F};
+    private static final float[] SIT_ROOT = {0.222F, 0.447F};
+    private static final float[] SIT_ELBOW = {2.294F, 0.336F, -3.063F};
     private static final float[] FLY_ROOT = {0.0F, 1.571F};
     private static final float[] FLY_ELBOW = {-0.046F, -0.390F, 0.033F};
     /** Orientation of the white walking claw pointing forward along the ground. */
@@ -449,7 +452,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             } else {
                 float step = side > 0 ? stride : -stride;
                 rx = WALK_ROOT[0] + 0.10F * Math.max(0.0F, step) + breathe;
-                ry = side * WALK_ROOT[1] + 0.36F * step;
+                ry = side * WALK_ROOT[1] + 0.36F * stride;
                 rz = 0.0F;
                 ex = WALK_ELBOW[0];
                 ey = side * WALK_ELBOW[1];
@@ -481,16 +484,26 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             ModelRenderer[] fingers = side > 0 ? fanFingersRight : fanFingersLeft;
             for (int i = 0; i < FINGER_ELEV.length; i++) {
                 fingers[i].setPos(wx, wy, wz);
-                fingers[i].xRot = FINGER_ELEV[i] * efac;
-                fingers[i].yRot = phi;
                 fingers[i].zRot = 0.0F;
+                if (airborne) {
+                    fingers[i].xRot = 0.0F;
+                    fingers[i].yRot = side * (FLY_PHI0 - i * FLY_DPHI);
+                } else {
+                    fingers[i].xRot = FINGER_ELEV[i] * efac;
+                    fingers[i].yRot = phi;
+                }
             }
             ModelRenderer[] panels = side > 0 ? fanPanelsRight : fanPanelsLeft;
             for (int i = 0; i < PANEL_ELEV.length; i++) {
                 panels[i].setPos(wx, wy, wz);
-                panels[i].xRot = PANEL_ELEV[i] * efac;
-                panels[i].yRot = phi;
                 panels[i].zRot = 0.0F;
+                if (airborne) {
+                    panels[i].xRot = 0.0F;
+                    panels[i].yRot = side * (FLY_PHI0 + FLY_DPHI * 0.5F - i * FLY_DPHI);
+                } else {
+                    panels[i].xRot = PANEL_ELEV[i] * efac;
+                    panels[i].yRot = phi;
+                }
             }
         }
 
