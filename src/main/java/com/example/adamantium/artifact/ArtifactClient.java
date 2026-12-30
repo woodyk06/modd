@@ -59,16 +59,16 @@ public class ArtifactClient {
     /** Slots sit right of the leggings/boots armor slots: two rows of three. */
     private static int slotX(ContainerScreen<?> screen, int index) {
         if (screen instanceof InventoryScreen) {
-            return screen.getGuiLeft() + 26 + (index % 3) * 20;
+            return screen.getGuiLeft() + 26 + (index % 3) * 18;
         }
-        return screen.getGuiLeft() + 126 + (index % 3) * 20;
+        return screen.getGuiLeft() + 126 + (index % 3) * 18;
     }
 
     private static int slotY(ContainerScreen<?> screen, int index) {
         if (screen instanceof InventoryScreen) {
             return screen.getGuiTop() + 44 + (index / 3) * 18;
         }
-        return screen.getGuiTop() + 15 + (index / 3) * 21;
+        return screen.getGuiTop() + 6 + (index / 3) * 27;
     }
 
     private static int hovered(ContainerScreen<?> screen, double mouseX, double mouseY) {
@@ -110,11 +110,18 @@ public class ArtifactClient {
             MatrixStack matrix = event.getMatrixStack();
             net.minecraft.util.text.TranslationTextComponent label =
                     new net.minecraft.util.text.TranslationTextComponent("artifact.adamantium.label");
-            int labelX = screen instanceof InventoryScreen
-                    ? screen.getGuiLeft() + 26 + (60 - minecraft.font.width(label)) / 2
-                    : screen.getGuiLeft() + 126;
-            int labelY = screen instanceof InventoryScreen ? screen.getGuiTop() + 32 : screen.getGuiTop() + 4;
-            minecraft.font.draw(matrix, label, labelX, labelY, 0xFF404040);
+            if (screen instanceof InventoryScreen) {
+                int labelX = screen.getGuiLeft() + 26 + (54 - minecraft.font.width(label)) / 2;
+                minecraft.font.draw(matrix, label, labelX, screen.getGuiTop() + 32, 0xFF404040);
+            } else {
+                float scale = 0.7F;
+                float labelX = screen.getGuiLeft() + 126 + (54 - minecraft.font.width(label) * scale) / 2;
+                matrix.pushPose();
+                matrix.translate(labelX, screen.getGuiTop(), 0.0D);
+                matrix.scale(scale, scale, 1.0F);
+                minecraft.font.draw(matrix, label, 0.0F, 0.0F, 0xFF404040);
+                matrix.popPose();
+            }
             for (int i = 0; i < ArtifactData.SLOTS; i++) {
                 int x = slotX(screen, i);
                 int y = slotY(screen, i);
