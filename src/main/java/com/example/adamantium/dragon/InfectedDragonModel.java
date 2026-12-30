@@ -339,17 +339,19 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         float walkPhase = limbSwing * 0.6662F;
 
         // ---- wings ----
+        // Model space has +Y pointing DOWN, so positive zRot lowers the right wing (+X) and
+        // negative zRot lowers the left wing (-X). Positive xRot swings a leg backwards.
         if (airborne) {
             // Spread wide, flap around the horizontal plane and trail the fingers slightly.
             float flap = MathHelper.cos(ageInTicks * 0.9F) * 0.52F;
             float base = 0.06F + flap;
             float sway = MathHelper.cos(ageInTicks * 0.11F) * 0.03F;
-            wingRight.zRot = -base;
-            wingLeft.zRot = base;
+            wingRight.zRot = base;
+            wingLeft.zRot = -base;
             wingRight.yRot = -0.08F + sway;
             wingLeft.yRot = 0.08F - sway;
-            wristRight.zRot = 0.16F + flap * 0.35F;
-            wristLeft.zRot = -(0.16F + flap * 0.35F);
+            wristRight.zRot = -(0.16F + flap * 0.35F);
+            wristLeft.zRot = 0.16F + flap * 0.35F;
             wristRight.yRot = -0.10F;
             wristLeft.yRot = 0.10F;
         } else {
@@ -360,35 +362,36 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             float fingerUp = sitting ? 1.55F : 1.72F;
             float sweep = sitting ? 1.08F : 1.18F;
             if (sitting) {
-                wingRight.zRot = -(foldZ + breathe);
-                wingLeft.zRot = foldZ + breathe;
+                wingRight.zRot = foldZ + breathe;
+                wingLeft.zRot = -(foldZ + breathe);
                 wingRight.yRot = 0.06F;
                 wingLeft.yRot = 0.06F;
-                wristRight.zRot = fingerUp;
-                wristLeft.zRot = -fingerUp;
+                wristRight.zRot = -fingerUp;
+                wristLeft.zRot = fingerUp;
                 wristRight.yRot = -sweep;
                 wristLeft.yRot = sweep;
             } else {
                 // Wings alternate with the hind legs: right wing with left leg, left wing with right.
                 float stride = MathHelper.cos(walkPhase) * amp;
                 float lift = MathHelper.cos(walkPhase) * amp;
-                wingRight.zRot = -(foldZ - 0.18F * Math.max(0.0F, lift) + breathe);
-                wingLeft.zRot = foldZ - 0.18F * Math.max(0.0F, -lift) + breathe;
+                wingRight.zRot = foldZ - 0.18F * Math.max(0.0F, lift) + breathe;
+                wingLeft.zRot = -(foldZ - 0.18F * Math.max(0.0F, -lift) + breathe);
                 wingRight.yRot = 0.04F + stride * 0.62F;
                 wingLeft.yRot = 0.04F + stride * 0.62F;
-                wristRight.zRot = fingerUp - 0.22F * Math.max(0.0F, lift);
-                wristLeft.zRot = -(fingerUp - 0.22F * Math.max(0.0F, -lift));
+                wristRight.zRot = -(fingerUp - 0.22F * Math.max(0.0F, lift));
+                wristLeft.zRot = fingerUp - 0.22F * Math.max(0.0F, -lift);
                 wristRight.yRot = -sweep + stride * 0.12F;
                 wristLeft.yRot = sweep + stride * 0.12F;
             }
         }
 
         // ---- head and neck: neck raised, head held almost level and slightly up ----
+        // Negative xRot raises the neck (-Z tilts towards -Y, which is up in model space).
         float yaw = netHeadYaw * ((float) Math.PI / 180F);
         neck.yRot = yaw * 0.55F;
         head.yRot = yaw * 0.45F;
-        neck.xRot = (sitting ? 0.86F : 0.72F) + MathHelper.cos(ageInTicks * 0.07F) * 0.025F;
-        head.xRot = (sitting ? -0.78F : -0.66F) + headPitch * ((float) Math.PI / 180F) * 0.6F;
+        neck.xRot = (sitting ? -0.84F : -0.72F) - MathHelper.cos(ageInTicks * 0.07F) * 0.025F;
+        head.xRot = (sitting ? 0.68F : 0.58F) + headPitch * ((float) Math.PI / 180F) * 0.6F;
 
         // Gentle jaw motion; panting a little while flying.
         jaw.xRot = 0.10F + MathHelper.sin(ageInTicks * 0.08F) * 0.035F + (airborne ? 0.10F : 0.0F);
@@ -399,7 +402,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         tail2.yRot = tailSway * 0.8F;
         tail3.yRot = tailSway * 1.1F;
         tail4.yRot = tailSway * 1.4F;
-        float tailLift = airborne ? -0.18F : 0.0F;
+        float tailLift = airborne ? 0.12F : 0.0F;
         tail1.xRot = 0.10F + tailLift + MathHelper.cos(ageInTicks * 0.07F) * 0.03F;
         tail2.xRot = 0.12F + tailLift * 0.5F;
         tail3.xRot = -0.14F - tailLift * 0.4F;
@@ -411,12 +414,13 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             legBackRight.xRot = 0.42F - dangle;
             legBackLeft.xRot = 0.42F + dangle;
         } else if (sitting) {
-            legBackRight.xRot = 0.88F;
-            legBackLeft.xRot = 0.88F;
+            legBackRight.xRot = 0.72F;
+            legBackLeft.xRot = 0.72F;
         } else {
             float swing = MathHelper.cos(walkPhase) * 0.95F * amp;
-            legBackLeft.xRot = swing;
-            legBackRight.xRot = -swing;
+            // Positive xRot swings a hanging leg backwards; left hind goes forward with right wing.
+            legBackLeft.xRot = -swing;
+            legBackRight.xRot = swing;
         }
 
         // Lower the torso onto the haunches while sitting; small bob while walking on wings.
