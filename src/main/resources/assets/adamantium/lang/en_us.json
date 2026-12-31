@@ -436,5 +436,7 @@
   "subtitles.entity.infected_dragon.death": "Dark Dragon whimpers",
   "subtitles.entity.infected_dragon.growl": "Dark Dragon growls",
   "subtitles.entity.infected_dragon.roar": "Dark Dragon roars",
-  "subtitles.entity.infected_dragon.breath": "Dark Dragon breathes fire"
+  "subtitles.entity.infected_dragon.breath": "Dark Dragon breathes fire",
+  "death.attack.adamantiumPurpleFire": "%1$s burned to death in purple flames",
+  "death.attack.adamantiumPurpleFire.player": "%1$s was burned to death in purple flames by %2$s"
 }

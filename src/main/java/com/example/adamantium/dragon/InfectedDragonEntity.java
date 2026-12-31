@@ -526,7 +526,7 @@ public class InfectedDragonEntity extends TameableEntity {
                     breathProgress += 0.5F;
                 }
             } else if (breathProgress > 0.0F) {
-                breathProgress -= 1.0F;
+                breathProgress -= 0.5F;
             }
             if (isFlying()) {
                 if (flyProgress < 20.0F) {
@@ -756,7 +756,8 @@ public class InfectedDragonEntity extends TameableEntity {
             if (tickCount % 5 == 0 && target instanceof LivingEntity) {
                 LivingEntity living = (LivingEntity) target;
                 if (living.hurt(DamageSource.mobAttack(this).setIsFire(), 1.0F + 0.5F * clampStage(stage))) {
-                    living.setSecondsOnFire(5);
+                    // Purple flames instead of vanilla orange fire overlay.
+                    PurpleFire.ignite(living);
                 }
             }
         }

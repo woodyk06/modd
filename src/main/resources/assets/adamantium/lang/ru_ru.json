@@ -436,5 +436,7 @@
   "subtitles.entity.infected_dragon.death": "Тёмный дракон хнычет",
   "subtitles.entity.infected_dragon.growl": "Тёмный дракон рычит",
   "subtitles.entity.infected_dragon.roar": "Тёмный дракон ревёт",
-  "subtitles.entity.infected_dragon.breath": "Тёмный дракон дышит пламенем"
+  "subtitles.entity.infected_dragon.breath": "Тёмный дракон дышит пламенем",
+  "death.attack.adamantiumPurpleFire": "%1$s сгорел(а) в фиолетовом пламени",
+  "death.attack.adamantiumPurpleFire.player": "%1$s сгорел(а) в фиолетовом пламени по вине %2$s"
 }
