@@ -285,8 +285,9 @@ public class InfectedDragonEntity extends TameableEntity {
     public ActionResultType mobInteract(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getItemInHand(hand);
         // Ice and Fire: an adult dragon is mounted with an empty hand (unless sneaking, which toggles sitting).
+        // Both adult stages (2 and 3) can be ridden and flown.
         if (stack.isEmpty() && isTame() && isOwnedBy(player) && !player.isShiftKeyDown()
-                && !player.isPassenger() && stage >= MAX_STAGE) {
+                && !player.isPassenger() && stage >= 2) {
             if (!level.isClientSide) {
                 player.setShiftKeyDown(false);
                 player.startRiding(this, true);
