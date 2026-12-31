@@ -452,6 +452,15 @@ public class InfectedDragonEntity extends TameableEntity {
         if (getControllingPassenger() != null && (isFlying() || isHovering())) {
             return;
         }
+        if (getControllingPassenger() != null) {
+            // Grounded rider control. MobEntity's MovementController runs before travel every tick and
+            // resets zza to 0, so the vanilla input vector has to be replaced here, right before movement.
+            this.zza = riderForward;
+            this.xxa = riderStrafe;
+            setSpeed((float) STAGE_SPEED[clampStage(stage)]);
+            super.travel(new Vector3d(riderStrafe, travelVector.y, riderForward));
+            return;
+        }
         super.travel(travelVector);
     }
 
