@@ -12,6 +12,7 @@ import com.example.adamantium.creature.ChampionRenderer;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
 import com.example.adamantium.demonlord.DarkBatRenderer;
+import com.example.adamantium.dragon.DragonKeys;
 import com.example.adamantium.dragon.InfectedDragonRenderer;
 import com.example.adamantium.dragon.InfectedDragonRegistry;
 import com.example.adamantium.demonlord.DemonLordRegistry;
@@ -53,6 +54,7 @@ public class ClientSetup {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(BowClient::registerModel);
         event.enqueueWork(() -> ClientRegistry.registerKeyBinding(StormKeys.STORM));
+        event.enqueueWork(() -> ClientRegistry.registerKeyBinding(DragonKeys.DOWN));
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
         // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer

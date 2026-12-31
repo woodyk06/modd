@@ -4,8 +4,10 @@ import com.example.adamantium.AdamantiumMod;
 import java.util.EnumSet;
 import javax.annotation.Nullable;
 import net.minecraft.entity.AgeableEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.MoverType;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
@@ -34,9 +36,12 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.DistExecutor;
 
 /**
  * Small dark dragon hatchling. It is the first growth stage of a planned multi-stage dragon:
@@ -53,6 +58,11 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Synced flight state: client-side onGround is unreliable for non-player mobs. */
     private static final DataParameter<Boolean> DATA_FLYING =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
+    private static final DataParameter<Boolean> DATA_HOVERING =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
+    /** Ice and Fire control bits: 0 = ascend, 1 = descend, 4 = dismounting. */
+    private static final DataParameter<Byte> DATA_CONTROL_STATE =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BYTE);
 
     private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(
             Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -62,6 +72,8 @@ public class InfectedDragonEntity extends TameableEntity {
             Items.TROPICAL_FISH, Items.PUFFERFISH);
 
     private int stage;
+    /** Ticks the rider has held the ascend key while still grounded (takeoff charge). */
+    private int spacebarTicks;
     /** Ice and Fire animation progresses/cycles (client-side, mirrored by InfectedDragonModel). */
     public float sitProgress;
     public float prevSitProgress;
@@ -95,10 +107,61 @@ public class InfectedDragonEntity extends TameableEntity {
         super.defineSynchedData();
         entityData.define(DATA_STAGE, 0);
         entityData.define(DATA_FLYING, false);
+        entityData.define(DATA_HOVERING, false);
+        entityData.define(DATA_CONTROL_STATE, (byte) 0);
     }
 
     public boolean isFlying() {
         return entityData.get(DATA_FLYING);
+    }
+
+    public void setFlying(boolean flying) {
+        entityData.set(DATA_FLYING, flying);
+    }
+
+    public boolean isHovering() {
+        return entityData.get(DATA_HOVERING);
+    }
+
+    public void setHovering(boolean hovering) {
+        entityData.set(DATA_HOVERING, hovering);
+    }
+
+    public byte getControlState() {
+        return entityData.get(DATA_CONTROL_STATE);
+    }
+
+    public void setControlState(byte state) {
+        entityData.set(DATA_CONTROL_STATE, state);
+    }
+
+    public boolean isGoingUp() {
+        return (getControlState() & 1) != 0;
+    }
+
+    public boolean isGoingDown() {
+        return (getControlState() & 2) != 0;
+    }
+
+    public boolean isDismounting() {
+        return (getControlState() & 16) != 0;
+    }
+
+    public void goUp(boolean flag) {
+        setStateField(0, flag);
+    }
+
+    public void goDown(boolean flag) {
+        setStateField(1, flag);
+    }
+
+    public void goDismount(boolean flag) {
+        setStateField(4, flag);
+    }
+
+    private void setStateField(int bit, boolean flag) {
+        byte previous = getControlState();
+        setControlState(flag ? (byte) (previous | (1 << bit)) : (byte) (previous & ~(1 << bit)));
     }
 
     @Override
@@ -123,6 +186,66 @@ public class InfectedDragonEntity extends TameableEntity {
 
     public static float scaleForStage(int stage) {
         return STAGE_SCALE[Math.max(0, Math.min(MAX_STAGE, stage))];
+    }
+
+    /** Same value the renderer applies to the model stack (0.8 at hatchling stage, 1.89 at stage 3). */
+    public float getRenderScale() {
+        return 0.8F * (scaleForStage(stage) / scaleForStage(0));
+    }
+
+    /** Ice and Fire: only the tamed owner controls the dragon. */
+    @Nullable
+    @Override
+    public Entity getControllingPassenger() {
+        if (!isTame()) {
+            return null;
+        }
+        for (Entity passenger : getPassengers()) {
+            if (passenger instanceof PlayerEntity && isOwnedBy((PlayerEntity) passenger)) {
+                return passenger;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    public PlayerEntity getRidingPlayer() {
+        Entity controlling = getControllingPassenger();
+        return controlling instanceof PlayerEntity ? (PlayerEntity) controlling : null;
+    }
+
+    public boolean isRidingPlayer(PlayerEntity player) {
+        return player != null && getRidingPlayer() == player;
+    }
+
+    /**
+     * Dragon rider seat, ported from Ice and Fire's EntityDragonBase#getRiderPosition:
+     * the seat sits on the shoulders in front of the body centre and scales with the dragon.
+     */
+    public Vector3d getRiderPosition() {
+        float renderScale = getRenderScale();
+        float renderSize = renderScale / 0.35F;
+        float sitProg = sitProgress * 0.015F;
+        float flyProg = flyProgress * 0.01F;
+        float extraAgeScale = renderScale * 0.2F;
+        float xzMod = 0.15F * renderSize + extraAgeScale;
+        double angle = Math.toRadians(yRot + 90.0F);
+        double x = getX() + xzMod * Math.cos(angle);
+        double y = getY() + (0.7F + sitProg + flyProg) * renderSize * 0.3F + extraAgeScale;
+        double z = getZ() + xzMod * Math.sin(angle);
+        return new Vector3d(x, y, z);
+    }
+
+    @Override
+    public void positionRider(Entity passenger) {
+        if (passenger == getControllingPassenger()) {
+            yBodyRot = yRot;
+            yRot = passenger.yRot;
+            Vector3d riderPos = getRiderPosition();
+            passenger.setPos(riderPos.x, riderPos.y, riderPos.z);
+        } else {
+            super.positionRider(passenger);
+        }
     }
 
     @Override
@@ -158,6 +281,19 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     public ActionResultType mobInteract(PlayerEntity player, Hand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        // Ice and Fire: an adult dragon is mounted with an empty hand (unless sneaking, which toggles sitting).
+        if (stack.isEmpty() && isTame() && isOwnedBy(player) && !player.isShiftKeyDown()
+                && !player.isPassenger() && stage >= MAX_STAGE) {
+            if (!level.isClientSide) {
+                player.setShiftKeyDown(false);
+                player.startRiding(this, true);
+                setOrderedToSit(false);
+                setInSittingPose(false);
+                setControlState((byte) 0);
+                spacebarTicks = 0;
+            }
+            return ActionResultType.sidedSuccess(level.isClientSide);
+        }
         if (isFood(stack)) {
             if (!level.isClientSide) {
                 if (!isTame()) {
@@ -216,14 +352,26 @@ public class InfectedDragonEntity extends TameableEntity {
         return false;
     }
 
+    /** Ice and Fire dragons ignore fall damage so dismounting in the air is harmless for the dragon. */
+    @Override
+    public boolean causeFallDamage(float distance, float damageMultiplier) {
+        return false;
+    }
+
+    /** While a rider is in control, vanilla movement/gravity is skipped; the flight helper moves the dragon. */
+    @Override
+    public void travel(Vector3d travelVector) {
+        if (getControllingPassenger() != null) {
+            return;
+        }
+        super.travel(travelVector);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
         if (!level.isClientSide) {
-            boolean flying = !isOnGround() && !isPassenger();
-            if (entityData.get(DATA_FLYING) != flying) {
-                entityData.set(DATA_FLYING, flying);
-            }
+            updateServerRiding();
         }
         if (level.isClientSide) {
             prevSitProgress = sitProgress;
@@ -235,7 +383,7 @@ public class InfectedDragonEntity extends TameableEntity {
             } else if (flyProgress > 0.0F) {
                 flyProgress -= 2.0F;
             }
-            boolean sitting = isOrderedToSit() && !isSleeping();
+            boolean sitting = isInSittingPose() && !isSleeping() && getPassengers().isEmpty();
             if (sitting) {
                 if (sitProgress < 20.0F) {
                     sitProgress += 0.5F;
@@ -260,7 +408,123 @@ public class InfectedDragonEntity extends TameableEntity {
                 level.addParticle(random.nextBoolean() ? ParticleTypes.DRAGON_BREATH : ParticleTypes.PORTAL,
                         x, y, z, look.x * 0.015D, 0.005D, look.z * 0.015D);
             }
+            DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientDragonControls.tick(this));
         }
+    }
+
+    /**
+     * Server-side riding logic ported from Ice and Fire's EntityDragonBase#updateDragonServer,
+     * DragonAIRide goal and IafDragonFlightManager.PlayerFlightMoveHelper.
+     */
+    private void updateServerRiding() {
+        PlayerEntity rider = getRidingPlayer();
+        if (rider == null) {
+            if (getControlState() != 0) {
+                setControlState((byte) 0);
+            }
+            spacebarTicks = 0;
+            if (isOnGround() && (isFlying() || isHovering())) {
+                setFlying(false);
+                setHovering(false);
+            }
+            return;
+        }
+
+        // --- EntityDragonBase#updateDragonServer ---
+        if (isGoingUp() && !isFlying() && !isHovering()) {
+            spacebarTicks += 2;
+        } else if (isDismounting() && (isFlying() || isHovering())) {
+            setDeltaMovement(getDeltaMovement().add(0.0D, -0.04D, 0.0D));
+            setFlying(false);
+            setHovering(false);
+        }
+        if (!isDismounting() && (isFlying() || isHovering())) {
+            setDeltaMovement(getDeltaMovement().add(0.0D, 0.01D, 0.0D));
+        }
+        if (isFlying() && !isHovering() && getControllingPassenger() != null && !isOnGround()
+                && Math.max(Math.abs(getDeltaMovement().x), Math.abs(getDeltaMovement().z)) < 0.1D) {
+            setHovering(true);
+            setFlying(false);
+        } else if (!isFlying() && isHovering() && getControllingPassenger() != null && !isOnGround()
+                && Math.max(Math.abs(getDeltaMovement().x), Math.abs(getDeltaMovement().z)) > 0.1D) {
+            setFlying(true);
+            setHovering(false);
+        }
+        if (spacebarTicks > 0) {
+            spacebarTicks--;
+        }
+        if (spacebarTicks > 20 && getOwner() != null && getPassengers().contains(getOwner())
+                && !isFlying() && !isHovering()) {
+            setHovering(true);
+        }
+
+        // --- DragonAIRide goal ---
+        getNavigation().stop();
+        setTarget(null);
+        Vector3d pos = position();
+        Vector3d look = rider.getViewVector(1.0F);
+        double wantedSpeed = 1.8D;
+        if (rider.zza < 0.0F) {
+            look = look.yRot((float) Math.PI);
+        } else if (rider.xxa > 0.0F) {
+            look = look.yRot((float) (Math.PI / 2.0D));
+        } else if (rider.xxa < 0.0F) {
+            look = look.yRot((float) (-Math.PI / 2.0D));
+        }
+        if (Math.abs(rider.xxa) > 0.0F) {
+            wantedSpeed *= 0.25D;
+        }
+        if (rider.zza < 0.0F) {
+            wantedSpeed *= 0.15D;
+        }
+        if (isGoingUp()) {
+            look = look.add(0.0D, 1.0D, 0.0D);
+        } else if (isGoingDown()) {
+            look = look.add(0.0D, -1.0D, 0.0D);
+        }
+        double offsetX = 0.0D;
+        double offsetY = 0.0D;
+        double offsetZ = 0.0D;
+        if (rider.xxa != 0.0F || rider.zza != 0.0F) {
+            offsetX += look.x * 10.0D;
+            offsetZ += look.z * 10.0D;
+        }
+        if ((isFlying() || isHovering()) && (isGoingUp() || isGoingDown())) {
+            offsetY += look.y * 10.0D;
+        }
+        if (!isFlying() && !isHovering() && !isOnGround()) {
+            offsetY -= 1.0D;
+        }
+
+        // --- PlayerFlightMoveHelper#tick ---
+        double speed = wantedSpeed * 0.5D;
+        Vector3d dir = new Vector3d(offsetX, offsetY, offsetZ).normalize();
+        double dist = pos.distanceTo(pos.add(offsetX, offsetY, offsetZ));
+        setDeltaMovement(dir.x * speed, dir.y * speed, dir.z * speed);
+        if (dist > 2.5E-7D) {
+            float yaw = (float) Math.toDegrees(2.0D * Math.PI - Math.atan2(dir.x, dir.y));
+            yRot = rotlerp(yRot, yaw, 5.0F);
+        }
+        setSpeed((float) wantedSpeed);
+        move(MoverType.SELF, getDeltaMovement());
+    }
+
+    /** Copy of MovementController#rotlerp (protected in vanilla). */
+    private static float rotlerp(float current, float target, float maxDelta) {
+        float delta = MathHelper.wrapDegrees(target - current);
+        if (delta > maxDelta) {
+            delta = maxDelta;
+        }
+        if (delta < -maxDelta) {
+            delta = -maxDelta;
+        }
+        float result = current + delta;
+        if (result < 0.0F) {
+            result += 360.0F;
+        } else if (result >= 360.0F) {
+            result -= 360.0F;
+        }
+        return result;
     }
 
     /** 0 = child (stage 0), 1 = teen (stage 1), 2 = adult (stage 2+), matching Ice and Fire's icedragon sound sets. */
@@ -314,12 +578,18 @@ public class InfectedDragonEntity extends TameableEntity {
     public void addAdditionalSaveData(CompoundNBT nbt) {
         super.addAdditionalSaveData(nbt);
         nbt.putInt("DragonStage", stage);
+        nbt.putBoolean("Flying", isFlying());
+        nbt.putBoolean("Hovering", isHovering());
+        nbt.putInt("SpacebarTicks", spacebarTicks);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundNBT nbt) {
         super.readAdditionalSaveData(nbt);
         setStage(nbt.getInt("DragonStage"));
+        setFlying(nbt.getBoolean("Flying"));
+        setHovering(nbt.getBoolean("Hovering"));
+        spacebarTicks = nbt.getInt("SpacebarTicks");
     }
 
     @Override
