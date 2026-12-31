@@ -57,7 +57,7 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Visual/hitbox scale for each growth stage (stage 0 is the small dragon). */
     private static final float[] STAGE_SCALE = {0.55F, 0.80F, 1.05F, 1.30F, 1.82F};
     /** Stage-scaled attributes: every stage is stronger than the previous one, stage 4 is the strongest. */
-    private static final double[] STAGE_HEALTH = {24.0D, 40.0D, 64.0D, 96.0D, 160.0D};
+    private static final double[] STAGE_HEALTH = {48.0D, 80.0D, 128.0D, 192.0D, 320.0D};
     private static final double[] STAGE_SPEED = {0.30D, 0.32D, 0.35D, 0.38D, 0.42D};
     private static final double[] STAGE_FOLLOW_RANGE = {28.0D, 30.0D, 34.0D, 38.0D, 48.0D};
     private static final double[] STAGE_ATTACK_DAMAGE = {4.0D, 6.0D, 9.0D, 12.0D, 20.0D};
@@ -106,7 +106,7 @@ public class InfectedDragonEntity extends TameableEntity {
 
     public static AttributeModifierMap.MutableAttribute createAttributes() {
         return MobEntityAttributes.create()
-                .add(Attributes.MAX_HEALTH, 24.0D)
+                .add(Attributes.MAX_HEALTH, 48.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
                 .add(Attributes.FOLLOW_RANGE, 28.0D)
                 .add(Attributes.ATTACK_DAMAGE, 4.0D)
