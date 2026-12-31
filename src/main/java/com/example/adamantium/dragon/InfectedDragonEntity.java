@@ -7,6 +7,7 @@ import net.minecraft.entity.AgeableEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntitySize;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.Pose;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
@@ -14,6 +15,7 @@ import net.minecraft.entity.ai.attributes.Attributes;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAtGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
@@ -87,6 +89,9 @@ public class InfectedDragonEntity extends TameableEntity {
     private int stage;
     /** Ticks the rider has held the ascend key while still grounded (takeoff charge). */
     private int spacebarTicks;
+    /** Rider WASD input, synced from the client through the dragon control packet (server-side). */
+    private float riderForward;
+    private float riderStrafe;
     /** Ice and Fire animation progresses/cycles (client-side, mirrored by InfectedDragonModel). */
     public float sitProgress;
     public float prevSitProgress;
@@ -205,6 +210,12 @@ public class InfectedDragonEntity extends TameableEntity {
         setStateField(4, flag);
     }
 
+    /** Stores the rider's forward/strafe input received from the client. */
+    public void setRiderInput(float forward, float strafe) {
+        this.riderForward = MathHelper.clamp(forward, -1.0F, 1.0F);
+        this.riderStrafe = MathHelper.clamp(strafe, -1.0F, 1.0F);
+    }
+
     private void setStateField(int bit, boolean flag) {
         byte previous = getControlState();
         setControlState(flag ? (byte) (previous | (1 << bit)) : (byte) (previous & ~(1 << bit)));
@@ -314,11 +325,15 @@ public class InfectedDragonEntity extends TameableEntity {
     protected void registerGoals() {
         goalSelector.addGoal(0, new SwimGoal(this));
         goalSelector.addGoal(1, new SitGoal(this));
-        goalSelector.addGoal(2, new TemptGoal(this, 1.0D, TEMPTATION_ITEMS, false));
-        goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.0D, 5.0F, 2.0F, false));
-        goalSelector.addGoal(5, new WaterAvoidingRandomWalkingGoal(this, 0.85D));
-        goalSelector.addGoal(6, new LookAtGoal(this, PlayerEntity.class, 8.0F));
-        goalSelector.addGoal(7, new LookRandomlyGoal(this));
+        // A tamed dragon that is not sitting defends its owner when the owner is attacked or attacks someone.
+        goalSelector.addGoal(2, new DragonDefendOwnerGoal(this, true));
+        goalSelector.addGoal(3, new DragonDefendOwnerGoal(this, false));
+        goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.2D, true));
+        goalSelector.addGoal(5, new TemptGoal(this, 1.0D, TEMPTATION_ITEMS, false));
+        goalSelector.addGoal(6, new FollowOwnerGoal(this, 1.0D, 5.0F, 2.0F, false));
+        goalSelector.addGoal(7, new WaterAvoidingRandomWalkingGoal(this, 0.85D));
+        goalSelector.addGoal(8, new LookAtGoal(this, PlayerEntity.class, 8.0F));
+        goalSelector.addGoal(9, new LookRandomlyGoal(this));
     }
 
     /** All vanilla meats and fish, including cooked and rotten variants, are dragon food. */
@@ -415,10 +430,13 @@ public class InfectedDragonEntity extends TameableEntity {
         return false;
     }
 
-    /** While a rider is in control, vanilla movement/gravity is skipped; the flight helper moves the dragon. */
+    /**
+     * While airborne with a rider in control, vanilla movement/gravity is skipped and the flight helper
+     * moves the dragon. Once landed, vanilla walking/gravity run again so the rider steers a normal walk.
+     */
     @Override
     public void travel(Vector3d travelVector) {
-        if (getControllingPassenger() != null) {
+        if (getControllingPassenger() != null && (isFlying() || isHovering())) {
             return;
         }
         super.travel(travelVector);
@@ -484,6 +502,10 @@ public class InfectedDragonEntity extends TameableEntity {
     private void updateServerRiding() {
         PlayerEntity rider = getRidingPlayer();
         if (rider == null) {
+            riderForward = 0.0F;
+            riderStrafe = 0.0F;
+            this.zza = 0.0F;
+            this.xxa = 0.0F;
             if (getControlState() != 0) {
                 setControlState((byte) 0);
             }
@@ -506,6 +528,12 @@ public class InfectedDragonEntity extends TameableEntity {
         if (!isDismounting() && (isFlying() || isHovering())) {
             setDeltaMovement(getDeltaMovement().add(0.0D, 0.01D, 0.0D));
         }
+        // Touchdown: clear flight/hover so the dragon lands and walks normally under the rider's control.
+        if (isOnGround() && (isFlying() || isHovering()) && !isGoingUp()) {
+            setFlying(false);
+            setHovering(false);
+            spacebarTicks = 0;
+        }
         if (isFlying() && !isHovering() && getControllingPassenger() != null && !isOnGround()
                 && Math.max(Math.abs(getDeltaMovement().x), Math.abs(getDeltaMovement().z)) < 0.1D) {
             setHovering(true);
@@ -526,20 +554,31 @@ public class InfectedDragonEntity extends TameableEntity {
         // --- DragonAIRide goal ---
         getNavigation().stop();
         setTarget(null);
+
+        if (!isFlying() && !isHovering()) {
+            // Grounded under rider control: normal walking via LivingEntity#travel (steered by WASD input).
+            this.zza = riderForward;
+            this.xxa = riderStrafe;
+            setSpeed((float) STAGE_SPEED[clampStage(stage)]);
+            return;
+        }
+
         Vector3d pos = position();
         Vector3d look = rider.getViewVector(1.0F);
         double wantedSpeed = 1.8D * getFlightSpeedMultiplier();
-        if (rider.zza < 0.0F) {
+        float forward = riderForward;
+        float strafe = riderStrafe;
+        if (forward < 0.0F) {
             look = look.yRot((float) Math.PI);
-        } else if (rider.xxa > 0.0F) {
+        } else if (strafe > 0.0F) {
             look = look.yRot((float) (Math.PI / 2.0D));
-        } else if (rider.xxa < 0.0F) {
+        } else if (strafe < 0.0F) {
             look = look.yRot((float) (-Math.PI / 2.0D));
         }
-        if (Math.abs(rider.xxa) > 0.0F) {
+        if (Math.abs(strafe) > 0.0F) {
             wantedSpeed *= 0.25D;
         }
-        if (rider.zza < 0.0F) {
+        if (forward < 0.0F) {
             wantedSpeed *= 0.15D;
         }
         if (isGoingUp()) {
@@ -550,7 +589,7 @@ public class InfectedDragonEntity extends TameableEntity {
         double offsetX = 0.0D;
         double offsetY = 0.0D;
         double offsetZ = 0.0D;
-        if (rider.xxa != 0.0F || rider.zza != 0.0F) {
+        if (strafe != 0.0F || forward != 0.0F) {
             offsetX += look.x * 10.0D;
             offsetZ += look.z * 10.0D;
         }

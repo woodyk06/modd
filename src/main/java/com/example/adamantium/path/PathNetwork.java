@@ -326,17 +326,22 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BestiarySync(mask, found));
     }
 
-    /** Client to server: dragon rider control bits (up/down/dismount), Ice and Fire's MessageDragonControl. */
+    /** Client to server: dragon rider control bits (up/down/dismount) plus WASD input. */
     public static class DragonControl {
         private final int dragonId;
         private final byte controlState;
+        private final float forward;
+        private final float strafe;
         private final double posX;
         private final double posY;
         private final double posZ;
 
-        public DragonControl(int dragonId, byte controlState, double posX, double posY, double posZ) {
+        public DragonControl(int dragonId, byte controlState, float forward, float strafe,
+                             double posX, double posY, double posZ) {
             this.dragonId = dragonId;
             this.controlState = controlState;
+            this.forward = forward;
+            this.strafe = strafe;
             this.posX = posX;
             this.posY = posY;
             this.posZ = posZ;
@@ -345,6 +350,8 @@ public class PathNetwork {
         static void encode(DragonControl message, PacketBuffer buffer) {
             buffer.writeVarInt(message.dragonId);
             buffer.writeByte(message.controlState);
+            buffer.writeFloat(message.forward);
+            buffer.writeFloat(message.strafe);
             buffer.writeDouble(message.posX);
             buffer.writeDouble(message.posY);
             buffer.writeDouble(message.posZ);
@@ -353,10 +360,12 @@ public class PathNetwork {
         static DragonControl decode(PacketBuffer buffer) {
             int dragonId = buffer.readVarInt();
             byte controlState = buffer.readByte();
+            float forward = buffer.readFloat();
+            float strafe = buffer.readFloat();
             double posX = buffer.readDouble();
             double posY = buffer.readDouble();
             double posZ = buffer.readDouble();
-            return new DragonControl(dragonId, controlState, posX, posY, posZ);
+            return new DragonControl(dragonId, controlState, forward, strafe, posX, posY, posZ);
         }
 
         static void handle(DragonControl message, Supplier<NetworkEvent.Context> context) {
@@ -371,7 +380,7 @@ public class PathNetwork {
                             (com.example.adamantium.dragon.InfectedDragonEntity) entity;
                     if (dragon.isRidingPlayer(player)) {
                         dragon.setControlState(message.controlState);
-                        dragon.setPos(message.posX, message.posY, message.posZ);
+                        dragon.setRiderInput(message.forward, message.strafe);
                     }
                 }
             });
@@ -379,8 +388,9 @@ public class PathNetwork {
         }
     }
 
-    public static void sendDragonControl(int dragonId, byte controlState, double posX, double posY, double posZ) {
-        CHANNEL.sendToServer(new DragonControl(dragonId, controlState, posX, posY, posZ));
+    public static void sendDragonControl(int dragonId, byte controlState, float forward, float strafe,
+                                         double posX, double posY, double posZ) {
+        CHANNEL.sendToServer(new DragonControl(dragonId, controlState, forward, strafe, posX, posY, posZ));
     }
 
     public static void register() {
