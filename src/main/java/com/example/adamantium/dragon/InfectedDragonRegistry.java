@@ -30,10 +30,19 @@ public final class InfectedDragonRegistry {
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
 
-    public static final RegistryObject<SoundEvent> DRAGON_AMBIENT_1 = sound("entity.infected_dragon.ambient");
-    public static final RegistryObject<SoundEvent> DRAGON_HURT = sound("entity.infected_dragon.hurt");
-    public static final RegistryObject<SoundEvent> DRAGON_DEATH = sound("entity.infected_dragon.death");
-    public static final RegistryObject<SoundEvent> DRAGON_GROWL = sound("entity.infected_dragon.growl");
+    /** Real Ice and Fire ice dragon sound sets, split by growth stage (child / teen / adult). */
+    public static final RegistryObject<SoundEvent> DRAGON_CHILD_IDLE = sound("entity.infected_dragon.child_idle");
+    public static final RegistryObject<SoundEvent> DRAGON_CHILD_HURT = sound("entity.infected_dragon.child_hurt");
+    public static final RegistryObject<SoundEvent> DRAGON_CHILD_DEATH = sound("entity.infected_dragon.child_death");
+    public static final RegistryObject<SoundEvent> DRAGON_CHILD_ROAR = sound("entity.infected_dragon.child_roar");
+    public static final RegistryObject<SoundEvent> DRAGON_TEEN_IDLE = sound("entity.infected_dragon.teen_idle");
+    public static final RegistryObject<SoundEvent> DRAGON_TEEN_HURT = sound("entity.infected_dragon.teen_hurt");
+    public static final RegistryObject<SoundEvent> DRAGON_TEEN_DEATH = sound("entity.infected_dragon.teen_death");
+    public static final RegistryObject<SoundEvent> DRAGON_TEEN_ROAR = sound("entity.infected_dragon.teen_roar");
+    public static final RegistryObject<SoundEvent> DRAGON_ADULT_IDLE = sound("entity.infected_dragon.adult_idle");
+    public static final RegistryObject<SoundEvent> DRAGON_ADULT_HURT = sound("entity.infected_dragon.adult_hurt");
+    public static final RegistryObject<SoundEvent> DRAGON_ADULT_DEATH = sound("entity.infected_dragon.adult_death");
+    public static final RegistryObject<SoundEvent> DRAGON_ADULT_ROAR = sound("entity.infected_dragon.adult_roar");
 
     private InfectedDragonRegistry() {
     }

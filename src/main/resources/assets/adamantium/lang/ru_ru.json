@@ -430,6 +430,7 @@
   "item.adamantium.infected_dragon_spawn_egg": "Яйцо призыва тёмного дракона",
   "subtitles.entity.infected_dragon.ambient": "Тёмный дракон щебечет",
   "subtitles.entity.infected_dragon.hurt": "Тёмный дракон скулит",
-  "subtitles.entity.infected_dragon.death": "Тёмный дракон затихает",
-  "subtitles.entity.infected_dragon.growl": "Тёмный дракон рычит"
+  "subtitles.entity.infected_dragon.death": "Тёмный дракон хнычет",
+  "subtitles.entity.infected_dragon.growl": "Тёмный дракон рычит",
+  "subtitles.entity.infected_dragon.roar": "Тёмный дракон ревёт"
 }

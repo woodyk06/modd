@@ -62,6 +62,13 @@ public class InfectedDragonEntity extends TameableEntity {
             Items.TROPICAL_FISH, Items.PUFFERFISH);
 
     private int stage;
+    /** Ice and Fire animation progresses/cycles (client-side, mirrored by InfectedDragonModel). */
+    public float sitProgress;
+    public float prevSitProgress;
+    public float flyProgress;
+    public float prevFlyProgress;
+    public int walkCycle;
+    public int flightCycle;
 
     public InfectedDragonEntity(EntityType<? extends InfectedDragonEntity> type, World world) {
         super(type, world);
@@ -159,7 +166,7 @@ public class InfectedDragonEntity extends TameableEntity {
                     setPersistenceRequired();
                     spawnTamingParticles(true);
                     level.broadcastEntityEvent(this, (byte) 7);
-                    playSound(InfectedDragonRegistry.DRAGON_GROWL.get(), 0.9F, 0.95F + random.nextFloat() * 0.1F);
+                    playSound(getRoarSound(), 0.4F, 0.95F + random.nextFloat() * 0.1F);
                 } else if (isOwnedBy(player)) {
                     if (getHealth() < getMaxHealth()) {
                         consume(player, stack);
@@ -219,6 +226,31 @@ public class InfectedDragonEntity extends TameableEntity {
             }
         }
         if (level.isClientSide) {
+            prevSitProgress = sitProgress;
+            prevFlyProgress = flyProgress;
+            if (isFlying()) {
+                if (flyProgress < 20.0F) {
+                    flyProgress += 0.5F;
+                }
+            } else if (flyProgress > 0.0F) {
+                flyProgress -= 2.0F;
+            }
+            boolean sitting = isOrderedToSit() && !isSleeping();
+            if (sitting) {
+                if (sitProgress < 20.0F) {
+                    sitProgress += 0.5F;
+                }
+            } else if (sitProgress > 0.0F) {
+                sitProgress -= 0.5F;
+            }
+            walkCycle += 1;
+            if (walkCycle >= 39) {
+                walkCycle = 0;
+            }
+            flightCycle += 2;
+            if (flightCycle >= 58) {
+                flightCycle = 0;
+            }
             // A tiny wisp of violet breath curling from the snout while the dragon is awake.
             if (tickCount % 12 == 0 && !isInSittingPose() && random.nextFloat() < 0.35F) {
                 Vector3d look = getLookAngle();
@@ -231,24 +263,41 @@ public class InfectedDragonEntity extends TameableEntity {
         }
     }
 
+    /** 0 = child (stage 0), 1 = teen (stage 1), 2 = adult (stage 2+), matching Ice and Fire's icedragon sound sets. */
+    private int soundSet() {
+        return stage <= 0 ? 0 : (stage == 1 ? 1 : 2);
+    }
+
+    public SoundEvent getRoarSound() {
+        int set = soundSet();
+        return set == 0 ? InfectedDragonRegistry.DRAGON_CHILD_ROAR.get()
+                : (set == 1 ? InfectedDragonRegistry.DRAGON_TEEN_ROAR.get() : InfectedDragonRegistry.DRAGON_ADULT_ROAR.get());
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
-        return InfectedDragonRegistry.DRAGON_AMBIENT_1.get();
+        int set = soundSet();
+        return set == 0 ? InfectedDragonRegistry.DRAGON_CHILD_IDLE.get()
+                : (set == 1 ? InfectedDragonRegistry.DRAGON_TEEN_IDLE.get() : InfectedDragonRegistry.DRAGON_ADULT_IDLE.get());
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return InfectedDragonRegistry.DRAGON_HURT.get();
+        int set = soundSet();
+        return set == 0 ? InfectedDragonRegistry.DRAGON_CHILD_HURT.get()
+                : (set == 1 ? InfectedDragonRegistry.DRAGON_TEEN_HURT.get() : InfectedDragonRegistry.DRAGON_ADULT_HURT.get());
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return InfectedDragonRegistry.DRAGON_DEATH.get();
+        int set = soundSet();
+        return set == 0 ? InfectedDragonRegistry.DRAGON_CHILD_DEATH.get()
+                : (set == 1 ? InfectedDragonRegistry.DRAGON_TEEN_DEATH.get() : InfectedDragonRegistry.DRAGON_ADULT_DEATH.get());
     }
 
     @Override
     protected float getSoundVolume() {
-        return 0.8F;
+        return 0.4F;
     }
 
     @Override
