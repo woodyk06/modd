@@ -38,6 +38,8 @@ import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.vector.Vector3d;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraft.world.World;
 import net.minecraft.world.server.ServerWorld;
 import net.minecraftforge.api.distmarker.Dist;
@@ -49,9 +51,20 @@ import net.minecraftforge.fml.DistExecutor;
  * Meat and fish tame it; a tamed dragon follows its owner, can be told to sit and is healed by feeding.
  */
 public class InfectedDragonEntity extends TameableEntity {
-    public static final int MAX_STAGE = 3;
+    public static final int MAX_STAGE = 4;
+    /** Stage 4 is the Elder Dragon: 40% larger than stage 3 and the strongest stage. */
+    public static final int ELDER_STAGE = 4;
     /** Visual/hitbox scale for each growth stage (stage 0 is the small dragon). */
-    private static final float[] STAGE_SCALE = {0.55F, 0.80F, 1.05F, 1.30F};
+    private static final float[] STAGE_SCALE = {0.55F, 0.80F, 1.05F, 1.30F, 1.82F};
+    /** Stage-scaled attributes: every stage is stronger than the previous one, stage 4 is the strongest. */
+    private static final double[] STAGE_HEALTH = {24.0D, 40.0D, 64.0D, 96.0D, 160.0D};
+    private static final double[] STAGE_SPEED = {0.30D, 0.32D, 0.35D, 0.38D, 0.42D};
+    private static final double[] STAGE_FOLLOW_RANGE = {28.0D, 30.0D, 34.0D, 38.0D, 48.0D};
+    private static final double[] STAGE_ATTACK_DAMAGE = {4.0D, 6.0D, 9.0D, 12.0D, 20.0D};
+    private static final double[] STAGE_ARMOR = {0.0D, 1.0D, 2.0D, 4.0D, 8.0D};
+    private static final int[] STAGE_XP = {10, 20, 50, 100, 250};
+    /** Flight speed multiplier on top of Ice and Fire's base 0.9 blocks/tick (stage 4 is fastest). */
+    private static final float[] STAGE_FLIGHT_SPEED = {0.85F, 0.90F, 0.95F, 1.00F, 1.25F};
 
     private static final DataParameter<Integer> DATA_STAGE =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
@@ -95,7 +108,9 @@ public class InfectedDragonEntity extends TameableEntity {
         return MobEntityAttributes.create()
                 .add(Attributes.MAX_HEALTH, 24.0D)
                 .add(Attributes.MOVEMENT_SPEED, 0.30D)
-                .add(Attributes.FOLLOW_RANGE, 28.0D);
+                .add(Attributes.FOLLOW_RANGE, 28.0D)
+                .add(Attributes.ATTACK_DAMAGE, 4.0D)
+                .add(Attributes.ARMOR, 0.0D);
     }
 
     /** Small helper so the attribute list is built in one obvious place. */
@@ -112,6 +127,34 @@ public class InfectedDragonEntity extends TameableEntity {
         entityData.define(DATA_FLYING, false);
         entityData.define(DATA_HOVERING, false);
         entityData.define(DATA_CONTROL_STATE, (byte) 0);
+    }
+
+    private static int clampStage(int value) {
+        return Math.max(0, Math.min(MAX_STAGE, value));
+    }
+
+    /** Applies the per-stage attribute table; called on the server whenever the stage changes. */
+    private void applyStageAttributes() {
+        int i = clampStage(stage);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(STAGE_HEALTH[i]);
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(STAGE_SPEED[i]);
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(STAGE_FOLLOW_RANGE[i]);
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(STAGE_ATTACK_DAMAGE[i]);
+        getAttribute(Attributes.ARMOR).setBaseValue(STAGE_ARMOR[i]);
+        xpReward = STAGE_XP[i];
+    }
+
+    /** Flight speed factor of the current stage (1.0 at stage 3, 1.25 for the Elder Dragon). */
+    public float getFlightSpeedMultiplier() {
+        return STAGE_FLIGHT_SPEED[clampStage(stage)];
+    }
+
+    @Override
+    public ITextComponent getName() {
+        if (stage >= ELDER_STAGE) {
+            return new TranslationTextComponent("entity.adamantium.infected_dragon_elder");
+        }
+        return super.getName();
     }
 
     public boolean isFlying() {
@@ -181,14 +224,24 @@ public class InfectedDragonEntity extends TameableEntity {
     }
 
     public void setStage(int stage) {
-        int clamped = Math.max(0, Math.min(MAX_STAGE, stage));
+        int clamped = clampStage(stage);
+        int previous = this.stage;
         this.stage = clamped;
         entityData.set(DATA_STAGE, clamped);
         refreshDimensions();
+        if (level != null && !level.isClientSide) {
+            applyStageAttributes();
+            if (clamped > previous) {
+                // Growing into a stronger stage also fills the new health pool.
+                setHealth(getMaxHealth());
+            } else if (getHealth() > getMaxHealth()) {
+                setHealth(getMaxHealth());
+            }
+        }
     }
 
     public static float scaleForStage(int stage) {
-        return STAGE_SCALE[Math.max(0, Math.min(MAX_STAGE, stage))];
+        return STAGE_SCALE[clampStage(stage)];
     }
 
     /** Same value the renderer applies to the model stack (0.8 at hatchling stage, 1.89 at stage 3). */
@@ -475,7 +528,7 @@ public class InfectedDragonEntity extends TameableEntity {
         setTarget(null);
         Vector3d pos = position();
         Vector3d look = rider.getViewVector(1.0F);
-        double wantedSpeed = 1.8D;
+        double wantedSpeed = 1.8D * getFlightSpeedMultiplier();
         if (rider.zza < 0.0F) {
             look = look.yRot((float) Math.PI);
         } else if (rider.xxa > 0.0F) {
@@ -573,11 +626,15 @@ public class InfectedDragonEntity extends TameableEntity {
 
     @Override
     protected float getSoundVolume() {
-        return 0.4F;
+        return stage >= ELDER_STAGE ? 0.7F : 0.4F;
     }
 
     @Override
     public float getVoicePitch() {
+        if (stage >= ELDER_STAGE) {
+            // The Elder Dragon reuses the adult voice set, pitched deeper and heavier.
+            return 0.70F + random.nextFloat() * 0.08F;
+        }
         return 0.95F + random.nextFloat() * 0.12F;
     }
 
@@ -597,8 +654,15 @@ public class InfectedDragonEntity extends TameableEntity {
 
     @Override
     public void readAdditionalSaveData(CompoundNBT nbt) {
+        int previousStage = stage;
         super.readAdditionalSaveData(nbt);
         setStage(nbt.getInt("DragonStage"));
+        // Vanilla read "Health" before the stage raised the max health, so load the saved value again.
+        // If the stage was just raised on an existing dragon (e.g. /data merge), keep the full new health.
+        boolean raisedExisting = stage > previousStage && (previousStage > 0 || tickCount > 0);
+        if (nbt.contains("Health", 99) && !raisedExisting) {
+            setHealth(nbt.getFloat("Health"));
+        }
         setFlying(nbt.getBoolean("Flying"));
         setHovering(nbt.getBoolean("Hovering"));
         spacebarTicks = nbt.getInt("SpacebarTicks");

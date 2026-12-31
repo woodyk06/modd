@@ -428,6 +428,7 @@
   "biome.adamantium.infected_wastes": "Заражённые пустоши",
   "block.adamantium.dark_door": "?????? ?????",
   "entity.adamantium.infected_dragon": "Тёмный дракон",
+  "entity.adamantium.infected_dragon_elder": "Дракон-старейшина",
   "item.adamantium.infected_dragon_spawn_egg": "Яйцо призыва тёмного дракона",
   "subtitles.entity.infected_dragon.ambient": "Тёмный дракон щебечет",
   "subtitles.entity.infected_dragon.hurt": "Тёмный дракон скулит",
