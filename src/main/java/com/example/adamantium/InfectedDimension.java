@@ -54,6 +54,9 @@ public final class InfectedDimension {
         Registry.register(Registry.CHUNK_GENERATOR, ID, InfectedWastesChunkGenerator.CODEC);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(InfectedDimension.class);
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.example.adamantium.dragon.InfectedDragonSpawn.class);
+        if (com.example.adamantium.dragon.DragonGrowthDemo.ENABLED) {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(com.example.adamantium.dragon.DragonGrowthDemo.class);
+        }
     }
 
     /** Returns the world an infected portal leads to: overworld from the wastes, wastes from anywhere else. */

@@ -69,13 +69,16 @@ public class InfectedDragonEntity extends TameableEntity {
     public static final int FULL_GROWTH_DAYS = 125;
     /** Visual/hitbox scale at the start of each growth stage (stage 0 is the small dragon). */
     private static final float[] STAGE_SCALE = {0.55F, 0.80F, 1.05F, 1.30F, 1.82F};
-    /** Ice and Fire growth_stages: [start, end] render size for every 25-day stage; size grows smoothly inside it. */
+    /**
+     * Ice and Fire growth_stages: [start, end] render size for every 25-day stage; size grows smoothly inside it.
+     * Like I&F, the final Elder stage keeps growing from day 100 up to the full-growth cap at day 125 too.
+     */
     private static final float[][] GROWTH_STAGES = {
             {0.55F, 0.80F},
             {0.80F, 1.05F},
             {1.05F, 1.30F},
             {1.30F, 1.82F},
-            {1.82F, 1.82F}
+            {1.82F, 2.55F}
     };
     /** Ice and Fire linearly scales attributes from these day-0 minimums to the day-125 maximums. */
     private static final double MIN_HEALTH = 48.0D, MAX_HEALTH = 320.0D;
