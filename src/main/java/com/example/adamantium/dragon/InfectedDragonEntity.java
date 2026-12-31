@@ -275,6 +275,19 @@ public class InfectedDragonEntity extends TameableEntity {
         return null;
     }
 
+    /**
+     * The server simulates a ridden dragon's walking and flight. On the client this must be false,
+     * otherwise the client predicts movement (with zero input) and its CMoveVehiclePacket keeps
+     * resetting the server-side dragon to the client position, so it never moves.
+     */
+    @Override
+    public boolean isControlledByLocalInstance() {
+        if (getControllingPassenger() != null) {
+            return false;
+        }
+        return super.isControlledByLocalInstance();
+    }
+
     @Nullable
     public PlayerEntity getRidingPlayer() {
         Entity controlling = getControllingPassenger();
@@ -446,6 +459,10 @@ public class InfectedDragonEntity extends TameableEntity {
     public void aiStep() {
         super.aiStep();
         if (!level.isClientSide) {
+            // Natural regeneration: every 2 seconds heal 1% of max health (full heal in ~3:20).
+            if (tickCount % 40 == 0 && isAlive() && getHealth() < getMaxHealth()) {
+                heal(Math.max(1.0F, getMaxHealth() * 0.01F));
+            }
             updateServerRiding();
         }
         if (level.isClientSide) {

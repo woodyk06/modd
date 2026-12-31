@@ -20,7 +20,7 @@ public final class InfectedDragonRegistry {
 
     public static final RegistryObject<EntityType<InfectedDragonEntity>> DRAGON = ENTITIES.register("infected_dragon",
             () -> EntityType.Builder.of(InfectedDragonEntity::new, EntityClassification.CREATURE)
-                    .sized(0.8F, 0.85F).fireImmune().clientTrackingRange(10).updateInterval(2)
+                    .sized(0.8F, 0.85F).fireImmune().clientTrackingRange(10).updateInterval(1)
                     .build("adamantium:infected_dragon"));
 
     public static final RegistryObject<Item> DRAGON_SPAWN_EGG = AdamantiumMod.ITEMS.register("infected_dragon_spawn_egg",
