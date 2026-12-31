@@ -16,12 +16,18 @@ import net.minecraft.util.text.TranslationTextComponent;
 public class DragonInventoryScreen extends ContainerScreen<DragonInventoryContainer> {
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/dragon_inventory.png");
-    // Interior of the dark preview frame drawn in dragon_inventory.png.
+    // The texture is 176x166, not the usual 256x256, so it must be blitted with its real size.
+    private static final int TEXTURE_WIDTH = 176;
+    private static final int TEXTURE_HEIGHT = 166;
+    // Black preview interior drawn in dragon_inventory.png: x 30..82, y 18..69.
     private static final int PREVIEW_X = 30;
     private static final int PREVIEW_Y = 18;
     private static final int PREVIEW_WIDTH = 53;
     private static final int PREVIEW_HEIGHT = 52;
-    private static final float PREVIEW_FIT = 13.0F;
+    // Drawn dragon width in GUI pixels stays constant for every growth stage: the entity
+    // renderer applies the age scale itself, so the requested scale is divided by it.
+    private static final float PREVIEW_FIT = 40.0F;
+    private static final float STAT_SCALE = 0.75F;
 
     private final InfectedDragonEntity dragon;
     private float xMouse;
@@ -43,11 +49,11 @@ public class DragonInventoryScreen extends ContainerScreen<DragonInventoryContai
     @Override
     protected void renderBg(MatrixStack stack, float partialTicks, int mouseX, int mouseY) {
         minecraft.getTextureManager().bind(TEXTURE);
-        blit(stack, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        blit(stack, leftPos, topPos, imageWidth, imageHeight,
+                0.0F, 0.0F, imageWidth, imageHeight, TEXTURE_WIDTH, TEXTURE_HEIGHT);
 
-        // The dragon renderer applies the ageing scale itself, so divide the fitting factor
-        // by it: otherwise an Elder dragon overflows the whole window (and the armour slots).
-        int scale = Math.max(1, (int) (PREVIEW_FIT / Math.max(0.1F, dragon.getRenderScale())));
+        int centerX = leftPos + PREVIEW_X + PREVIEW_WIDTH / 2;
+        int scale = Math.max(1, Math.round(PREVIEW_FIT / Math.max(0.1F, dragon.getRenderScale())));
         MainWindow window = minecraft.getWindow();
         double guiScale = window.getGuiScale();
         int scissorX = (int) ((leftPos + PREVIEW_X) * guiScale);
@@ -55,9 +61,8 @@ public class DragonInventoryScreen extends ContainerScreen<DragonInventoryContai
         int scissorWidth = (int) (PREVIEW_WIDTH * guiScale);
         int scissorHeight = (int) (PREVIEW_HEIGHT * guiScale);
         RenderSystem.enableScissor(scissorX, scissorY, scissorWidth, scissorHeight);
-        InventoryScreen.renderEntityInInventory(leftPos + PREVIEW_X + PREVIEW_WIDTH / 2,
-                topPos + PREVIEW_Y + 32, scale,
-                (float) (leftPos + PREVIEW_X + PREVIEW_WIDTH / 2 - xMouse),
+        InventoryScreen.renderEntityInInventory(centerX, topPos + PREVIEW_Y + 35, scale,
+                (float) (centerX - xMouse),
                 (float) (topPos + PREVIEW_Y + PREVIEW_HEIGHT / 2 - yMouse), dragon);
         RenderSystem.disableScissor();
     }
@@ -69,9 +74,13 @@ public class DragonInventoryScreen extends ContainerScreen<DragonInventoryContai
         String armor = Integer.toString(dragon.getArmorValue());
         String health = String.format(Locale.ROOT, "%.0f", dragon.getHealth());
         String maxHealth = String.format(Locale.ROOT, "%.0f", dragon.getMaxHealth());
+        stack.pushPose();
+        stack.translate(87.0F, 24.0F, 0.0F);
+        stack.scale(STAT_SCALE, STAT_SCALE, 1.0F);
         font.draw(stack, new TranslationTextComponent("container.adamantium.dragon_armor_stat", armor).getString(),
-                88, 24, 0x404040);
+                0.0F, 0.0F, 0x404040);
         font.draw(stack, new TranslationTextComponent("container.adamantium.dragon_health_stat", health, maxHealth)
-                .getString(), 88, 38, 0x404040);
+                .getString(), 0.0F, 19.0F, 0x404040);
+        stack.popPose();
     }
 }
