@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " C ",
+    "CBC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "adamantium:ancient_catalyst"
+    },
+    "B": {
+      "item": "adamantium:reinforced_dragon_tailguard"
+    }
+  },
+  "result": {
+    "item": "adamantium:ancient_dragon_tailguard"
+  }
+}

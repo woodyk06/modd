@@ -2,6 +2,7 @@ package com.example.adamantium.dragon;
 
 import com.example.adamantium.AdamantiumMod;
 import java.util.EnumSet;
+import java.util.UUID;
 import javax.annotation.Nullable;
 import net.minecraft.entity.AgeableEntity;
 import net.minecraft.entity.Entity;
@@ -10,8 +11,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MoverType;
 import net.minecraft.entity.Pose;
+import net.minecraft.entity.ai.attributes.AttributeModifier;
 import net.minecraft.entity.ai.attributes.AttributeModifierMap;
 import net.minecraft.entity.ai.attributes.Attributes;
+import net.minecraft.entity.ai.attributes.ModifiableAttributeInstance;
 import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAtGoal;
 import net.minecraft.entity.ai.goal.LookRandomlyGoal;
@@ -101,6 +104,11 @@ public class InfectedDragonEntity extends TameableEntity {
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> DATA_HOVERING =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
+    /** Equipped dragon armor: 2 bits per DragonArmorSlot, 0 = empty, otherwise tier index + 1. */
+    private static final DataParameter<Integer> DATA_ARMOR =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
+    private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7c9e2a64-3b1d-4f5e-9a10-6d8c4b2f1a01");
+    private static final UUID HEALTH_BONUS_UUID = UUID.fromString("7c9e2a64-3b1d-4f5e-9a10-6d8c4b2f1a02");
     /** Ice and Fire control bits: 0 = ascend, 1 = descend, 3 = strike (fire breath), 4 = dismounting. */
     private static final DataParameter<Byte> DATA_CONTROL_STATE =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BYTE);
@@ -173,6 +181,58 @@ public class InfectedDragonEntity extends TameableEntity {
         entityData.define(DATA_HOVERING, false);
         entityData.define(DATA_CONTROL_STATE, (byte) 0);
         entityData.define(DATA_BREATHING, false);
+        entityData.define(DATA_ARMOR, 0);
+    }
+
+    /** Equipped armor tier of the slot, or -1 when the slot is empty. */
+    public int getArmorTier(DragonArmorSlot slot) {
+        return ((entityData.get(DATA_ARMOR) >> (slot.index * 2)) & 3) - 1;
+    }
+
+    public void setArmorTier(DragonArmorSlot slot, int tier) {
+        int shift = slot.index * 2;
+        int mask = 3 << shift;
+        int value = (Math.max(0, Math.min(tier + 1, 3))) << shift;
+        entityData.set(DATA_ARMOR, (entityData.get(DATA_ARMOR) & ~mask) | value);
+        applyArmorAttributes();
+    }
+
+    public boolean hasAnyArmor() {
+        return entityData.get(DATA_ARMOR) != 0;
+    }
+
+    /** Recomputes the flat armor and maximum health bonuses from all equipped pieces. */
+    private void applyArmorAttributes() {
+        ModifiableAttributeInstance armorAttribute = getAttribute(Attributes.ARMOR);
+        ModifiableAttributeInstance healthAttribute = getAttribute(Attributes.MAX_HEALTH);
+        if (armorAttribute == null || healthAttribute == null) {
+            return;
+        }
+        armorAttribute.removeModifier(ARMOR_BONUS_UUID);
+        healthAttribute.removeModifier(HEALTH_BONUS_UUID);
+        double bonusArmor = 0.0D;
+        double bonusHealth = 0.0D;
+        for (DragonArmorSlot slot : DragonArmorSlot.values()) {
+            int tierIndex = getArmorTier(slot);
+            if (tierIndex >= 0) {
+                DragonArmorTier tier = DragonArmorTier.byIndex(tierIndex);
+                if (tier != null) {
+                    bonusArmor += tier.armor(slot);
+                    bonusHealth += tier.health;
+                }
+            }
+        }
+        if (bonusArmor > 0.0D) {
+            armorAttribute.addPermanentModifier(new AttributeModifier(ARMOR_BONUS_UUID,
+                    "Dragon armor bonus", bonusArmor, AttributeModifier.Operation.ADDITION));
+        }
+        if (bonusHealth > 0.0D) {
+            healthAttribute.addPermanentModifier(new AttributeModifier(HEALTH_BONUS_UUID,
+                    "Dragon armor health bonus", bonusHealth, AttributeModifier.Operation.ADDITION));
+        }
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
+        }
     }
 
     private static int clampStage(int value) {
@@ -259,6 +319,7 @@ public class InfectedDragonEntity extends TameableEntity {
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(lerp(MIN_FOLLOW_RANGE, MAX_FOLLOW_RANGE, age));
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.round(lerp(MIN_ATTACK_DAMAGE, MAX_ATTACK_DAMAGE, age)));
         getAttribute(Attributes.ARMOR).setBaseValue(lerp(MIN_ARMOR, MAX_ARMOR, age));
+        applyArmorAttributes();
         xpReward = STAGE_XP[clampStage(stage)];
     }
 
@@ -538,6 +599,47 @@ public class InfectedDragonEntity extends TameableEntity {
                 setControlState((byte) 0);
                 spacebarTicks = 0;
                 stopBreathing();
+            }
+            return ActionResultType.sidedSuccess(level.isClientSide);
+        }
+        // Dragon armor: right-click with a piece to equip it (or remove the same piece); sneak + empty hand removes all.
+        if (stack.getItem() instanceof DragonArmorItem) {
+            if (!isTame() || !isOwnedBy(player)) {
+                return ActionResultType.PASS;
+            }
+            DragonArmorItem armorItem = (DragonArmorItem) stack.getItem();
+            if (!level.isClientSide) {
+                int currentTier = getArmorTier(armorItem.getSlot());
+                if (currentTier == armorItem.getTier().index) {
+                    setArmorTier(armorItem.getSlot(), -1);
+                    player.drop(new ItemStack(armorItem), false);
+                } else {
+                    if (currentTier >= 0) {
+                        DragonArmorTier oldTier = DragonArmorTier.byIndex(currentTier);
+                        if (oldTier != null) {
+                            player.drop(new ItemStack(InfectedDragonRegistry.armorItem(oldTier, armorItem.getSlot())), false);
+                        }
+                    }
+                    setArmorTier(armorItem.getSlot(), armorItem.getTier().index);
+                    consume(player, stack);
+                }
+                playSound(SoundEvents.ARMOR_EQUIP_DIAMOND, 1.0F, 1.0F);
+            }
+            return ActionResultType.sidedSuccess(level.isClientSide);
+        }
+        if (stack.isEmpty() && hasAnyArmor() && isTame() && isOwnedBy(player) && player.isShiftKeyDown()) {
+            if (!level.isClientSide) {
+                for (DragonArmorSlot slot : DragonArmorSlot.values()) {
+                    int tierIndex = getArmorTier(slot);
+                    if (tierIndex >= 0) {
+                        DragonArmorTier tier = DragonArmorTier.byIndex(tierIndex);
+                        setArmorTier(slot, -1);
+                        if (tier != null) {
+                            spawnAtLocation(new ItemStack(InfectedDragonRegistry.armorItem(tier, slot)), 0.5F);
+                        }
+                    }
+                }
+                playSound(SoundEvents.ARMOR_EQUIP_DIAMOND, 1.0F, 0.8F);
             }
             return ActionResultType.sidedSuccess(level.isClientSide);
         }
@@ -1049,6 +1151,21 @@ public class InfectedDragonEntity extends TameableEntity {
         nbt.putBoolean("Flying", isFlying());
         nbt.putBoolean("Hovering", isHovering());
         nbt.putInt("SpacebarTicks", spacebarTicks);
+        nbt.putInt("DragonArmor", entityData.get(DATA_ARMOR));
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHit) {
+        super.dropCustomDeathLoot(source, looting, recentlyHit);
+        for (DragonArmorSlot slot : DragonArmorSlot.values()) {
+            int tierIndex = getArmorTier(slot);
+            if (tierIndex >= 0) {
+                DragonArmorTier tier = DragonArmorTier.byIndex(tierIndex);
+                if (tier != null) {
+                    spawnAtLocation(new ItemStack(InfectedDragonRegistry.armorItem(tier, slot)), 0.5F);
+                }
+            }
+        }
     }
 
     @Override
@@ -1068,11 +1185,16 @@ public class InfectedDragonEntity extends TameableEntity {
         }
         setAgingDisabled(nbt.getBoolean("AgingDisabled"));
         setAgeInTicks(loadedAge);
+        entityData.set(DATA_ARMOR, nbt.getInt("DragonArmor") & 0x3F);
+        applyArmorAttributes();
         // Vanilla read "Health" before the age raised the max health, so load the saved value again.
         // If the age was just raised on an existing dragon (e.g. /data merge), keep the full new health.
         boolean raisedExisting = stage > previousStage && tickCount > 0;
         if (nbt.contains("Health", 99) && !raisedExisting) {
             setHealth(nbt.getFloat("Health"));
+        }
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
         }
         setFlying(nbt.getBoolean("Flying"));
         setHovering(nbt.getBoolean("Hovering"));

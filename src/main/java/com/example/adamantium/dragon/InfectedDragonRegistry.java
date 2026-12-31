@@ -27,6 +27,24 @@ public final class InfectedDragonRegistry {
             () -> new ForgeSpawnEggItem(() -> DRAGON.get(), 0x1B1026, 0x8C4BD6,
                     new Item.Properties().tab(AdamantiumMod.TAB)));
 
+    /** Dragon armor pieces indexed by [tier index][slot index]: adamantium, reinforced and ancient. */
+    @SuppressWarnings("unchecked")
+    public static final RegistryObject<Item>[][] DRAGON_ARMOR = new RegistryObject[3][3];
+
+    static {
+        for (DragonArmorTier tier : DragonArmorTier.values()) {
+            for (DragonArmorSlot slot : DragonArmorSlot.values()) {
+                String id = tier.id + "_dragon_" + slot.itemPart;
+                DRAGON_ARMOR[tier.index][slot.index] = AdamantiumMod.ITEMS.register(id,
+                        () -> new DragonArmorItem(new Item.Properties().tab(AdamantiumMod.TAB), tier, slot));
+            }
+        }
+    }
+
+    public static Item armorItem(DragonArmorTier tier, DragonArmorSlot slot) {
+        return DRAGON_ARMOR[tier.index][slot.index].get();
+    }
+
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
 

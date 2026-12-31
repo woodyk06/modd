@@ -151,8 +151,6 @@ public class BestiaryScreen extends Screen {
         int pageLeft = left() + 110;
         String title = known(entry)
                 ? new TranslationTextComponent("entity.adamantium." + Bestiary.KEYS[entry]).getString()
-                        + (Bestiary.isBoss(Bestiary.KEYS[entry])
-                                ? new TranslationTextComponent("bestiary.adamantium.boss_mark").getString() : "")
                 : "? ? ?";
         drawCenteredString(stack, font, title, pageLeft + 93, top() + 14, 0xFFD36A);
         if (known(entry)) {

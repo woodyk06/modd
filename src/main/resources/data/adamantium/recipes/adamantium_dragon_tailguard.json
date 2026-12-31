@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "AAA",
+    "A A",
+    " A "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    }
+  },
+  "result": {
+    "item": "adamantium:adamantium_dragon_tailguard"
+  }
+}

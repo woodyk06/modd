@@ -441,8 +441,18 @@
   "death.attack.adamantiumPurpleFire.player": "%1$s was burned to death in purple flames by %2$s",
   "item.adamantium.record_old_city": "Old City Record",
   "lore.adamantium.old_city.complete": "You have read every Old City record",
-  "bestiary.adamantium.boss_mark": " (boss)",
   "bestiary.adamantium.infected_dragon.weakness": "A wild dragon never ages and stays a hatchling forever; a dragon tamed with fish or meat grows. From day 50 (adult) it can be ridden, and from day 100 it becomes Ancient. It naturally regenerates health.",
   "bestiary.adamantium.infected_dragon.drops": "Drops nothing. A tamed dragon is a companion, not prey.",
-  "bestiary.adamantium.infected_dragon.growth": "Growth stages (1 day = 24,000 ticks, tamed dragons only):\n1. Hatchling (days 0–25): 48 HP, 4 damage, 0 armour.\n2. Juvenile (days 25–50): 102 HP, 7 damage, 1.6 armour.\n3. Adult (days 50–75): 157 HP, 10 damage, 3.2 armour. Can be ridden and flown; purple fire breath unlocks.\n4. Old (days 75–100): 211 HP, 14 damage, 4.8 armour.\n5. Ancient, the Elder Dragon (days 100–125): 266–320 HP, 17–20 damage, 6.4–8 armour, the fastest of all.\n\nAttributes grow smoothly from day one: HP and damage are rounded to whole numbers, armour and speed grow continuously, reaching the cap on day 125 (320 HP, 20 damage, 8 armour).\n\nPurple fire breath: reach 10 × stage number (20/30/40 blocks), 1 s warm-up, up to 50/75/100 ticks per burst."
+  "bestiary.adamantium.infected_dragon.growth": "Growth stages (1 day = 24,000 ticks, tamed dragons only):\n1. Hatchling (days 0–25): 48 HP, 4 damage, 0 armour.\n2. Juvenile (days 25–50): 102 HP, 7 damage, 1.6 armour.\n3. Adult (days 50–75): 157 HP, 10 damage, 3.2 armour. Can be ridden and flown; purple fire breath unlocks.\n4. Old (days 75–100): 211 HP, 14 damage, 4.8 armour.\n5. Ancient, the Elder Dragon (days 100–125): 266–320 HP, 17–20 damage, 6.4–8 armour, the fastest of all.\n\nAttributes grow smoothly from day one: HP and damage are rounded to whole numbers, armour and speed grow continuously, reaching the cap on day 125 (320 HP, 20 damage, 8 armour).\n\nPurple fire breath: reach 10 × stage number (20/30/40 blocks), 1 s warm-up, up to 50/75/100 ticks per burst.",
+  "item.adamantium.adamantium_dragon_helmet": "Adamantium Dragon Helmet",
+  "item.adamantium.adamantium_dragon_chestplate": "Adamantium Dragon Chestplate",
+  "item.adamantium.adamantium_dragon_tailguard": "Adamantium Dragon Tail Guard",
+  "item.adamantium.reinforced_dragon_helmet": "Reinforced Dragon Helmet",
+  "item.adamantium.reinforced_dragon_chestplate": "Reinforced Dragon Chestplate",
+  "item.adamantium.reinforced_dragon_tailguard": "Reinforced Dragon Tail Guard",
+  "item.adamantium.ancient_dragon_helmet": "Ancient Dragon Helmet",
+  "item.adamantium.ancient_dragon_chestplate": "Ancient Dragon Chestplate",
+  "item.adamantium.ancient_dragon_tailguard": "Ancient Dragon Tail Guard",
+  "tooltip.adamantium.dragon_armor": "Dragon armor: +%s armor, +%s max health",
+  "tooltip.adamantium.dragon_armor.hint": "Right-click a tamed dragon to equip; right-click with the same piece to remove"
 }

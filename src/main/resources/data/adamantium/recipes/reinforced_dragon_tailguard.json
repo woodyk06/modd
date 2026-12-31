@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " P ",
+    "PBP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "adamantium:pure_adamantium"
+    },
+    "B": {
+      "item": "adamantium:adamantium_dragon_tailguard"
+    }
+  },
+  "result": {
+    "item": "adamantium:reinforced_dragon_tailguard"
+  }
+}
