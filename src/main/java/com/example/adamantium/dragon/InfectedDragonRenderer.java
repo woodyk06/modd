@@ -25,9 +25,8 @@ public class InfectedDragonRenderer extends MobRenderer<InfectedDragonEntity, In
 
     @Override
     protected void scale(InfectedDragonEntity dragon, MatrixStack matrixStack, float partialTickTime) {
-        // The model is authored at full block scale; hatchling and later stages share it.
-        float factor = 0.8F * (InfectedDragonEntity.scaleForStage(dragon.getStage())
-                / InfectedDragonEntity.scaleForStage(0));
+        // The model is authored at full block scale; Ice and Fire growth smoothly scales it by age.
+        float factor = dragon.getRenderScale();
         matrixStack.scale(factor, factor, factor);
     }
 }

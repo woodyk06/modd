@@ -54,28 +54,45 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 
 /**
- * Small dark dragon hatchling. It is the first growth stage of a planned multi-stage dragon:
- * the stage is already stored and synced, while only the hatchling is produced for now.
- * Meat and fish tame it; a tamed dragon follows its owner, can be told to sit and is healed by feeding.
+ * Dark dragon hatchling with Ice and Fire's growth system. Age is stored in ticks (1 day = 24000 ticks);
+ * every 25 days a dragon reaches the next of five stages. The single dragon spawned in the tower is
+ * always a hatchling: only a dragon tamed by a player starts ageing and growing.
  */
 public class InfectedDragonEntity extends TameableEntity {
     public static final int MAX_STAGE = 4;
     /** Stage 4 is the Elder Dragon: 40% larger than stage 3 and the strongest stage. */
     public static final int ELDER_STAGE = 4;
-    /** Visual/hitbox scale for each growth stage (stage 0 is the small dragon). */
+    /** Ice and Fire: 24000 ticks per day and a new stage every 25 days (stage 5 at 100 days). */
+    public static final int TICKS_PER_DAY = 24000;
+    public static final int DAYS_PER_STAGE = 25;
+    /** Ice and Fire caps full growth (size and attributes) at 125 days. */
+    public static final int FULL_GROWTH_DAYS = 125;
+    /** Visual/hitbox scale at the start of each growth stage (stage 0 is the small dragon). */
     private static final float[] STAGE_SCALE = {0.55F, 0.80F, 1.05F, 1.30F, 1.82F};
-    /** Stage-scaled attributes: every stage is stronger than the previous one, stage 4 is the strongest. */
-    private static final double[] STAGE_HEALTH = {48.0D, 80.0D, 128.0D, 192.0D, 320.0D};
-    private static final double[] STAGE_SPEED = {0.30D, 0.32D, 0.35D, 0.38D, 0.42D};
-    private static final double[] STAGE_FOLLOW_RANGE = {28.0D, 30.0D, 34.0D, 38.0D, 48.0D};
-    private static final double[] STAGE_ATTACK_DAMAGE = {4.0D, 6.0D, 9.0D, 12.0D, 20.0D};
-    private static final double[] STAGE_ARMOR = {0.0D, 1.0D, 2.0D, 4.0D, 8.0D};
+    /** Ice and Fire growth_stages: [start, end] render size for every 25-day stage; size grows smoothly inside it. */
+    private static final float[][] GROWTH_STAGES = {
+            {0.55F, 0.80F},
+            {0.80F, 1.05F},
+            {1.05F, 1.30F},
+            {1.30F, 1.82F},
+            {1.82F, 1.82F}
+    };
+    /** Ice and Fire linearly scales attributes from these day-0 minimums to the day-125 maximums. */
+    private static final double MIN_HEALTH = 48.0D, MAX_HEALTH = 320.0D;
+    private static final double MIN_SPEED = 0.30D, MAX_SPEED = 0.42D;
+    private static final double MIN_FOLLOW_RANGE = 28.0D, MAX_FOLLOW_RANGE = 48.0D;
+    private static final double MIN_ATTACK_DAMAGE = 4.0D, MAX_ATTACK_DAMAGE = 20.0D;
+    private static final double MIN_ARMOR = 0.0D, MAX_ARMOR = 8.0D;
     private static final int[] STAGE_XP = {10, 20, 50, 100, 250};
     /** Flight speed multiplier on top of Ice and Fire's base 0.9 blocks/tick (stage 4 is fastest). */
     private static final float[] STAGE_FLIGHT_SPEED = {0.85F, 0.90F, 0.95F, 1.00F, 1.25F};
 
-    private static final DataParameter<Integer> DATA_STAGE =
+    /** Ice and Fire AGE_TICKS: synced, so the client derives stage, size and sounds from the same age. */
+    private static final DataParameter<Integer> DATA_AGE_TICKS =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
+    /** Ice and Fire AGINGDISABLED: stops ageing and growth. */
+    private static final DataParameter<Boolean> DATA_AGING_DISABLED =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
     /** Synced flight state: client-side onGround is unreliable for non-player mobs. */
     private static final DataParameter<Boolean> DATA_FLYING =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
@@ -97,6 +114,8 @@ public class InfectedDragonEntity extends TameableEntity {
             Items.COD, Items.COOKED_COD, Items.SALMON, Items.COOKED_SALMON,
             Items.TROPICAL_FISH, Items.PUFFERFISH);
 
+    /** Sync-safe local copies of DATA_AGE_TICKS and the stage derived from it. */
+    private int ageTicks;
     private int stage;
     /** Ticks the rider has held the ascend key while still grounded (takeoff charge). */
     private int spacebarTicks;
@@ -145,7 +164,8 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        entityData.define(DATA_STAGE, 0);
+        entityData.define(DATA_AGE_TICKS, 0);
+        entityData.define(DATA_AGING_DISABLED, false);
         entityData.define(DATA_FLYING, false);
         entityData.define(DATA_HOVERING, false);
         entityData.define(DATA_CONTROL_STATE, (byte) 0);
@@ -156,15 +176,120 @@ public class InfectedDragonEntity extends TameableEntity {
         return Math.max(0, Math.min(MAX_STAGE, value));
     }
 
-    /** Applies the per-stage attribute table; called on the server whenever the stage changes. */
+    /** Ice and Fire stage thresholds by age in days: stage 1 at 0, 2 at 25, 3 at 50, 4 at 75, 5 at 100. */
+    public static int stageForDays(int ageInDays) {
+        if (ageInDays >= 100) {
+            return 4;
+        } else if (ageInDays >= 75) {
+            return 3;
+        } else if (ageInDays >= 50) {
+            return 2;
+        } else if (ageInDays >= 25) {
+            return 1;
+        }
+        return 0;
+    }
+
+    public int getAgeInTicks() {
+        return ageTicks;
+    }
+
+    public int getAgeInDays() {
+        return ageTicks / TICKS_PER_DAY;
+    }
+
+    public boolean isAgingDisabled() {
+        return entityData.get(DATA_AGING_DISABLED);
+    }
+
+    /** Ice and Fire AGINGDISABLED: an ageing-disabled dragon keeps its current size forever. */
+    public void setAgingDisabled(boolean disabled) {
+        entityData.set(DATA_AGING_DISABLED, disabled);
+    }
+
+    public void setAgeInTicks(int age) {
+        this.ageTicks = Math.max(0, age);
+        entityData.set(DATA_AGE_TICKS, this.ageTicks);
+        applyGrowthState();
+    }
+
+    public void setAgeInDays(int ageInDays) {
+        setAgeInTicks(Math.max(0, ageInDays) * TICKS_PER_DAY);
+    }
+
+    /**
+     * Ice and Fire growDragon(int ageInDays): adds days to the age and immediately recomputes stage,
+     * hitbox, attributes and size. Blocked while ageing is disabled.
+     */
+    public void growDragon(int ageInDays) {
+        if (isAgingDisabled()) {
+            return;
+        }
+        setAgeInTicks(getAgeInTicks() + Math.max(0, ageInDays) * TICKS_PER_DAY);
+        if (level != null && level.isClientSide && getAgeInDays() % DAYS_PER_STAGE == 0) {
+            spawnGrowthParticles();
+        }
+    }
+
+    /** Recomputes the derived stage and all age-dependent state after the age changed or was synced. */
+    private void applyGrowthState() {
+        int previousStage = this.stage;
+        int newStage = stageForDays(getAgeInDays());
+        this.stage = newStage;
+        refreshDimensions();
+        if (level != null && !level.isClientSide) {
+            applyStageAttributes();
+            if (newStage > previousStage) {
+                // Growing into a stronger stage also fills the new health pool.
+                setHealth(getMaxHealth());
+            } else if (getHealth() > getMaxHealth()) {
+                setHealth(getMaxHealth());
+            }
+        }
+    }
+
+    /** Ice and Fire updateAttributes: linear interpolation from day 0 to day 125, then capped. */
     private void applyStageAttributes() {
+        double age = Math.min(FULL_GROWTH_DAYS, getAgeInDays());
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.round(lerp(MIN_HEALTH, MAX_HEALTH, age)));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(lerp(MIN_SPEED, MAX_SPEED, age));
+        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(lerp(MIN_FOLLOW_RANGE, MAX_FOLLOW_RANGE, age));
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.round(lerp(MIN_ATTACK_DAMAGE, MAX_ATTACK_DAMAGE, age)));
+        getAttribute(Attributes.ARMOR).setBaseValue(lerp(MIN_ARMOR, MAX_ARMOR, age));
+        xpReward = STAGE_XP[clampStage(stage)];
+    }
+
+    /** Ice and Fire: minimum + (maximum - minimum) / 125 * ageInDays. */
+    private static double lerp(double minimum, double maximum, double ageInDays) {
+        return minimum + (maximum - minimum) / (double) FULL_GROWTH_DAYS * ageInDays;
+    }
+
+    /** Ice and Fire getAgeFactor: days already spent in the current 25-day stage. */
+    private int getAgeFactor() {
+        return getAgeInDays() - DAYS_PER_STAGE * clampStage(stage);
+    }
+
+    /** Ice and Fire getRenderSize: smooth [start, end] interpolation inside the current stage, capped at 125 days. */
+    public float getAgeScale() {
         int i = clampStage(stage);
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(STAGE_HEALTH[i]);
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(STAGE_SPEED[i]);
-        getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(STAGE_FOLLOW_RANGE[i]);
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(STAGE_ATTACK_DAMAGE[i]);
-        getAttribute(Attributes.ARMOR).setBaseValue(STAGE_ARMOR[i]);
-        xpReward = STAGE_XP[i];
+        float start = GROWTH_STAGES[i][0];
+        float end = GROWTH_STAGES[i][1];
+        float step = (end - start) / DAYS_PER_STAGE;
+        int factor = Math.min(getAgeFactor(), DAYS_PER_STAGE);
+        return start + step * factor;
+    }
+
+    /** Ice and Fire client particles on every 25th day of age. */
+    private void spawnGrowthParticles() {
+        float renderSize = getAgeScale() / 0.35F;
+        for (int i = 0; i < renderSize * 4; i++) {
+            AxisAlignedBB box = getBoundingBox();
+            double x = box.minX + random.nextFloat() * (box.maxX - box.minX);
+            double y = box.minY + random.nextFloat() * (box.maxY - box.minY);
+            double z = box.minZ + random.nextFloat() * (box.maxZ - box.minZ);
+            level.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y, z,
+                    random.nextGaussian() * 0.07D, random.nextGaussian() * 0.07D, random.nextGaussian() * 0.07D);
+        }
     }
 
     /** Flight speed factor of the current stage (1.0 at stage 3, 1.25 for the Elder Dragon). */
@@ -264,9 +389,14 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     public void onSyncedDataUpdated(DataParameter<?> key) {
         super.onSyncedDataUpdated(key);
-        if (DATA_STAGE.equals(key)) {
-            stage = entityData.get(DATA_STAGE);
-            refreshDimensions();
+        if (DATA_AGE_TICKS.equals(key)) {
+            int oldDays = getAgeInDays();
+            ageTicks = entityData.get(DATA_AGE_TICKS);
+            int newDays = getAgeInDays();
+            applyGrowthState();
+            if (level != null && level.isClientSide && newDays > oldDays && newDays % DAYS_PER_STAGE == 0) {
+                spawnGrowthParticles();
+            }
         }
     }
 
@@ -274,30 +404,18 @@ public class InfectedDragonEntity extends TameableEntity {
         return stage;
     }
 
+    /** Ice and Fire equivalent of jumping straight to a stage: sets the age to the start of that stage. */
     public void setStage(int stage) {
-        int clamped = clampStage(stage);
-        int previous = this.stage;
-        this.stage = clamped;
-        entityData.set(DATA_STAGE, clamped);
-        refreshDimensions();
-        if (level != null && !level.isClientSide) {
-            applyStageAttributes();
-            if (clamped > previous) {
-                // Growing into a stronger stage also fills the new health pool.
-                setHealth(getMaxHealth());
-            } else if (getHealth() > getMaxHealth()) {
-                setHealth(getMaxHealth());
-            }
-        }
+        setAgeInDays(clampStage(stage) * DAYS_PER_STAGE);
     }
 
     public static float scaleForStage(int stage) {
         return STAGE_SCALE[clampStage(stage)];
     }
 
-    /** Same value the renderer applies to the model stack (0.8 at hatchling stage, 1.89 at stage 3). */
+    /** Same value the renderer applies to the model stack (0.8 at hatchling stage, 1.89 at stage 3 start). */
     public float getRenderScale() {
-        return 0.8F * (scaleForStage(stage) / scaleForStage(0));
+        return 0.8F * (getAgeScale() / STAGE_SCALE[0]);
     }
 
     /** Ice and Fire: only the tamed owner controls the dragon. */
@@ -370,7 +488,7 @@ public class InfectedDragonEntity extends TameableEntity {
 
     @Override
     public EntitySize getDimensions(Pose pose) {
-        float scale = scaleForStage(stage) / STAGE_SCALE[0];
+        float scale = getAgeScale() / STAGE_SCALE[0];
         return EntitySize.scalable(0.8F * scale, 0.85F * scale);
     }
 
@@ -498,7 +616,7 @@ public class InfectedDragonEntity extends TameableEntity {
             // resets zza to 0, so the vanilla input vector has to be replaced here, right before movement.
             this.zza = riderForward;
             this.xxa = riderStrafe;
-            setSpeed((float) STAGE_SPEED[clampStage(stage)]);
+            setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
             super.travel(new Vector3d(riderStrafe, travelVector.y, riderForward));
             return;
         }
@@ -509,6 +627,7 @@ public class InfectedDragonEntity extends TameableEntity {
     public void aiStep() {
         super.aiStep();
         if (!level.isClientSide) {
+            updateAge();
             // Natural regeneration: every 2 seconds heal 1% of max health (full heal in ~3:20).
             if (tickCount % 40 == 0 && isAlive() && getHealth() < getMaxHealth()) {
                 heal(Math.max(1.0F, getMaxHealth() * 0.01F));
@@ -574,6 +693,28 @@ public class InfectedDragonEntity extends TameableEntity {
                         x, y, z, look.x * 0.015D, 0.005D, look.z * 0.015D);
             }
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientDragonControls.tick(this));
+        }
+    }
+
+    /**
+     * Ice and Fire ageing (IafDragonLogic#updateDragonCommon): one tick of age per tick, with the stage and
+     * attributes recomputed when a full 24000-tick day has passed. The tower dragon is wild and therefore
+     * always stays a hatchling; ageing starts only once a player has tamed it and can be disabled like I&F.
+     */
+    private void updateAge() {
+        if (!isTame()) {
+            if (ageTicks != 0 || stage != 0) {
+                setAgeInTicks(0);
+            }
+            return;
+        }
+        if (isAgingDisabled()) {
+            return;
+        }
+        ageTicks++;
+        entityData.set(DATA_AGE_TICKS, ageTicks);
+        if (ageTicks % TICKS_PER_DAY == 0) {
+            applyGrowthState();
         }
     }
 
@@ -644,7 +785,7 @@ public class InfectedDragonEntity extends TameableEntity {
             // Grounded under rider control: normal walking via LivingEntity#travel (steered by WASD input).
             this.zza = riderForward;
             this.xxa = riderStrafe;
-            setSpeed((float) STAGE_SPEED[clampStage(stage)]);
+            setSpeed((float) getAttributeValue(Attributes.MOVEMENT_SPEED));
             return;
         }
 
@@ -898,7 +1039,10 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     public void addAdditionalSaveData(CompoundNBT nbt) {
         super.addAdditionalSaveData(nbt);
+        // Ice and Fire saves AGE_TICKS as AgeTicks; DragonStage is still written for old tools/backups.
+        nbt.putInt("AgeTicks", ageTicks);
         nbt.putInt("DragonStage", stage);
+        nbt.putBoolean("AgingDisabled", isAgingDisabled());
         nbt.putBoolean("Flying", isFlying());
         nbt.putBoolean("Hovering", isHovering());
         nbt.putInt("SpacebarTicks", spacebarTicks);
@@ -908,10 +1052,22 @@ public class InfectedDragonEntity extends TameableEntity {
     public void readAdditionalSaveData(CompoundNBT nbt) {
         int previousStage = stage;
         super.readAdditionalSaveData(nbt);
-        setStage(nbt.getInt("DragonStage"));
-        // Vanilla read "Health" before the stage raised the max health, so load the saved value again.
-        // If the stage was just raised on an existing dragon (e.g. /data merge), keep the full new health.
-        boolean raisedExisting = stage > previousStage && (previousStage > 0 || tickCount > 0);
+        int loadedAge;
+        if (nbt.contains("AgeTicks", 99)) {
+            loadedAge = nbt.getInt("AgeTicks");
+        } else {
+            // Older saves only stored DragonStage: start that stage at day 0 of the stage.
+            loadedAge = clampStage(nbt.getInt("DragonStage")) * DAYS_PER_STAGE * TICKS_PER_DAY;
+        }
+        // Wild dragons (including the tower hatchling) are always small; growth starts after taming.
+        if (!isTame()) {
+            loadedAge = 0;
+        }
+        setAgingDisabled(nbt.getBoolean("AgingDisabled"));
+        setAgeInTicks(loadedAge);
+        // Vanilla read "Health" before the age raised the max health, so load the saved value again.
+        // If the age was just raised on an existing dragon (e.g. /data merge), keep the full new health.
+        boolean raisedExisting = stage > previousStage && tickCount > 0;
         if (nbt.contains("Health", 99) && !raisedExisting) {
             setHealth(nbt.getFloat("Health"));
         }
@@ -931,7 +1087,11 @@ public class InfectedDragonEntity extends TameableEntity {
             net.minecraft.world.DifficultyInstance difficulty, net.minecraft.entity.SpawnReason reason,
             @Nullable net.minecraft.entity.ILivingEntityData data, @Nullable CompoundNBT nbt) {
         setPersistenceRequired();
-        setStage(stage);
+        // Every naturally spawned dragon (the single tower dragon, spawn eggs) starts as a hatchling.
+        if (!isTame()) {
+            setAgingDisabled(false);
+            setAgeInTicks(0);
+        }
         return super.finalizeSpawn(world, difficulty, reason, data, nbt);
     }
 }
