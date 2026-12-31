@@ -2506,7 +2506,8 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             p.y = defaultPos[i][1];
             p.z = defaultPos[i][2];
         }
-        boolean walking = !entity.isFlying() && entity.flyProgress <= 0.0F;
+        // Hovering counts as air pose too: Ice and Fire dragons keep flapping their wings while hovering.
+        boolean walking = !entity.isFlying() && !entity.isHovering() && entity.hoverProgress <= 0.0F;
         int currentIndex = walking ? (entity.walkCycle / 10) : (entity.flightCycle / 10);
         int prevIndex = currentIndex - 1;
         if (prevIndex < 0) {
@@ -2565,7 +2566,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
 
     private void setRotationsLoop(InfectedDragonEntity entity, float limbSwingAmount, boolean walking, float[][] current, float[][] prev, float partialTick, float deltaTicks, int i) {
         ModelRenderer cube = parts[i];
-        if (walking && entity.flyProgress <= 0.0F) {
+        if (walking) {
             float prevX = prev[i][0];
             float prevY = prev[i][1];
             float prevZ = prev[i][2];
@@ -2574,9 +2575,10 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             float z = current[i][2];
             addToRotateAngle(cube, i, limbSwingAmount, prevX + deltaTicks * distance(prevX, x), prevY + deltaTicks * distance(prevY, y), prevZ + deltaTicks * distance(prevZ, z));
         }
-        if (entity.flyProgress > 0.0F) {
+        float airBlend = MathHelper.lerp(partialTick, entity.prevHoverProgress, entity.hoverProgress);
+        if (airBlend > 0.0F) {
             if (!isPartEqual(i, FLYING[i])) {
-                transitionTo(cube, i, FLYING[i], MathHelper.lerp(partialTick, entity.prevFlyProgress, entity.flyProgress), 20);
+                transitionTo(cube, i, FLYING[i], airBlend, 20);
             }
         }
         if (entity.sitProgress > 0.0F) {

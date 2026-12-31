@@ -79,6 +79,9 @@ public class InfectedDragonEntity extends TameableEntity {
     public float prevSitProgress;
     public float flyProgress;
     public float prevFlyProgress;
+    /** Ice and Fire air pose progress: covers both flying and hovering so hovering keeps flapping. */
+    public float hoverProgress;
+    public float prevHoverProgress;
     public int walkCycle;
     public int flightCycle;
 
@@ -376,12 +379,20 @@ public class InfectedDragonEntity extends TameableEntity {
         if (level.isClientSide) {
             prevSitProgress = sitProgress;
             prevFlyProgress = flyProgress;
+            prevHoverProgress = hoverProgress;
             if (isFlying()) {
                 if (flyProgress < 20.0F) {
                     flyProgress += 0.5F;
                 }
             } else if (flyProgress > 0.0F) {
                 flyProgress -= 2.0F;
+            }
+            if (isFlying() || isHovering()) {
+                if (hoverProgress < 20.0F) {
+                    hoverProgress += 0.5F;
+                }
+            } else if (hoverProgress > 0.0F) {
+                hoverProgress -= 2.0F;
             }
             boolean sitting = isInSittingPose() && !isSleeping() && getPassengers().isEmpty();
             if (sitting) {
