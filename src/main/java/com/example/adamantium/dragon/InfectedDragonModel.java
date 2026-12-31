@@ -1013,52 +1013,6 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             defaultRot[i] = new float[]{part.xRot, part.yRot, part.zRot};
             defaultPos[i] = new float[]{part.x, part.y, part.z};
         }
-        buildArmor();
-    }
-
-    /** Armor overlay cubes, one list per DragonArmorSlot; each cube rides on its animated parent part. */
-    private final ModelRenderer[][] armorPieces = new ModelRenderer[3][];
-
-    private void buildArmor() {
-        // Head: helmet plates.
-        armorPieces[0] = new ModelRenderer[]{
-                armor(head, -2.5F, -2.2F, -4.0F, 5.0F, 4.0F, 4.0F, 0.35F),
-                armor(headFront, -2.0F, -1.5F, -5.0F, 4.0F, 3.0F, 6.0F, 0.35F)
-        };
-        // Body: chest, belly and neck plates.
-        armorPieces[1] = new ModelRenderer[]{
-                armor(bodyUpper, -3.0F, -1.8F, 0.0F, 6.0F, 7.0F, 7.0F, 0.45F),
-                armor(bodyLower, -3.5F, -1.5F, 0.0F, 7.0F, 6.0F, 7.0F, 0.45F),
-                armor(neck1, -2.5F, -2.0F, -5.0F, 5.0F, 6.0F, 4.0F, 0.40F),
-                armor(neck2, -2.0F, -2.7F, -5.1F, 4.0F, 5.0F, 7.0F, 0.40F),
-                armor(neck3, -1.5F, -1.6F, -7.1F, 3.0F, 4.0F, 8.0F, 0.35F)
-        };
-        // Tail: ring-like plates along the tail up to the club.
-        armorPieces[2] = new ModelRenderer[]{
-                armor(tail1, -2.0F, -2.0F, 1.0F, 4.0F, 5.0F, 6.0F, 0.35F),
-                armor(tail2, -1.51F, -1.6F, 0.9F, 3.0F, 4.0F, 8.0F, 0.35F),
-                armor(tail3, -1.5F, -1.3F, 0.9F, 3.0F, 3.0F, 9.0F, 0.35F),
-                armor(tail4, -1.0F, -0.9F, 1.0F, 2.0F, 2.0F, 8.0F, 0.35F),
-                armor(tail5, -0.99F, -0.9F, 1.0F, 2.0F, 2.0F, 8.0F, 0.35F),
-                armor(club, -2.0F, -0.4F, 1.0F, 4.0F, 2.0F, 8.0F, 0.35F)
-        };
-    }
-
-    private ModelRenderer armor(ModelRenderer parent, float x, float y, float z, float w, float h, float d, float inflate) {
-        ModelRenderer piece = new ModelRenderer(this, 0, 0);
-        piece.addBox(x, y, z, w, h, d, inflate);
-        parent.addChild(piece);
-        return piece;
-    }
-
-    /** Renders only the armor overlay of one slot over the already animated dragon parts. */
-    public void renderArmorSlot(MatrixStack matrixStack, IVertexBuilder buffer, int packedLight, int packedOverlay, int slot) {
-        if (slot < 0 || slot >= armorPieces.length) {
-            return;
-        }
-        for (ModelRenderer piece : armorPieces[slot]) {
-            piece.render(matrixStack, buffer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
-        }
     }
 
     private static final int[] NECK = {39, 40, 41, 43};

@@ -130,6 +130,9 @@
   "block.adamantium.adamantium_crystal_block": "Блок адамантиевых кристаллов",
   "container.adamantium.recipes": "Рецепты плавки",
   "container.adamantium.smelt_time": "Время: %s сек",
+  "container.adamantium.dragon_inventory": "Дракон",
+  "container.adamantium.dragon_armor_stat": "Броня: %s",
+  "container.adamantium.dragon_health_stat": "Здоровье: %s/%s",
   "item.adamantium.record_warriors": "Запись воинов",
   "item.adamantium.record_keepers": "Запись Хранителей",
   "item.adamantium.record_faceless": "Запись Безликих",
@@ -454,5 +457,5 @@
   "item.adamantium.ancient_dragon_chestplate": "Древняя броня дракона",
   "item.adamantium.ancient_dragon_tailguard": "Древний хвостовик дракона",
   "tooltip.adamantium.dragon_armor": "Броня дракона: +%s брони, +%s к максимуму здоровья",
-  "tooltip.adamantium.dragon_armor.hint": "ПКМ по приручённому дракону, чтобы надеть; ПКМ тем же предметом — снять"
+  "tooltip.adamantium.dragon_armor.hint": "Сядьте на дракона и нажмите E, чтобы надеть или снять броню"
 }

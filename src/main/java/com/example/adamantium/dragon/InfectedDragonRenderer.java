@@ -16,7 +16,6 @@ public class InfectedDragonRenderer extends MobRenderer<InfectedDragonEntity, In
     public InfectedDragonRenderer(EntityRendererManager manager) {
         super(manager, new InfectedDragonModel(TEXTURE), 0.3F);
         addLayer(new EntityGlowLayer<>(this, GLOW));
-        addLayer(new DragonArmorLayer(this));
     }
 
     @Override

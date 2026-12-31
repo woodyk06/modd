@@ -1,6 +1,6 @@
 {
   "parent": "item/generated",
   "textures": {
-    "layer0": "adamantium:item/record_faceless"
+    "layer0": "adamantium:item/record_old_city"
   }
 }

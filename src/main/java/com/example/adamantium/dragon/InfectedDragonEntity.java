@@ -602,47 +602,7 @@ public class InfectedDragonEntity extends TameableEntity {
             }
             return ActionResultType.sidedSuccess(level.isClientSide);
         }
-        // Dragon armor: right-click with a piece to equip it (or remove the same piece); sneak + empty hand removes all.
-        if (stack.getItem() instanceof DragonArmorItem) {
-            if (!isTame() || !isOwnedBy(player)) {
-                return ActionResultType.PASS;
-            }
-            DragonArmorItem armorItem = (DragonArmorItem) stack.getItem();
-            if (!level.isClientSide) {
-                int currentTier = getArmorTier(armorItem.getSlot());
-                if (currentTier == armorItem.getTier().index) {
-                    setArmorTier(armorItem.getSlot(), -1);
-                    player.drop(new ItemStack(armorItem), false);
-                } else {
-                    if (currentTier >= 0) {
-                        DragonArmorTier oldTier = DragonArmorTier.byIndex(currentTier);
-                        if (oldTier != null) {
-                            player.drop(new ItemStack(InfectedDragonRegistry.armorItem(oldTier, armorItem.getSlot())), false);
-                        }
-                    }
-                    setArmorTier(armorItem.getSlot(), armorItem.getTier().index);
-                    consume(player, stack);
-                }
-                playSound(SoundEvents.ARMOR_EQUIP_DIAMOND, 1.0F, 1.0F);
-            }
-            return ActionResultType.sidedSuccess(level.isClientSide);
-        }
-        if (stack.isEmpty() && hasAnyArmor() && isTame() && isOwnedBy(player) && player.isShiftKeyDown()) {
-            if (!level.isClientSide) {
-                for (DragonArmorSlot slot : DragonArmorSlot.values()) {
-                    int tierIndex = getArmorTier(slot);
-                    if (tierIndex >= 0) {
-                        DragonArmorTier tier = DragonArmorTier.byIndex(tierIndex);
-                        setArmorTier(slot, -1);
-                        if (tier != null) {
-                            spawnAtLocation(new ItemStack(InfectedDragonRegistry.armorItem(tier, slot)), 0.5F);
-                        }
-                    }
-                }
-                playSound(SoundEvents.ARMOR_EQUIP_DIAMOND, 1.0F, 0.8F);
-            }
-            return ActionResultType.sidedSuccess(level.isClientSide);
-        }
+        // Dragon armor is no longer equipped by right-click: it is managed through the riding inventory window (E).
         if (isFood(stack)) {
             if (!level.isClientSide) {
                 if (!isTame()) {

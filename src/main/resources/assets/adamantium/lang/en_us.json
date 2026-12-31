@@ -130,6 +130,9 @@
   "block.adamantium.adamantium_crystal_block": "Adamantium Crystal Block",
   "container.adamantium.recipes": "Smelting recipes",
   "container.adamantium.smelt_time": "Time: %s s",
+  "container.adamantium.dragon_inventory": "Dragon",
+  "container.adamantium.dragon_armor_stat": "Armor: %s",
+  "container.adamantium.dragon_health_stat": "Health: %s/%s",
   "item.adamantium.record_warriors": "Warriors’ Record",
   "item.adamantium.record_keepers": "Keepers’ Record",
   "item.adamantium.record_faceless": "Faceless Record",
@@ -454,5 +457,5 @@
   "item.adamantium.ancient_dragon_chestplate": "Ancient Dragon Chestplate",
   "item.adamantium.ancient_dragon_tailguard": "Ancient Dragon Tail Guard",
   "tooltip.adamantium.dragon_armor": "Dragon armor: +%s armor, +%s max health",
-  "tooltip.adamantium.dragon_armor.hint": "Right-click a tamed dragon to equip; right-click with the same piece to remove"
+  "tooltip.adamantium.dragon_armor.hint": "Ride the dragon and press E to equip or remove armor"
 }

@@ -3,10 +3,12 @@ package com.example.adamantium.dragon;
 import com.example.adamantium.AdamantiumMod;
 import net.minecraft.entity.EntityClassification;
 import net.minecraft.entity.EntityType;
+import net.minecraft.inventory.container.ContainerType;
 import net.minecraft.item.Item;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.common.extensions.IForgeContainerType;
 import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.RegistryObject;
@@ -17,6 +19,13 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class InfectedDragonRegistry {
     public static final DeferredRegister<EntityType<?>> ENTITIES =
             DeferredRegister.create(ForgeRegistries.ENTITIES, AdamantiumMod.MOD_ID);
+    public static final DeferredRegister<ContainerType<?>> CONTAINERS =
+            DeferredRegister.create(ForgeRegistries.CONTAINERS, AdamantiumMod.MOD_ID);
+
+    /** Horse-style armor window opened with the inventory key while riding a tamed dragon. */
+    public static final RegistryObject<ContainerType<DragonInventoryContainer>> DRAGON_INVENTORY_CONTAINER =
+            CONTAINERS.register("dragon_inventory",
+                    () -> IForgeContainerType.create(DragonInventoryContainer::fromNetwork));
 
     public static final RegistryObject<EntityType<InfectedDragonEntity>> DRAGON = ENTITIES.register("infected_dragon",
             () -> EntityType.Builder.of(InfectedDragonEntity::new, EntityClassification.CREATURE)
@@ -73,6 +82,7 @@ public final class InfectedDragonRegistry {
 
     public static void register(IEventBus bus) {
         ENTITIES.register(bus);
+        CONTAINERS.register(bus);
         SOUNDS.register(bus);
         bus.addListener(InfectedDragonRegistry::attributes);
     }

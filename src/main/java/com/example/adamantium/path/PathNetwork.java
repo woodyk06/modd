@@ -5,15 +5,25 @@ import com.example.adamantium.artifact.ArtifactClient;
 import com.example.adamantium.artifact.ArtifactData;
 import com.example.adamantium.artifact.ArtifactEvents;
 import com.example.adamantium.bestiary.BestiaryClient;
+import com.example.adamantium.dragon.DragonInventoryContainer;
+import com.example.adamantium.dragon.InfectedDragonEntity;
 import com.example.adamantium.lore.LoreClient;
 import java.util.function.Supplier;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.inventory.container.Container;
+import net.minecraft.inventory.container.INamedContainerProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.text.ITextComponent;
+import net.minecraft.util.text.TranslationTextComponent;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.network.NetworkEvent;
+import net.minecraftforge.fml.network.NetworkHooks;
 import net.minecraftforge.fml.network.NetworkRegistry;
 import net.minecraftforge.fml.network.PacketDistributor;
 import net.minecraftforge.fml.network.simple.SimpleChannel;
@@ -397,7 +407,50 @@ public class PathNetwork {
         CHANNEL.sendToServer(new DragonControl(dragonId, controlState, forward, strafe, posX, posY, posZ));
     }
 
+    /** Client to server: the rider pressed the inventory key and wants the dragon's armor window. */
+    public static class OpenDragonInventory {
+        static void encode(OpenDragonInventory message, PacketBuffer buffer) { }
+
+        static OpenDragonInventory decode(PacketBuffer buffer) {
+            return new OpenDragonInventory();
+        }
+
+        static void handle(OpenDragonInventory message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player == null) {
+                    return;
+                }
+                Entity vehicle = player.getVehicle();
+                if (!(vehicle instanceof InfectedDragonEntity)) {
+                    return;
+                }
+                InfectedDragonEntity dragon = (InfectedDragonEntity) vehicle;
+                if (!dragon.isAlive() || !dragon.isTame() || !dragon.isOwnedBy(player)) {
+                    return;
+                }
+                NetworkHooks.openGui(player, new INamedContainerProvider() {
+                    @Override
+                    public ITextComponent getDisplayName() {
+                        return new TranslationTextComponent("container.adamantium.dragon_inventory");
+                    }
+
+                    @Override
+                    public Container createMenu(int id, PlayerInventory inventory, PlayerEntity owner) {
+                        return new DragonInventoryContainer(id, inventory, dragon);
+                    }
+                }, buffer -> buffer.writeVarInt(dragon.getId()));
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendOpenDragonInventory() {
+        CHANNEL.sendToServer(new OpenDragonInventory());
+    }
+
     public static void register() {
+        CHANNEL.registerMessage(11, OpenDragonInventory.class, OpenDragonInventory::encode, OpenDragonInventory::decode, OpenDragonInventory::handle);
         CHANNEL.registerMessage(10, DragonControl.class, DragonControl::encode, DragonControl::decode, DragonControl::handle);
         CHANNEL.registerMessage(9, BestiarySync.class, BestiarySync::encode, BestiarySync::decode, BestiarySync::handle);
         CHANNEL.registerMessage(8, ArtifactClick.class, ArtifactClick::encode, ArtifactClick::decode, ArtifactClick::handle);
