@@ -6,6 +6,8 @@ import net.minecraft.client.audio.SimpleSound;
 /** Client copy of the progress. */
 public class LoreClient {
     public static int mask;
+    /** Bits of the read Old City records, kept apart from the thirty faction records. */
+    public static int oldCityMask;
     /** The echo of the past: until when the narrator lingers on the page, counted in client ticks. */
     public static final int ECHO_TICKS = 92;
     /** Faction of the narrator being shown, or -1 when no echo is playing. */
@@ -18,8 +20,9 @@ public class LoreClient {
     }
 
     /** found is the number of a new record, or -1 for a plain synchronisation. */
-    public static void accept(int newMask, int found) {
+    public static void accept(int newMask, int newOldCityMask, int found) {
         mask = newMask;
+        oldCityMask = newOldCityMask;
         if (found >= 0) {
             Minecraft minecraft = Minecraft.getInstance();
             minecraft.getToasts().addToast(new RecordToast(found));

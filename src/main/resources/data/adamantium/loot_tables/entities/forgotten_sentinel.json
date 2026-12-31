@@ -147,6 +147,15 @@
           "name": "adamantium:record_faceless"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "adamantium:record_old_city"
+        }
+      ]
     }
   ]
 }

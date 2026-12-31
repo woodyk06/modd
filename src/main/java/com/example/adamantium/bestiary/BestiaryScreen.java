@@ -88,6 +88,10 @@ public class BestiaryScreen extends Screen {
                 new TranslationTextComponent("bestiary.adamantium." + key + ".weakness"),
                 new TranslationTextComponent("bestiary.adamantium.drops"),
                 new TranslationTextComponent("bestiary.adamantium." + key + ".drops"));
+        if ("infected_dragon".equals(key)) {
+            text.append(new net.minecraft.util.text.StringTextComponent("\n\n"))
+                    .append(new TranslationTextComponent("bestiary.adamantium.infected_dragon.growth"));
+        }
         return font.split(text, 170);
     }
 
@@ -147,6 +151,8 @@ public class BestiaryScreen extends Screen {
         int pageLeft = left() + 110;
         String title = known(entry)
                 ? new TranslationTextComponent("entity.adamantium." + Bestiary.KEYS[entry]).getString()
+                        + (Bestiary.isBoss(Bestiary.KEYS[entry])
+                                ? new TranslationTextComponent("bestiary.adamantium.boss_mark").getString() : "")
                 : "? ? ?";
         drawCenteredString(stack, font, title, pageLeft + 93, top() + 14, 0xFFD36A);
         if (known(entry)) {

@@ -1,10 +1,12 @@
 package com.example.adamantium.lore;
 
+import com.example.adamantium.AdamantiumMod;
 import com.example.adamantium.golem.DungeonBuilder;
 import com.example.adamantium.golem.GolemRegistry;
 import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.ISeedReader;
 
@@ -87,6 +89,11 @@ public final class OldCityBuilder {
         // 5. Two roofless-feeling houses, one on each side of the plaza, doors facing north.
         house(world, origin, bricks, lamp, air, -8, -5, 44, 48, -7);
         house(world, origin, bricks, lamp, air, 5, 8, 44, 48, 7);
+
+        // 5a. Each house keeps a chest against its back wall: the chronicle pages of the Old City.
+        ResourceLocation oldCityLoot = new ResourceLocation(AdamantiumMod.MOD_ID, "chests/old_city");
+        DungeonBuilder.build(world, random, origin.offset(-6, -6, 47), 'T', oldCityLoot);
+        DungeonBuilder.build(world, random, origin.offset(6, -6, 47), 'T', oldCityLoot);
 
         // 6. Four plaza columns from floor to ceiling.
         int[][] columns = {{-4, 49}, {4, 49}, {-4, 55}, {4, 55}};

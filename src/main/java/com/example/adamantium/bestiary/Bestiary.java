@@ -52,12 +52,21 @@ public final class Bestiary {
             "infected_cow",
             "infected_pig",
             "infected_sheep",
-            "infected_chicken"
+            "infected_chicken",
+            "infected_dragon"
     };
     public static final int ALL = (1 << KEYS.length) - 1;
+    /** Boss entries, marked on the bestiary page and in its title. */
+    private static final java.util.Set<String> BOSSES = new java.util.HashSet<>(java.util.Arrays.asList(
+            "dark_demon", "fallen_champion", "cave_guardian", "adamantium_golem", "ancient_golem",
+            "seal_warden", "forgotten_sentinel", "demon_lord"));
     private static final String TAG = "AdamantiumBestiary";
     private static final String BOOK_TAG = "AdamantiumBestiaryBook";
     private static final Map<String, Integer> INDEX = new HashMap<>();
+
+    public static boolean isBoss(String key) {
+        return BOSSES.contains(key);
+    }
 
     public static final RegistryObject<Item> JOURNAL = AdamantiumMod.ITEMS.register("bestiary",
             () -> new BestiaryItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)));

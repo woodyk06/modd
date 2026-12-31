@@ -157,32 +157,36 @@ public class PathNetwork {
 
     public static class LoreSync {
         private final int mask;
+        private final int oldCityMask;
         private final int found;
 
-        public LoreSync(int mask, int found) {
+        public LoreSync(int mask, int oldCityMask, int found) {
             this.mask = mask;
+            this.oldCityMask = oldCityMask;
             this.found = found;
         }
 
         static void encode(LoreSync message, PacketBuffer buffer) {
             buffer.writeVarInt(message.mask);
+            buffer.writeVarInt(message.oldCityMask);
             buffer.writeVarInt(message.found);
         }
 
         static LoreSync decode(PacketBuffer buffer) {
             int mask = buffer.readVarInt();
-            return new LoreSync(mask, buffer.readVarInt());
+            int oldCityMask = buffer.readVarInt();
+            return new LoreSync(mask, oldCityMask, buffer.readVarInt());
         }
 
         static void handle(LoreSync message, Supplier<NetworkEvent.Context> context) {
             context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
-                    () -> () -> LoreClient.accept(message.mask, message.found)));
+                    () -> () -> LoreClient.accept(message.mask, message.oldCityMask, message.found)));
             context.get().setPacketHandled(true);
         }
     }
 
-    public static void sendLore(ServerPlayerEntity player, int mask, int found) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LoreSync(mask, found));
+    public static void sendLore(ServerPlayerEntity player, int mask, int oldCityMask, int found) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new LoreSync(mask, oldCityMask, found));
     }
 
     /** Server to one client: the record that was just opened calls up the echo of its narrator. */

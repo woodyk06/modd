@@ -379,7 +379,7 @@
   "bestiary.adamantium.seal_warden.weakness": "Magic bypasses its 12 armour. At half health it calls two cave guardians.",
   "bestiary.adamantium.seal_warden.drops": "Always: Warden's Tablet, ingots (3–5). By chance: pure adamantium 80% (3–6), diamonds 60% (1–3), Ancient Catalyst 25%, records: Warriors 25%, Keepers 20%, Faceless 15%.",
   "bestiary.adamantium.forgotten_sentinel.weakness": "Magic bypasses its 14 armour. Below half health it calls up to three cave guardians.",
-  "bestiary.adamantium.forgotten_sentinel.drops": "Always: Sentinel's Tablet, Sentinel Sigil, ingots (5–8). By chance: pure adamantium 90% (4–7), diamonds 70% (3–5), Ancient Catalyst 40%, records: Warriors 30%, Keepers 25%, Faceless 20%.",
+  "bestiary.adamantium.forgotten_sentinel.drops": "Always: Forgotten Sentinel Tablet, Seal of the Forgotten Sentinel, Old City Record, ingots (5–8). With a chance: pure adamantium 90% (4–7), diamonds 70% (3–5), ancient catalyst 40%, records: Warriors 30%, Keepers 25%, Faceless 20%.",
   "bestiary.adamantium.dark_bat.weakness": "Very fragile: low health, falls in a few hits. Attacks in packs.",
   "bestiary.adamantium.dark_bat.drops": "35% chance of Faceless Stone.",
   "bestiary.adamantium.demon_lord.weakness": "Invulnerable while rising from the ground. Magic bypasses its 8 armour. Below half health it enrages.",
@@ -429,7 +429,7 @@
   "biome.adamantium.infected_wastes": "Infected Wastes",
   "block.adamantium.dark_door": "Dark Door",
   "entity.adamantium.infected_dragon": "Dark Dragon",
-  "entity.adamantium.infected_dragon_elder": "Elder Dark Dragon",
+  "entity.adamantium.infected_dragon_elder": "Ancient Dark Dragon",
   "item.adamantium.infected_dragon_spawn_egg": "Dark Dragon Spawn Egg",
   "subtitles.entity.infected_dragon.ambient": "Dark Dragon chirps",
   "subtitles.entity.infected_dragon.hurt": "Dark Dragon yelps",
@@ -438,5 +438,11 @@
   "subtitles.entity.infected_dragon.roar": "Dark Dragon roars",
   "subtitles.entity.infected_dragon.breath": "Dark Dragon breathes fire",
   "death.attack.adamantiumPurpleFire": "%1$s burned to death in purple flames",
-  "death.attack.adamantiumPurpleFire.player": "%1$s was burned to death in purple flames by %2$s"
+  "death.attack.adamantiumPurpleFire.player": "%1$s was burned to death in purple flames by %2$s",
+  "item.adamantium.record_old_city": "Old City Record",
+  "lore.adamantium.old_city.complete": "You have read every Old City record",
+  "bestiary.adamantium.boss_mark": " (boss)",
+  "bestiary.adamantium.infected_dragon.weakness": "A wild dragon never ages and stays a hatchling forever; a dragon tamed with fish or meat grows. From day 50 (adult) it can be ridden, and from day 100 it becomes Ancient. It naturally regenerates health.",
+  "bestiary.adamantium.infected_dragon.drops": "Drops nothing. A tamed dragon is a companion, not prey.",
+  "bestiary.adamantium.infected_dragon.growth": "Growth stages (1 day = 24,000 ticks, tamed dragons only):\n1. Hatchling (days 0–25): 48 HP, 4 damage, 0 armour.\n2. Juvenile (days 25–50): 102 HP, 7 damage, 1.6 armour.\n3. Adult (days 50–75): 157 HP, 10 damage, 3.2 armour. Can be ridden and flown; purple fire breath unlocks.\n4. Old (days 75–100): 211 HP, 14 damage, 4.8 armour.\n5. Ancient, the Elder Dragon (days 100–125): 266–320 HP, 17–20 damage, 6.4–8 armour, the fastest of all.\n\nAttributes grow smoothly from day one: HP and damage are rounded to whole numbers, armour and speed grow continuously, reaching the cap on day 125 (320 HP, 20 damage, 8 armour).\n\nPurple fire breath: reach 10 × stage number (20/30/40 blocks), 1 s warm-up, up to 50/75/100 ticks per burst."
 }

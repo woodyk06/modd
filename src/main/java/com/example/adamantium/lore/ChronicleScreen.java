@@ -21,7 +21,9 @@ public class ChronicleScreen extends Screen {
     private static final int WIDTH = 320;
     private static final int HEIGHT = 200;
     private static final int LINES = 9;
-    private static final int[] COLORS = {0xFFB040, 0x7AF0FF, 0xC89AFF};
+    private static final int[] COLORS = {0xFFB040, 0x7AF0FF, 0xC89AFF, 0xFFE0A0};
+    /** Number of tabs: three factions plus the Old City chronicle. */
+    private static final int TABS = 4;
     /** Narrator portraits of the echo of the past, one per faction. */
     private static final ResourceLocation[] ECHO_PORTRAIT = {
             new ResourceLocation(AdamantiumMod.MOD_ID, "textures/gui/echo_warrior.png"),
@@ -32,7 +34,6 @@ public class ChronicleScreen extends Screen {
     private static final int ECHO_HEIGHT = 120;
     private static final int ECHO_SCALE = 2;
     // Rows of the left column: ten records of the faction plus the closing entry.
-    private static final int ROWS = Lore.RECORDS + 1;
     private static final int ROW_TOP = 52;
     private static final int ROW_PITCH = 12;
     private static final int ROW_HEIGHT = 11;
@@ -47,10 +48,22 @@ public class ChronicleScreen extends Screen {
         if (found == Lore.FINALE) {
             faction = 2;
             entry = Lore.RECORDS;
+        } else if (found >= Lore.OLD_CITY_BASE) {
+            faction = 3;
+            entry = Math.max(0, Math.min(Lore.OLD_CITY_RECORDS - 1, found - Lore.OLD_CITY_BASE));
         } else if (found >= 0) {
             faction = found / Lore.RECORDS;
             entry = found % Lore.RECORDS;
         }
+    }
+
+    /** The Old City tab has only its own records and no closing entry. */
+    private int rows() {
+        return faction == 3 ? Lore.OLD_CITY_RECORDS : Lore.RECORDS + 1;
+    }
+
+    private String factionName() {
+        return faction == 3 ? Story.OLD_CITY_FACTION : Story.FACTIONS[faction];
     }
 
     private int left() {
@@ -62,6 +75,7 @@ public class ChronicleScreen extends Screen {
     }
 
     private boolean known(int faction, int index) {
+        if (faction == 3) return (LoreClient.oldCityMask & 1 << index) != 0;
         return (LoreClient.mask & 1 << (faction * Lore.RECORDS + index)) != 0;
     }
 
@@ -70,6 +84,7 @@ public class ChronicleScreen extends Screen {
     }
 
     private boolean open(int index) {
+        if (faction == 3) return known(3, index);
         return index == Lore.RECORDS ? finaleKnown() : known(faction, index);
     }
 
@@ -78,13 +93,18 @@ public class ChronicleScreen extends Screen {
     }
 
     private String title(int index) {
+        if (faction == 3) return known(3, index) ? Story.OLD_CITY_TITLES[index] : "? ? ?";
         if (index == Lore.RECORDS) return finaleKnown() ? Story.FINAL_TITLE : "? ? ?";
         return known(faction, index) ? Story.TITLES[faction][index] : "? ? ?";
     }
 
     private List<IReorderingProcessor> lines() {
         String text;
-        if (!readable()) {
+        if (faction == 3) {
+            text = readable()
+                    ? Story.OLD_CITY_TEXTS[entry]
+                    : "Эта страница ещё не найдена.\n\nЗаписи Старого города лежат в сундуках его домов и выпадают из Забытого Стража.";
+        } else if (!readable()) {
             text = entry == Lore.RECORDS
                     ? "Последняя страница ещё не написана.\n\nОна откроется тому, кто соберёт все записи трёх фракций."
                     : "Эта страница ещё не найдена.\n\nЗаписи выпадают из существ этой фракции и лежат в сундуках её руин.";
@@ -119,13 +139,18 @@ public class ChronicleScreen extends Screen {
         int top = top();
         sprite(stack, left, top, 0, 0, WIDTH, HEIGHT);
 
-        for (int i = 0; i < 3; i++) {
-            int x = left + 14 + i * 29;
+        for (int i = 0; i < TABS; i++) {
+            int x = left + 8 + i * 25;
             sprite(stack, x, top + 10, i == faction ? 356 : 330, 0, 25, 25);
-            sprite(stack, x + 2, top + 12, 330 + i * 24, 40, 22, 22);
+            if (i < 3) {
+                sprite(stack, x + 2, top + 12, 330 + i * 24, 40, 22, 22);
+            } else {
+                itemRenderer.renderAndDecorateFakeItem(
+                        new net.minecraft.item.ItemStack(Lore.OLD_CITY_RECORD.get()), x + 5, top + 15);
+            }
         }
-        drawCenteredString(stack, font, Story.FACTIONS[faction], left + 56, top + 39, COLORS[faction]);
-        for (int i = 0; i < ROWS; i++) {
+        drawCenteredString(stack, font, factionName(), left + 56, top + 39, COLORS[faction]);
+        for (int i = 0; i < rows(); i++) {
             int y = top + rowY(i);
             boolean isOpen = open(i);
             int tx = left + 10;
@@ -140,10 +165,11 @@ public class ChronicleScreen extends Screen {
             drawCenteredString(stack, font, name, left + 56, y + 1, isOpen ? 0xF0E4D0 : 0x7A6A62);
         }
 
-        // banner of the faction
+        // banner of the faction (the Old City tab wears the warriors' colours)
+        int banner = faction == 3 ? 0 : faction;
         minecraft.getTextureManager().bind(TEXTURE);
-        net.minecraft.client.gui.AbstractGui.blit(stack, left + 111, top + 9, 412.0F, faction * 44.0F, 100, 42, 512, 256);
-        net.minecraft.client.gui.AbstractGui.blit(stack, left + 211, top + 9, 412.0F, faction * 44.0F + 132.0F, 100, 42, 512, 256);
+        net.minecraft.client.gui.AbstractGui.blit(stack, left + 111, top + 9, 412.0F, banner * 44.0F, 100, 42, 512, 256);
+        net.minecraft.client.gui.AbstractGui.blit(stack, left + 211, top + 9, 412.0F, banner * 44.0F + 132.0F, 100, 42, 512, 256);
 
         drawCenteredString(stack, font, title(entry), left + 211, top + 57, 0xFFD36A);
         List<IReorderingProcessor> lines = lines();
@@ -237,8 +263,8 @@ public class ChronicleScreen extends Screen {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         int x = (int) mouseX - left();
         int y = (int) mouseY - top();
-        for (int i = 0; i < 3; i++) {
-            if (x >= 14 + i * 29 && x < 39 + i * 29 && y >= 10 && y < 35) {
+        for (int i = 0; i < TABS; i++) {
+            if (x >= 8 + i * 25 && x < 33 + i * 25 && y >= 10 && y < 35) {
                 faction = i;
                 entry = 0;
                 page = 0;
@@ -246,7 +272,7 @@ public class ChronicleScreen extends Screen {
                 return true;
             }
         }
-        for (int i = 0; i < ROWS; i++) {
+        for (int i = 0; i < rows(); i++) {
             int row = rowY(i);
             if (x >= 10 && x < 102 && y >= row && y < row + ROW_HEIGHT) {
                 entry = i;

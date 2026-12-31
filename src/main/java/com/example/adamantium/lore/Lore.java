@@ -42,7 +42,16 @@ public class Lore {
     public static final int ALL = (1 << RECORD_BITS) - 1;
     /** Pseudo-index of the closing entry of the chronicle: never stored as a bit, shown once ALL is read. */
     public static final int FINALE = RECORD_BITS;
+    /**
+     * Additional chronicle of the Old City: its own three bits in a separate persistent tag, so the
+     * layout of the thirty faction records never changes and existing saves keep every read record.
+     */
+    public static final int OLD_CITY_RECORDS = 3;
+    public static final int OLD_CITY_ALL = (1 << OLD_CITY_RECORDS) - 1;
+    /** Offset of Old City record indices in the "found" field of the lore sync packet. */
+    public static final int OLD_CITY_BASE = 100;
     private static final String TAG = "AdamantiumChronicle";
+    private static final String OLD_CITY_TAG = "AdamantiumOldCityChronicle";
 
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
@@ -54,6 +63,9 @@ public class Lore {
     public static final RegistryObject<Item> WARRIOR_RECORD = record("record_warriors", 0);
     public static final RegistryObject<Item> KEEPER_RECORD = record("record_keepers", 1);
     public static final RegistryObject<Item> FACELESS_RECORD = record("record_faceless", 2);
+    /** Records of the Old City beyond the sealed passage: three pages found only there. */
+    public static final RegistryObject<Item> OLD_CITY_RECORD = AdamantiumMod.ITEMS.register("record_old_city",
+            () -> new OldCityRecordItem(new Item.Properties().tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> CHRONICLE = AdamantiumMod.ITEMS.register("chronicle",
             () -> new ChronicleItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)));
 
@@ -255,6 +267,36 @@ public class Lore {
         data.put(PlayerEntity.PERSISTED_NBT_TAG, saved);
     }
 
+    private static int oldCityMask(PlayerEntity player) {
+        return player.getPersistentData().getCompound(PlayerEntity.PERSISTED_NBT_TAG).getInt(OLD_CITY_TAG)
+                & OLD_CITY_ALL;
+    }
+
+    private static void saveOldCityMask(ServerPlayerEntity player, int mask) {
+        CompoundNBT data = player.getPersistentData();
+        CompoundNBT saved = data.getCompound(PlayerEntity.PERSISTED_NBT_TAG);
+        saved.putInt(OLD_CITY_TAG, mask);
+        data.put(PlayerEntity.PERSISTED_NBT_TAG, saved);
+    }
+
+    /** Opens the next unread Old City record. Returns false once all of them are read. */
+    static boolean discoverOldCity(ServerPlayerEntity player) {
+        int mask = oldCityMask(player);
+        for (int index = 0; index < OLD_CITY_RECORDS; index++) {
+            int bit = 1 << index;
+            if ((mask & bit) != 0) continue;
+            int newMask = mask | bit;
+            saveOldCityMask(player, newMask);
+            giveChronicle(player);
+            player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS,
+                    0.7F, 1.0F);
+            PathNetwork.sendLore(player, mask(player) & ALL, newMask & OLD_CITY_ALL, OLD_CITY_BASE + index);
+            return true;
+        }
+        player.displayClientMessage(new TranslationTextComponent("lore.adamantium.old_city.complete"), true);
+        return false;
+    }
+
     /** Opens the next unread record of the faction. Returns false if there is nothing left to learn. */
     static boolean discover(ServerPlayerEntity player, int faction) {
         int mask = mask(player);
@@ -273,7 +315,7 @@ public class Lore {
             int found = completes ? FINALE : faction * RECORDS + index;
             player.level.playSound(null, player.blockPosition(), DISCOVER.get(), SoundCategory.PLAYERS,
                     completes ? 0.9F : 0.7F, completes ? 0.7F : 1.0F);
-            PathNetwork.sendLore(player, newMask & ALL, found);
+            PathNetwork.sendLore(player, newMask & ALL, oldCityMask(player) & OLD_CITY_ALL, found);
             // Every freshly opened record is followed by the echo of its narrator.
             PathNetwork.sendEcho(player, faction, found);
             return true;
@@ -329,7 +371,7 @@ public class Lore {
         if (player instanceof ServerPlayerEntity) {
             ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
             restoreKeptKey(serverPlayer);
-            PathNetwork.sendLore(serverPlayer, mask(player) & ALL, -1);
+            PathNetwork.sendLore(serverPlayer, mask(player) & ALL, oldCityMask(player) & OLD_CITY_ALL, -1);
         }
     }
 }
