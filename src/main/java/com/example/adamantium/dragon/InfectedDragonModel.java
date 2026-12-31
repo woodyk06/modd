@@ -1015,7 +1015,7 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
         }
     }
 
-    private static final int[] NECK = {39, 40, 41, 41, 43};
+    private static final int[] NECK = {39, 40, 41, 43};
     private static final int[] TAIL = {2, 3, 4, 5};
     private static final int[] TAIL_BODY = {1, 2, 3, 4, 5};
     private static final int[] TOES_L = {37, 35, 33};
@@ -2732,7 +2732,8 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             p.z = defaultPos[i][2];
         }
         // Hovering counts as air pose too: Ice and Fire dragons keep flapping their wings while hovering.
-        boolean walking = !entity.isFlying() && !entity.isHovering() && entity.hoverProgress <= 0.0F;
+        boolean walking = !entity.isFlying() && !entity.isHovering()
+                && entity.hoverProgress <= 0.0F && entity.flyProgress <= 0.0F;
         int currentIndex = walking ? (entity.walkCycle / 10) : (entity.flightCycle / 10);
         int prevIndex = currentIndex - 1;
         if (prevIndex < 0) {

@@ -35,6 +35,29 @@ public final class PurpleFire {
         if (data.getInt(TAG) < DURATION) {
             data.putInt(TAG, DURATION);
         }
+        // Initial puff so the hit itself visibly turns the creature purple.
+        emitFlames(entity, 10, 5);
+    }
+
+    /** Sends purple flame particles over the target's bounding box to every nearby client. */
+    private static void emitFlames(LivingEntity living, int breath, int portal) {
+        if (!(living.level instanceof ServerWorld)) {
+            return;
+        }
+        ServerWorld world = (ServerWorld) living.level;
+        double x = living.getX();
+        double y = living.getY() + living.getBbHeight() * 0.5D;
+        double z = living.getZ();
+        double spreadXZ = living.getBbWidth() * 0.45D;
+        double spreadY = living.getBbHeight() * 0.4D;
+        if (breath > 0) {
+            world.sendParticles(ParticleTypes.DRAGON_BREATH, x, y, z, breath,
+                    spreadXZ, spreadY, spreadXZ, 0.015D);
+        }
+        if (portal > 0) {
+            world.sendParticles(ParticleTypes.PORTAL, x, y, z, portal,
+                    spreadXZ * 0.8D, spreadY * 0.8D, spreadXZ * 0.8D, 0.04D);
+        }
     }
 
     @SubscribeEvent
@@ -56,16 +79,8 @@ public final class PurpleFire {
         if (ticks % 20 == 0) {
             living.hurt(PURPLE_FIRE, 1.0F);
         }
-        if (living.level instanceof ServerWorld) {
-            ServerWorld world = (ServerWorld) living.level;
-            double x = living.getX() + (living.getRandom().nextDouble() - 0.5D) * living.getBbWidth();
-            double y = living.getY() + living.getRandom().nextDouble() * living.getBbHeight();
-            double z = living.getZ() + (living.getRandom().nextDouble() - 0.5D) * living.getBbWidth();
-            world.sendParticles(ParticleTypes.DRAGON_BREATH, x, y, z, 1, 0.04D, 0.06D, 0.04D, 0.0D);
-            if (ticks % 4 == 0) {
-                world.sendParticles(ParticleTypes.PORTAL, x, y, z, 1, 0.12D, 0.2D, 0.12D, 0.01D);
-            }
-        }
+        // A steady column of purple flames envelops the burning creature.
+        emitFlames(living, 2, (ticks & 1) == 0 ? 1 : 0);
         ticks--;
         if (!living.isAlive() || ticks <= 0) {
             data.remove(TAG);

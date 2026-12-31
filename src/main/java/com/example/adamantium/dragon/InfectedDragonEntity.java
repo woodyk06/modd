@@ -522,11 +522,17 @@ public class InfectedDragonEntity extends TameableEntity {
             prevHoverProgress = hoverProgress;
             prevBreathProgress = breathProgress;
             if (isBreathingFire()) {
+                // Ice and Fire advances fireTicks on the client too, so the neck shake
+                // (isActuallyBreathingFire: fireTicks > 20) plays during the breath.
+                breathTicks++;
                 if (breathProgress < 10.0F) {
                     breathProgress += 0.5F;
                 }
-            } else if (breathProgress > 0.0F) {
-                breathProgress -= 0.5F;
+            } else {
+                breathTicks = 0;
+                if (breathProgress > 0.0F) {
+                    breathProgress -= 0.5F;
+                }
             }
             if (isFlying()) {
                 if (flyProgress < 20.0F) {
