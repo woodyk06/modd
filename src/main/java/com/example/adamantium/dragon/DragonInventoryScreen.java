@@ -43,7 +43,8 @@ public class DragonInventoryScreen extends ContainerScreen<DragonInventoryContai
     @Override
     protected void renderLabels(MatrixStack stack, int mouseX, int mouseY) {
         super.renderLabels(stack, mouseX, mouseY);
-        String armor = String.format(Locale.ROOT, "%.0f", dragon.getArmorValue());
+        // getArmorValue() returns an int, so keep it out of a floating-point format string.
+        String armor = Integer.toString(dragon.getArmorValue());
         String health = String.format(Locale.ROOT, "%.0f", dragon.getHealth());
         String maxHealth = String.format(Locale.ROOT, "%.0f", dragon.getMaxHealth());
         font.draw(stack, new TranslationTextComponent("container.adamantium.dragon_armor_stat", armor).getString(),
