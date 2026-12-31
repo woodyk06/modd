@@ -32,13 +32,19 @@ import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
 import net.minecraft.particles.ParticleTypes;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.entity.projectile.ProjectileHelper;
 import net.minecraft.util.ActionResultType;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.SoundEvent;
 import net.minecraft.util.SoundEvents;
+import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockRayTraceResult;
+import net.minecraft.util.math.EntityRayTraceResult;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RayTraceContext;
+import net.minecraft.util.math.RayTraceResult;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TranslationTextComponent;
@@ -75,9 +81,14 @@ public class InfectedDragonEntity extends TameableEntity {
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
     private static final DataParameter<Boolean> DATA_HOVERING =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
-    /** Ice and Fire control bits: 0 = ascend, 1 = descend, 4 = dismounting. */
+    /** Ice and Fire control bits: 0 = ascend, 1 = descend, 3 = strike (fire breath), 4 = dismounting. */
     private static final DataParameter<Byte> DATA_CONTROL_STATE =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BYTE);
+    /** Ice and Fire FIREBREATHING: synced so the client can open the jaw while the dragon breathes. */
+    private static final DataParameter<Boolean> DATA_BREATHING =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
+    /** Ice and Fire warmup before the breath actually starts (isActuallyBreathingFire: fireTicks > 20). */
+    private static final int BREATH_WARMUP_TICKS = 20;
 
     private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(
             Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -92,6 +103,12 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Rider WASD input, synced from the client through the dragon control packet (server-side). */
     private float riderForward;
     private float riderStrafe;
+    /** Server-side breath timers ported from Ice and Fire (fireTicks / fireStopTicks). */
+    private int breathTicks;
+    private int fireStopTicks;
+    /** Client-side jaw-open progress, mirrors the synced breathing state for the model. */
+    public float breathProgress;
+    public float prevBreathProgress;
     /** Ice and Fire animation progresses/cycles (client-side, mirrored by InfectedDragonModel). */
     public float sitProgress;
     public float prevSitProgress;
@@ -132,6 +149,7 @@ public class InfectedDragonEntity extends TameableEntity {
         entityData.define(DATA_FLYING, false);
         entityData.define(DATA_HOVERING, false);
         entityData.define(DATA_CONTROL_STATE, (byte) 0);
+        entityData.define(DATA_BREATHING, false);
     }
 
     private static int clampStage(int value) {
@@ -198,6 +216,10 @@ public class InfectedDragonEntity extends TameableEntity {
         return (getControlState() & 16) != 0;
     }
 
+    public boolean isStriking() {
+        return (getControlState() & 8) != 0;
+    }
+
     public void goUp(boolean flag) {
         setStateField(0, flag);
     }
@@ -206,8 +228,26 @@ public class InfectedDragonEntity extends TameableEntity {
         setStateField(1, flag);
     }
 
+    /** Ice and Fire's "strike" control bit (key G): holding it while riding breathes fire. */
+    public void goStrike(boolean flag) {
+        setStateField(3, flag);
+    }
+
     public void goDismount(boolean flag) {
         setStateField(4, flag);
+    }
+
+    public boolean isBreathingFire() {
+        return entityData.get(DATA_BREATHING);
+    }
+
+    public void setBreathingFire(boolean breathing) {
+        entityData.set(DATA_BREATHING, breathing);
+    }
+
+    /** Ice and Fire: fireTicks > 20 while breathing (one second of warmup before fire comes out). */
+    public boolean isActuallyBreathingFire() {
+        return breathTicks > BREATH_WARMUP_TICKS && isBreathingFire();
     }
 
     /** Stores the rider's forward/strafe input received from the client. */
@@ -376,6 +416,7 @@ public class InfectedDragonEntity extends TameableEntity {
                 setInSittingPose(false);
                 setControlState((byte) 0);
                 spacebarTicks = 0;
+                stopBreathing();
             }
             return ActionResultType.sidedSuccess(level.isClientSide);
         }
@@ -473,11 +514,20 @@ public class InfectedDragonEntity extends TameableEntity {
                 heal(Math.max(1.0F, getMaxHealth() * 0.01F));
             }
             updateServerRiding();
+            updateBreathAttack();
         }
         if (level.isClientSide) {
             prevSitProgress = sitProgress;
             prevFlyProgress = flyProgress;
             prevHoverProgress = hoverProgress;
+            prevBreathProgress = breathProgress;
+            if (isBreathingFire()) {
+                if (breathProgress < 10.0F) {
+                    breathProgress += 0.5F;
+                }
+            } else if (breathProgress > 0.0F) {
+                breathProgress -= 1.0F;
+            }
             if (isFlying()) {
                 if (flyProgress < 20.0F) {
                     flyProgress += 0.5F;
@@ -509,7 +559,7 @@ public class InfectedDragonEntity extends TameableEntity {
                 flightCycle = 0;
             }
             // A tiny wisp of violet breath curling from the snout while the dragon is awake.
-            if (tickCount % 12 == 0 && !isInSittingPose() && random.nextFloat() < 0.35F) {
+            if (tickCount % 12 == 0 && !isInSittingPose() && !isBreathingFire() && random.nextFloat() < 0.35F) {
                 Vector3d look = getLookAngle();
                 double x = getX() + look.x * (0.45D + getBbWidth());
                 double y = getY() + getBbHeight() * 0.72D + look.y * 0.3D;
@@ -534,6 +584,9 @@ public class InfectedDragonEntity extends TameableEntity {
             this.xxa = 0.0F;
             if (getControlState() != 0) {
                 setControlState((byte) 0);
+            }
+            if (isBreathingFire() || breathTicks != 0 || fireStopTicks != 0) {
+                stopBreathing();
             }
             spacebarTicks = 0;
             if (isOnGround() && (isFlying() || isHovering())) {
@@ -637,6 +690,133 @@ public class InfectedDragonEntity extends TameableEntity {
         }
         setSpeed((float) wantedSpeed);
         move(MoverType.SELF, getDeltaMovement());
+    }
+
+    /**
+     * Mounted purple fire breath, ported from Ice and Fire's IafDragonLogic#updateDragonServer
+     * (isStriking branch), IafDragonLogic#updateDragonCommon and EntityIceDragon#riderShootFire.
+     * Holding G keeps the breath alive (fireStopTicks is refilled to 10 every tick) and releasing it
+     * lets the flame linger for 10 ticks. Every burst has a 20-tick warmup and a stage * 25 tick cap.
+     */
+    private void updateBreathAttack() {
+        PlayerEntity rider = getRidingPlayer();
+        if (isStriking() && rider != null && stage > 1) {
+            setBreathingFire(true);
+            fireStopTicks = 10;
+        }
+        if (!isBreathingFire()) {
+            return;
+        }
+        if (isDeadOrDying() || isSleeping() || rider == null) {
+            stopBreathing();
+            return;
+        }
+        breathTicks++;
+        if (isActuallyBreathingFire()) {
+            breathAt(rider);
+        }
+        boolean ownerRiding = getOwner() != null && getPassengers().contains(getOwner());
+        if (breathTicks > stage * 25 || (ownerRiding && fireStopTicks <= 0)) {
+            stopBreathing();
+            return;
+        }
+        if (fireStopTicks > 0 && ownerRiding) {
+            fireStopTicks--;
+        }
+    }
+
+    private void stopBreathing() {
+        setBreathingFire(false);
+        breathTicks = 0;
+        fireStopTicks = 0;
+    }
+
+    /**
+     * One tick of active breath: the rider's eye ray finds the target point (up to 10 * stage blocks),
+     * purple flames stream from the dragon's maw to that point and whatever living thing the ray
+     * crosses is scorched. The dragon's owner, the dragon itself and the owner's tamed pets are spared.
+     */
+    private void breathAt(PlayerEntity rider) {
+        if (tickCount % 5 == 0) {
+            playSound(InfectedDragonRegistry.DRAGON_BREATH.get(), 3.0F,
+                    stage >= ELDER_STAGE ? 0.85F : 1.0F);
+        }
+        double reach = 10.0D * clampStage(stage);
+        Vector3d start = rider.getEyePosition(1.0F);
+        Vector3d look = rider.getViewVector(1.0F);
+        Vector3d end = start.add(look.scale(reach));
+        BlockRayTraceResult blockHit = level.clip(new RayTraceContext(start, end,
+                RayTraceContext.BlockMode.COLLIDER, RayTraceContext.FluidMode.NONE, this));
+        Vector3d hitPos = blockHit.getType() == RayTraceResult.Type.MISS ? end : blockHit.getLocation();
+        EntityRayTraceResult entityHit = ProjectileHelper.getEntityHitResult(level, rider, start, hitPos,
+                new AxisAlignedBB(start, hitPos).inflate(1.0D), this::canBreathHit);
+        if (entityHit != null) {
+            hitPos = entityHit.getLocation();
+            Entity target = entityHit.getEntity();
+            if (tickCount % 5 == 0 && target instanceof LivingEntity) {
+                LivingEntity living = (LivingEntity) target;
+                if (living.hurt(DamageSource.mobAttack(this).setIsFire(), 1.0F + 0.5F * clampStage(stage))) {
+                    living.setSecondsOnFire(5);
+                }
+            }
+        }
+        spawnBreathParticles(hitPos);
+    }
+
+    private boolean canBreathHit(Entity entity) {
+        if (entity == this || entity instanceof PlayerEntity || !(entity instanceof LivingEntity)) {
+            return false;
+        }
+        LivingEntity living = (LivingEntity) entity;
+        if (living.isSpectator() || !living.isPickable()) {
+            return false;
+        }
+        if (living instanceof TameableEntity) {
+            TameableEntity tameable = (TameableEntity) living;
+            if (tameable.isTame() && tameable.getOwner() == getRidingPlayer()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Approximate mouth position in front of the dragon's head, used as the origin of the flame stream. */
+    private Vector3d getMouthPosition() {
+        float renderScale = getRenderScale();
+        float yaw = yRot * ((float) Math.PI / 180.0F);
+        double forwardX = -MathHelper.sin(yaw);
+        double forwardZ = MathHelper.cos(yaw);
+        double forwardDist = 0.65D * renderScale + getBbWidth() * 0.45D;
+        return new Vector3d(getX() + forwardX * forwardDist,
+                getY() + getBbHeight() * 0.82D,
+                getZ() + forwardZ * forwardDist);
+    }
+
+    /** Purple (dragon breath + portal) flame stream from the maw to the impact point, synced to all nearby clients. */
+    private void spawnBreathParticles(Vector3d hitPos) {
+        if (!(level instanceof ServerWorld)) {
+            return;
+        }
+        ServerWorld server = (ServerWorld) level;
+        Vector3d head = getMouthPosition();
+        Vector3d delta = hitPos.subtract(head);
+        double dist = delta.length();
+        if (dist < 0.05D) {
+            return;
+        }
+        Vector3d dir = delta.scale(1.0D / dist);
+        int steps = MathHelper.clamp((int) Math.ceil(dist / 1.2D), 1, 48);
+        for (int i = 1; i <= steps; i++) {
+            double along = dist * i / steps;
+            Vector3d p = head.add(dir.scale(along));
+            double spread = 0.06D + 0.10D * (along / dist);
+            server.sendParticles(ParticleTypes.DRAGON_BREATH, p.x, p.y, p.z, 1, spread, spread, spread, 0.0D);
+            if ((i & 1) == 0) {
+                server.sendParticles(ParticleTypes.PORTAL, p.x, p.y, p.z, 1, 0.2D, 0.2D, 0.2D, 0.02D);
+            }
+        }
+        server.sendParticles(ParticleTypes.DRAGON_BREATH, hitPos.x, hitPos.y, hitPos.z, 8, 0.3D, 0.3D, 0.3D, 0.03D);
+        server.sendParticles(ParticleTypes.PORTAL, hitPos.x, hitPos.y, hitPos.z, 4, 0.35D, 0.35D, 0.35D, 0.06D);
     }
 
     /** Copy of MovementController#rotlerp (protected in vanilla). */

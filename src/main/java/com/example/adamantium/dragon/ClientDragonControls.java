@@ -8,8 +8,8 @@ import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * Client-side half of Ice and Fire's EntityDragonBase#updateClientControls:
- * space = ascend, X = descend, shift = dismount. WASD movement input is sent too so the dragon
- * can fly horizontally and walk on the ground under the rider's control.
+ * space = ascend, X = descend, G = fire breath (strike), shift = dismount. WASD movement input
+ * is sent too so the dragon can fly horizontally and walk on the ground under the rider's control.
  */
 @OnlyIn(Dist.CLIENT)
 public final class ClientDragonControls {
@@ -30,8 +30,10 @@ public final class ClientDragonControls {
         boolean up = minecraft.options.keyJump.isDown();
         boolean down = DragonKeys.DOWN.isDown();
         boolean dismount = minecraft.options.keyShift.isDown();
+        boolean breath = DragonKeys.BREATH.isDown();
         dragon.goUp(up);
         dragon.goDown(down);
+        dragon.goStrike(breath);
         dragon.goDismount(dismount);
         float forward = 0.0F;
         float strafe = 0.0F;

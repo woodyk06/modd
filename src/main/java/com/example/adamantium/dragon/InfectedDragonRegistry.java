@@ -43,6 +43,8 @@ public final class InfectedDragonRegistry {
     public static final RegistryObject<SoundEvent> DRAGON_ADULT_HURT = sound("entity.infected_dragon.adult_hurt");
     public static final RegistryObject<SoundEvent> DRAGON_ADULT_DEATH = sound("entity.infected_dragon.adult_death");
     public static final RegistryObject<SoundEvent> DRAGON_ADULT_ROAR = sound("entity.infected_dragon.adult_roar");
+    /** Ice and Fire adult ice dragon breath loop, used by the mounted purple fire breath. */
+    public static final RegistryObject<SoundEvent> DRAGON_BREATH = sound("entity.infected_dragon.breath");
 
     private InfectedDragonRegistry() {
     }

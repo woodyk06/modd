@@ -2562,6 +2562,11 @@ public class InfectedDragonModel extends EntityModel<InfectedDragonEntity> {
             bob(armL1, speed_idle, -degree_idle * 1.3F, false, ageInTicks, 1);
             faceTarget(NECK, netHeadYaw, headPitch, 4);
         }
+        // Mounted fire breath: the jaw swings open while the breath is charging/active.
+        float breathBlend = MathHelper.lerp(partialTick, entity.prevBreathProgress, entity.breathProgress) / 10.0F;
+        if (breathBlend > 0.0F) {
+            jaw.xRot += 0.55F * breathBlend;
+        }
     }
 
     private void setRotationsLoop(InfectedDragonEntity entity, float limbSwingAmount, boolean walking, float[][] current, float[][] prev, float partialTick, float deltaTicks, int i) {

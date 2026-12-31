@@ -55,6 +55,7 @@ public class ClientSetup {
         event.enqueueWork(BowClient::registerModel);
         event.enqueueWork(() -> ClientRegistry.registerKeyBinding(StormKeys.STORM));
         event.enqueueWork(() -> ClientRegistry.registerKeyBinding(DragonKeys.DOWN));
+        event.enqueueWork(() -> ClientRegistry.registerKeyBinding(DragonKeys.BREATH));
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
         // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer

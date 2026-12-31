@@ -100,6 +100,7 @@
   "path.adamantium.unlocked": "Открыта стадия %s!",
   "key.adamantium.storm": "Адамантиевая буря (пусто = ПКМ)",
   "key.adamantium.dragon_down": "Тёмный дракон: снизиться",
+  "key.adamantium.dragon_breath": "Тёмный дракон: фиолетовое пламя",
   "key.categories.adamantium": "Адамантий",
   "item.adamantium.guide": "Гайд по адамантию",
   "path.adamantium.storm.line": "5 стадия: Адамантиевая буря (ПКМ)",
@@ -434,5 +435,6 @@
   "subtitles.entity.infected_dragon.hurt": "Тёмный дракон скулит",
   "subtitles.entity.infected_dragon.death": "Тёмный дракон хнычет",
   "subtitles.entity.infected_dragon.growl": "Тёмный дракон рычит",
-  "subtitles.entity.infected_dragon.roar": "Тёмный дракон ревёт"
+  "subtitles.entity.infected_dragon.roar": "Тёмный дракон ревёт",
+  "subtitles.entity.infected_dragon.breath": "Тёмный дракон дышит пламенем"
 }

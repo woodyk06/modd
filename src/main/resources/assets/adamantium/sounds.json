@@ -484,5 +484,12 @@
       "adamantium:infected_dragon/adult_roar_0",
       "adamantium:infected_dragon/adult_roar_1"
     ]
+  },
+  "entity.infected_dragon.breath": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.infected_dragon.breath",
+    "sounds": [
+      "adamantium:infected_dragon/breath"
+    ]
   }
 }
