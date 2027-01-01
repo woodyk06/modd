@@ -20,6 +20,8 @@ import com.example.adamantium.dragon.FireDragonRenderer;
 import com.example.adamantium.dragon.FireDragonRegistry;
 import com.example.adamantium.dragon.IceDragonRenderer;
 import com.example.adamantium.dragon.IceDragonRegistry;
+import com.example.adamantium.dragon.LegendaryDragonRenderer;
+import com.example.adamantium.dragon.LegendaryDragonRegistry;
 import com.example.adamantium.demonlord.DemonLordRegistry;
 import com.example.adamantium.demonlord.DemonLordRenderer;
 import com.example.adamantium.infection.InfectionRegistry;
@@ -96,6 +98,7 @@ public class ClientSetup {
         RenderingRegistry.registerEntityRenderingHandler(InfectedDragonRegistry.DRAGON.get(), InfectedDragonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(FireDragonRegistry.DRAGON.get(), FireDragonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(IceDragonRegistry.DRAGON.get(), IceDragonRenderer::new);
+        RenderingRegistry.registerEntityRenderingHandler(LegendaryDragonRegistry.DRAGON.get(), LegendaryDragonRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(DemonLordRegistry.BAT.get(), DarkBatRenderer::new);
         RenderingRegistry.registerEntityRenderingHandler(InfectionRegistry.INFECTED_ZOMBIE.get(),
                 InfectedZombieRenderer::new);

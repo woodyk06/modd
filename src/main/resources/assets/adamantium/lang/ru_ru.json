@@ -476,5 +476,14 @@
   "subtitles.entity.ice_dragon.growl": "Ледяной дракон рычит",
   "subtitles.entity.ice_dragon.roar": "Ледяной дракон ревёт",
   "subtitles.entity.ice_dragon.breath": "Ледяной дракон дышит морозом",
-  "death.attack.adamantiumIceFire": "%1$s замёрз насмерть"
+  "death.attack.adamantiumIceFire": "%1$s замёрз насмерть",
+  "entity.adamantium.legendary_dragon": "Легендарный дракон",
+  "entity.adamantium.legendary_dragon_elder": "Легендарный древний дракон",
+  "item.adamantium.legendary_dragon_spawn_egg": "Яйцо призыва легендарного дракона",
+  "subtitles.entity.legendary_dragon.ambient": "Легендарный дракон щебечет",
+  "subtitles.entity.legendary_dragon.hurt": "Легендарный дракон скулит",
+  "subtitles.entity.legendary_dragon.death": "Легендарный дракон хнычет",
+  "subtitles.entity.legendary_dragon.growl": "Легендарный дракон рычит",
+  "subtitles.entity.legendary_dragon.roar": "Легендарный дракон ревёт",
+  "subtitles.entity.legendary_dragon.breath": "Легендарный дракон дышит золотым пламенем"
 }

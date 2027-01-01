@@ -314,13 +314,19 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Ice and Fire updateAttributes: linear interpolation from day 0 to day 125, then capped. */
     private void applyStageAttributes() {
         double age = Math.min(FULL_GROWTH_DAYS, getAgeInDays());
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.round(lerp(MIN_HEALTH, MAX_HEALTH, age)));
-        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(lerp(MIN_SPEED, MAX_SPEED, age));
+        double boost = strengthMultiplier();
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.round(lerp(MIN_HEALTH, MAX_HEALTH, age) * boost));
+        getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(lerp(MIN_SPEED, MAX_SPEED, age) * boost);
         getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(lerp(MIN_FOLLOW_RANGE, MAX_FOLLOW_RANGE, age));
-        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.round(lerp(MIN_ATTACK_DAMAGE, MAX_ATTACK_DAMAGE, age)));
-        getAttribute(Attributes.ARMOR).setBaseValue(lerp(MIN_ARMOR, MAX_ARMOR, age));
+        getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(Math.round(lerp(MIN_ATTACK_DAMAGE, MAX_ATTACK_DAMAGE, age) * boost));
+        getAttribute(Attributes.ARMOR).setBaseValue(lerp(MIN_ARMOR, MAX_ARMOR, age) * boost);
         applyArmorAttributes();
         xpReward = STAGE_XP[clampStage(stage)];
+    }
+
+    /** Strength multiplier for all stage attributes; the legendary dragon is 10% stronger than the rest. */
+    protected double strengthMultiplier() {
+        return 1.0D;
     }
 
     /** Ice and Fire: minimum + (maximum - minimum) / 125 * ageInDays. */
@@ -977,7 +983,8 @@ public class InfectedDragonEntity extends TameableEntity {
             Entity target = entityHit.getEntity();
             if (tickCount % 5 == 0 && target instanceof LivingEntity) {
                 LivingEntity living = (LivingEntity) target;
-                if (living.hurt(DamageSource.mobAttack(this).setIsFire(), 1.0F + 0.5F * clampStage(stage))) {
+                if (living.hurt(DamageSource.mobAttack(this).setIsFire(),
+                        (float) ((1.0D + 0.5D * clampStage(stage)) * strengthMultiplier()))) {
                     // Dark dragon: purple flames; the fire dragon overrides this with real fire.
                     igniteBreathTarget(living);
                 }

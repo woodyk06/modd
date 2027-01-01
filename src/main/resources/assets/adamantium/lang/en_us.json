@@ -476,5 +476,14 @@
   "subtitles.entity.ice_dragon.growl": "Ice Dragon growls",
   "subtitles.entity.ice_dragon.roar": "Ice Dragon roars",
   "subtitles.entity.ice_dragon.breath": "Ice Dragon breathes frost",
-  "death.attack.adamantiumIceFire": "%1$s froze to death"
+  "death.attack.adamantiumIceFire": "%1$s froze to death",
+  "entity.adamantium.legendary_dragon": "Legendary Dragon",
+  "entity.adamantium.legendary_dragon_elder": "Legendary Elder Dragon",
+  "item.adamantium.legendary_dragon_spawn_egg": "Legendary Dragon Spawn Egg",
+  "subtitles.entity.legendary_dragon.ambient": "Legendary Dragon chirps",
+  "subtitles.entity.legendary_dragon.hurt": "Legendary Dragon yelps",
+  "subtitles.entity.legendary_dragon.death": "Legendary Dragon whimpers",
+  "subtitles.entity.legendary_dragon.growl": "Legendary Dragon growls",
+  "subtitles.entity.legendary_dragon.roar": "Legendary Dragon roars",
+  "subtitles.entity.legendary_dragon.breath": "Legendary Dragon breathes golden fire"
 }
