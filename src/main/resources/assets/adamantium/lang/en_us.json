@@ -457,5 +457,14 @@
   "item.adamantium.ancient_dragon_chestplate": "Ancient Dragon Chestplate",
   "item.adamantium.ancient_dragon_tailguard": "Ancient Dragon Tail Guard",
   "tooltip.adamantium.dragon_armor": "Dragon armor: +%s armor, +%s max health",
-  "tooltip.adamantium.dragon_armor.hint": "Ride the dragon and press E to equip or remove armor"
+  "tooltip.adamantium.dragon_armor.hint": "Ride the dragon and press E to equip or remove armor",
+  "entity.adamantium.fire_dragon": "Fire Dragon",
+  "entity.adamantium.fire_dragon_elder": "Ancient Fire Dragon",
+  "item.adamantium.fire_dragon_spawn_egg": "Fire Dragon Spawn Egg",
+  "subtitles.entity.fire_dragon.ambient": "Fire Dragon chirps",
+  "subtitles.entity.fire_dragon.hurt": "Fire Dragon yelps",
+  "subtitles.entity.fire_dragon.death": "Fire Dragon whimpers",
+  "subtitles.entity.fire_dragon.growl": "Fire Dragon growls",
+  "subtitles.entity.fire_dragon.roar": "Fire Dragon roars",
+  "subtitles.entity.fire_dragon.breath": "Fire Dragon breathes fire"
 }

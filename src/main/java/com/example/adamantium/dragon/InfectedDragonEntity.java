@@ -364,9 +364,14 @@ public class InfectedDragonEntity extends TameableEntity {
     @Override
     public ITextComponent getName() {
         if (stage >= ELDER_STAGE) {
-            return new TranslationTextComponent("entity.adamantium.infected_dragon_elder");
+            return new TranslationTextComponent(elderNameKey());
         }
         return super.getName();
+    }
+
+    /** Translation key of the stage-4 name; the fire dragon overrides this with its own name. */
+    protected String elderNameKey() {
+        return "entity.adamantium.infected_dragon_elder";
     }
 
     public boolean isFlying() {
@@ -748,14 +753,9 @@ public class InfectedDragonEntity extends TameableEntity {
             if (flightCycle >= 58) {
                 flightCycle = 0;
             }
-            // A tiny wisp of violet breath curling from the snout while the dragon is awake.
+            // A tiny wisp of breath curling from the snout while the dragon is awake.
             if (tickCount % 12 == 0 && !isInSittingPose() && !isBreathingFire() && random.nextFloat() < 0.35F) {
-                Vector3d look = getLookAngle();
-                double x = getX() + look.x * (0.45D + getBbWidth());
-                double y = getY() + getBbHeight() * 0.72D + look.y * 0.3D;
-                double z = getZ() + look.z * (0.45D + getBbWidth());
-                level.addParticle(random.nextBoolean() ? ParticleTypes.DRAGON_BREATH : ParticleTypes.PORTAL,
-                        x, y, z, look.x * 0.015D, 0.005D, look.z * 0.015D);
+                spawnIdleWisp();
             }
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientDragonControls.tick(this));
         }
@@ -910,6 +910,16 @@ public class InfectedDragonEntity extends TameableEntity {
      * Holding G keeps the breath alive (fireStopTicks is refilled to 10 every tick) and releasing it
      * lets the flame linger for 10 ticks. Every burst has a 20-tick warmup and a stage * 25 tick cap.
      */
+    /** Idle breath wisp at the snout; the fire dragon overrides this with flame particles. */
+    protected void spawnIdleWisp() {
+        Vector3d look = getLookAngle();
+        double x = getX() + look.x * (0.45D + getBbWidth());
+        double y = getY() + getBbHeight() * 0.72D + look.y * 0.3D;
+        double z = getZ() + look.z * (0.45D + getBbWidth());
+        level.addParticle(random.nextBoolean() ? ParticleTypes.DRAGON_BREATH : ParticleTypes.PORTAL,
+                x, y, z, look.x * 0.015D, 0.005D, look.z * 0.015D);
+    }
+
     private void updateBreathAttack() {
         PlayerEntity rider = getRidingPlayer();
         if (isStriking() && rider != null && stage > 1) {
@@ -950,7 +960,7 @@ public class InfectedDragonEntity extends TameableEntity {
      */
     private void breathAt(PlayerEntity rider) {
         if (tickCount % 5 == 0) {
-            playSound(InfectedDragonRegistry.DRAGON_BREATH.get(), 3.0F,
+            playSound(getBreathSound(), 3.0F,
                     stage >= ELDER_STAGE ? 0.85F : 1.0F);
         }
         double reach = 10.0D * clampStage(stage);
@@ -968,8 +978,8 @@ public class InfectedDragonEntity extends TameableEntity {
             if (tickCount % 5 == 0 && target instanceof LivingEntity) {
                 LivingEntity living = (LivingEntity) target;
                 if (living.hurt(DamageSource.mobAttack(this).setIsFire(), 1.0F + 0.5F * clampStage(stage))) {
-                    // Purple flames instead of vanilla orange fire overlay.
-                    PurpleFire.ignite(living);
+                    // Dark dragon: purple flames; the fire dragon overrides this with real fire.
+                    igniteBreathTarget(living);
                 }
             }
         }
@@ -993,8 +1003,13 @@ public class InfectedDragonEntity extends TameableEntity {
         return true;
     }
 
+    /** Sets the target of the breath on fire; the dark dragon burns with purple flames. */
+    protected void igniteBreathTarget(LivingEntity living) {
+        PurpleFire.ignite(living);
+    }
+
     /** Approximate mouth position in front of the dragon's head, used as the origin of the flame stream. */
-    private Vector3d getMouthPosition() {
+    protected Vector3d getMouthPosition() {
         float renderScale = getRenderScale();
         float yaw = yRot * ((float) Math.PI / 180.0F);
         double forwardX = -MathHelper.sin(yaw);
@@ -1006,7 +1021,7 @@ public class InfectedDragonEntity extends TameableEntity {
     }
 
     /** Purple (dragon breath + portal) flame stream from the maw to the impact point, synced to all nearby clients. */
-    private void spawnBreathParticles(Vector3d hitPos) {
+    protected void spawnBreathParticles(Vector3d hitPos) {
         if (!(level instanceof ServerWorld)) {
             return;
         }
@@ -1051,8 +1066,13 @@ public class InfectedDragonEntity extends TameableEntity {
     }
 
     /** 0 = child (stage 0), 1 = teen (stage 1), 2 = adult (stage 2+), matching Ice and Fire's icedragon sound sets. */
-    private int soundSet() {
+    protected int soundSet() {
         return stage <= 0 ? 0 : (stage == 1 ? 1 : 2);
+    }
+
+    /** Sound played every few ticks of active breath; the fire dragon uses its own sound event. */
+    protected SoundEvent getBreathSound() {
+        return InfectedDragonRegistry.DRAGON_BREATH.get();
     }
 
     public SoundEvent getRoarSound() {
