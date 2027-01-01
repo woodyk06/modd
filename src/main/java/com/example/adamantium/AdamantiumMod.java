@@ -244,6 +244,7 @@ public class AdamantiumMod {
         com.example.adamantium.demonlord.DemonLordRegistry.register(bus);
         com.example.adamantium.dragon.InfectedDragonRegistry.register(bus);
         com.example.adamantium.dragon.FireDragonRegistry.register(bus);
+        com.example.adamantium.dragon.IceDragonRegistry.register(bus);
         com.example.adamantium.infection.InfectionRegistry.register(bus);
         InfectedWoodRegistry.register(bus);
         InfectedWaterFluid.register(bus);

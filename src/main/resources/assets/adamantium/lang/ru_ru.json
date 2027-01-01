@@ -466,5 +466,15 @@
   "subtitles.entity.fire_dragon.death": "Огненный дракон хнычет",
   "subtitles.entity.fire_dragon.growl": "Огненный дракон рычит",
   "subtitles.entity.fire_dragon.roar": "Огненный дракон ревёт",
-  "subtitles.entity.fire_dragon.breath": "Огненный дракон дышит пламенем"
+  "subtitles.entity.fire_dragon.breath": "Огненный дракон дышит пламенем",
+  "entity.adamantium.ice_dragon": "Ледяной дракон",
+  "entity.adamantium.ice_dragon_elder": "Древний ледяной дракон",
+  "item.adamantium.ice_dragon_spawn_egg": "Яйцо призыва ледяного дракона",
+  "subtitles.entity.ice_dragon.ambient": "Ледяной дракон щебечет",
+  "subtitles.entity.ice_dragon.hurt": "Ледяной дракон скулит",
+  "subtitles.entity.ice_dragon.death": "Ледяной дракон хнычет",
+  "subtitles.entity.ice_dragon.growl": "Ледяной дракон рычит",
+  "subtitles.entity.ice_dragon.roar": "Ледяной дракон ревёт",
+  "subtitles.entity.ice_dragon.breath": "Ледяной дракон дышит морозом",
+  "death.attack.adamantiumIceFire": "%1$s замёрз насмерть"
 }

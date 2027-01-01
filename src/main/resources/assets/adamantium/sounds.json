@@ -603,5 +603,117 @@
     "sounds": [
       "adamantium:infected_dragon/breath"
     ]
+  },
+  "entity.ice_dragon.child_idle": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.ambient",
+    "sounds": [
+      "adamantium:infected_dragon/child_idle_0",
+      "adamantium:infected_dragon/child_idle_1",
+      "adamantium:infected_dragon/child_idle_2"
+    ]
+  },
+  "entity.ice_dragon.child_hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.hurt",
+    "sounds": [
+      "adamantium:infected_dragon/child_hurt_0",
+      "adamantium:infected_dragon/child_hurt_1",
+      "adamantium:infected_dragon/child_hurt_2",
+      "adamantium:infected_dragon/child_hurt_3"
+    ]
+  },
+  "entity.ice_dragon.child_death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.death",
+    "sounds": [
+      "adamantium:infected_dragon/child_hurt_0",
+      "adamantium:infected_dragon/child_hurt_1",
+      "adamantium:infected_dragon/child_hurt_2",
+      "adamantium:infected_dragon/child_hurt_3"
+    ]
+  },
+  "entity.ice_dragon.child_roar": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.roar",
+    "sounds": [
+      "adamantium:infected_dragon/child_die_0"
+    ]
+  },
+  "entity.ice_dragon.teen_idle": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.ambient",
+    "sounds": [
+      "adamantium:infected_dragon/teen_idle_0",
+      "adamantium:infected_dragon/teen_idle_1",
+      "adamantium:infected_dragon/teen_idle_2",
+      "adamantium:infected_dragon/teen_idle_3"
+    ]
+  },
+  "entity.ice_dragon.teen_hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.hurt",
+    "sounds": [
+      "adamantium:infected_dragon/teen_hurt_0",
+      "adamantium:infected_dragon/teen_hurt_1",
+      "adamantium:infected_dragon/teen_hurt_2"
+    ]
+  },
+  "entity.ice_dragon.teen_death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.death",
+    "sounds": [
+      "adamantium:infected_dragon/teen_die_0",
+      "adamantium:infected_dragon/teen_die_1"
+    ]
+  },
+  "entity.ice_dragon.teen_roar": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.roar",
+    "sounds": [
+      "adamantium:infected_dragon/teen_roar_0",
+      "adamantium:infected_dragon/teen_roar_1"
+    ]
+  },
+  "entity.ice_dragon.adult_idle": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.ambient",
+    "sounds": [
+      "adamantium:infected_dragon/adult_idle_0",
+      "adamantium:infected_dragon/adult_idle_1",
+      "adamantium:infected_dragon/adult_idle_2"
+    ]
+  },
+  "entity.ice_dragon.adult_hurt": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.hurt",
+    "sounds": [
+      "adamantium:infected_dragon/adult_hurt_0",
+      "adamantium:infected_dragon/adult_hurt_1",
+      "adamantium:infected_dragon/adult_hurt_2"
+    ]
+  },
+  "entity.ice_dragon.adult_death": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.death",
+    "sounds": [
+      "adamantium:infected_dragon/adult_die_0",
+      "adamantium:infected_dragon/adult_die_1"
+    ]
+  },
+  "entity.ice_dragon.adult_roar": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.roar",
+    "sounds": [
+      "adamantium:infected_dragon/adult_roar_0",
+      "adamantium:infected_dragon/adult_roar_1"
+    ]
+  },
+  "entity.ice_dragon.breath": {
+    "category": "hostile",
+    "subtitle": "subtitles.entity.ice_dragon.breath",
+    "sounds": [
+      "adamantium:infected_dragon/breath"
+    ]
   }
 }

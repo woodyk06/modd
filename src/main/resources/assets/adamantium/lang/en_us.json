@@ -466,5 +466,15 @@
   "subtitles.entity.fire_dragon.death": "Fire Dragon whimpers",
   "subtitles.entity.fire_dragon.growl": "Fire Dragon growls",
   "subtitles.entity.fire_dragon.roar": "Fire Dragon roars",
-  "subtitles.entity.fire_dragon.breath": "Fire Dragon breathes fire"
+  "subtitles.entity.fire_dragon.breath": "Fire Dragon breathes fire",
+  "entity.adamantium.ice_dragon": "Ice Dragon",
+  "entity.adamantium.ice_dragon_elder": "Ancient Ice Dragon",
+  "item.adamantium.ice_dragon_spawn_egg": "Ice Dragon Spawn Egg",
+  "subtitles.entity.ice_dragon.ambient": "Ice Dragon chirps",
+  "subtitles.entity.ice_dragon.hurt": "Ice Dragon yelps",
+  "subtitles.entity.ice_dragon.death": "Ice Dragon whimpers",
+  "subtitles.entity.ice_dragon.growl": "Ice Dragon growls",
+  "subtitles.entity.ice_dragon.roar": "Ice Dragon roars",
+  "subtitles.entity.ice_dragon.breath": "Ice Dragon breathes frost",
+  "death.attack.adamantiumIceFire": "%1$s froze to death"
 }
