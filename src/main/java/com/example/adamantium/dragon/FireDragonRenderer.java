@@ -1,26 +1,21 @@
 package com.example.adamantium.dragon;
 
-import com.example.adamantium.AdamantiumMod;
-import com.example.adamantium.demonlord.EntityGlowLayer;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import net.minecraft.client.renderer.entity.EntityRendererManager;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.util.ResourceLocation;
 
 public class FireDragonRenderer extends MobRenderer<FireDragonEntity, FireDragonModel> {
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/entity/fire_dragon.png");
-    private static final ResourceLocation GLOW =
-            new ResourceLocation(AdamantiumMod.MOD_ID, "textures/entity/fire_dragon_glow.png");
+    private static final ResourceLocation[] TEXTURES = DragonMutationTextures.textures("fire_dragon");
 
     public FireDragonRenderer(EntityRendererManager manager) {
-        super(manager, new FireDragonModel(TEXTURE), 0.3F);
-        addLayer(new EntityGlowLayer<>(this, GLOW));
+        super(manager, new FireDragonModel(TEXTURES[DragonMutation.NONE]), 0.3F);
+        addLayer(new DragonGlowLayer<>(this, "fire_dragon"));
     }
 
     @Override
     public ResourceLocation getTextureLocation(FireDragonEntity dragon) {
-        return TEXTURE;
+        return TEXTURES[DragonMutation.clamp(dragon.getMutation())];
     }
 
     @Override

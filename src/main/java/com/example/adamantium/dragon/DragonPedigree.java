@@ -151,6 +151,7 @@ public final class DragonPedigree {
             record.species = species.toString();
         }
         record.name = dragon.getCustomName() == null ? "" : dragon.getCustomName().getString();
+        record.mutation = dragon.getMutation();
         record.alive = dragon.isAlive();
         record.snapshot = snapshot(dragon);
         data.setDirty();
@@ -400,6 +401,7 @@ public final class DragonPedigree {
         public UUID owner;
         public String name = "";
         public String species = "adamantium:infected_dragon";
+        public int mutation;
         @Nullable public UUID parentA;
         @Nullable public UUID parentB;
         public boolean born;
@@ -412,6 +414,7 @@ public final class DragonPedigree {
             tag.putUUID("Owner", owner);
             tag.putString("Name", name);
             tag.putString("Species", species);
+            tag.putInt("Mutation", mutation);
             if (parentA != null) {
                 tag.putUUID("ParentA", parentA);
             }
@@ -430,6 +433,7 @@ public final class DragonPedigree {
             tag.putUUID("UUID", uuid);
             tag.putString("Name", name);
             tag.putString("Species", species);
+            tag.putInt("Mutation", mutation);
             if (parentA != null) {
                 tag.putUUID("ParentA", parentA);
             }
@@ -447,6 +451,7 @@ public final class DragonPedigree {
             record.owner = tag.getUUID("Owner");
             record.name = tag.getString("Name");
             record.species = tag.getString("Species");
+            record.mutation = DragonMutation.clamp(tag.getInt("Mutation"));
             record.parentA = tag.contains("ParentA") ? tag.getUUID("ParentA") : null;
             record.parentB = tag.contains("ParentB") ? tag.getUUID("ParentB") : null;
             record.born = tag.getBoolean("Born");

@@ -23,6 +23,7 @@ public final class DragonHornData {
             entry.uuid = tag.getUUID("UUID");
             entry.name = tag.getString("Name");
             entry.species = tag.getString("Species");
+            entry.mutation = DragonMutation.clamp(tag.getInt("Mutation"));
             entry.parentA = tag.contains("ParentA") ? tag.getUUID("ParentA") : null;
             entry.parentB = tag.contains("ParentB") ? tag.getUUID("ParentB") : null;
             entry.born = tag.getBoolean("Born");
@@ -38,6 +39,7 @@ public final class DragonHornData {
         public UUID uuid;
         public String name = "";
         public String species = "adamantium:infected_dragon";
+        public int mutation;
         public UUID parentA;
         public UUID parentB;
         public boolean born;

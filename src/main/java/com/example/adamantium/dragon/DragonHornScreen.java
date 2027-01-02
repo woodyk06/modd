@@ -174,9 +174,12 @@ public class DragonHornScreen extends Screen {
         }
     }
 
-    private static int speciesBorder(String species, boolean alive) {
+    private static int speciesBorder(String species, boolean alive, int mutation) {
         if (!alive) {
             return 0xFF777080;
+        }
+        if (mutation != DragonMutation.NONE) {
+            return 0xFF000000 | DragonMutation.color(mutation);
         }
         switch (path(species)) {
             case "fire_dragon":
@@ -224,6 +227,11 @@ public class DragonHornScreen extends Screen {
                     ? TextFormatting.GOLD : TextFormatting.GRAY));
             lines.add(new StringTextComponent(speciesName(hoverNode.entry.species).getString())
                     .withStyle(TextFormatting.AQUA));
+            if (hoverNode.entry.mutation != DragonMutation.NONE) {
+                lines.add(new TranslationTextComponent("gui.adamantium.pedigree.mutation",
+                        DragonMutation.name(hoverNode.entry.mutation))
+                        .withStyle(DragonMutation.style(hoverNode.entry.mutation)));
+            }
             lines.add(new TranslationTextComponent(hoverNode.entry.born
                     ? "gui.adamantium.pedigree.born" : "gui.adamantium.pedigree.tamed"));
             lines.add(new TranslationTextComponent(hoverNode.entry.alive
@@ -277,7 +285,9 @@ public class DragonHornScreen extends Screen {
             int y = listTop + (i - scroll) * ROW_HEIGHT;
             boolean selected = entry.uuid.equals(selectedUuid);
             fill(stack, x, y, x + w, y + ROW_HEIGHT - 2, selected ? 0xF035284E : 0xC0231B36);
-            fill(stack, x, y, x + 2, y + ROW_HEIGHT - 2, selected ? 0xFFFFC65C : 0xFF514070);
+            fill(stack, x, y, x + 2, y + ROW_HEIGHT - 2, selected ? 0xFFFFC65C
+                    : entry.mutation != DragonMutation.NONE ? 0xFF000000 | DragonMutation.color(entry.mutation)
+                    : 0xFF514070);
             ItemStack icon = iconFor(entry.species);
             itemRenderer.renderAndDecorateItem(icon, x + 5, y + 6);
             String display = entry.name.isEmpty() ? speciesName(entry.species).getString() : entry.name;
@@ -286,8 +296,19 @@ public class DragonHornScreen extends Screen {
             String sub = speciesName(entry.species).getString() + "  "
                     + new TranslationTextComponent(entry.born ? "gui.adamantium.pedigree.born"
                     : "gui.adamantium.pedigree.tamed").getString();
-            sub = font.plainSubstrByWidth(sub, Math.max(24, w - SUMMON_WIDTH - 42));
+            boolean hasMutation = entry.mutation != DragonMutation.NONE;
+            int mutationRoom = hasMutation ? 62 : 0;
+            sub = font.plainSubstrByWidth(sub, Math.max(24, w - SUMMON_WIDTH - 42 - mutationRoom));
             font.draw(stack, sub, x + 27, y + 15, 0xB8AED0);
+            if (hasMutation) {
+                int mx = x + 31 + font.width(sub);
+                int maxWidth = x + w - SUMMON_WIDTH - 8 - mx;
+                if (maxWidth > 12) {
+                    String rare = "\u2726 " + DragonMutation.name(entry.mutation).getString();
+                    rare = font.plainSubstrByWidth(rare, maxWidth);
+                    font.draw(stack, rare, mx, y + 15, DragonMutation.color(entry.mutation));
+                }
+            }
 
             int sx = x + w - SUMMON_WIDTH - 4;
             int sy = y + 5;
@@ -367,7 +388,8 @@ public class DragonHornScreen extends Screen {
                 int fw = boxW;
                 int fh = boxH;
                 int border = Math.max(1, (int) Math.round(2.0D * zoom));
-                fill(stack, fx, fy, fx + fw, fy + fh, speciesBorder(node.entry.species, node.entry.alive));
+                fill(stack, fx, fy, fx + fw, fy + fh,
+                        speciesBorder(node.entry.species, node.entry.alive, node.entry.mutation));
                 fill(stack, fx + border, fy + border, fx + fw - border, fy + fh - border,
                         speciesColor(node.entry.species, node.entry.alive));
                 String display = node.entry.name.isEmpty()

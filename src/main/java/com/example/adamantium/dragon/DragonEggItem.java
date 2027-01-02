@@ -20,13 +20,14 @@ public class DragonEggItem extends Item {
     private static final String OWNER = "Owner";
     private static final String PARENT_A = "ParentA";
     private static final String PARENT_B = "ParentB";
+    private static final String MUTATION = "Mutation";
 
     public DragonEggItem(Properties properties) {
         super(properties);
     }
 
     public static ItemStack create(EntityType<?> type, @Nullable UUID owner,
-                                   @Nullable UUID parentA, @Nullable UUID parentB) {
+                                   @Nullable UUID parentA, @Nullable UUID parentB, int mutation) {
         ItemStack stack = new ItemStack(DragonIncubatorRegistry.DRAGON_EGG.get());
         CompoundNBT tag = new CompoundNBT();
         ResourceLocation key = ForgeRegistries.ENTITIES.getKey(type);
@@ -42,8 +43,16 @@ public class DragonEggItem extends Item {
         if (parentB != null) {
             tag.putUUID(PARENT_B, parentB);
         }
+        if (mutation != DragonMutation.NONE) {
+            tag.putInt(MUTATION, DragonMutation.clamp(mutation));
+        }
         stack.setTag(tag);
         return stack;
+    }
+
+    public static int mutation(ItemStack stack) {
+        CompoundNBT tag = stack.getTag();
+        return tag == null ? DragonMutation.NONE : DragonMutation.clamp(tag.getInt(MUTATION));
     }
 
     @Nullable
@@ -84,6 +93,11 @@ public class DragonEggItem extends Item {
         if (type != null) {
             tooltip.add(new TranslationTextComponent("item.adamantium.dragon_egg.species",
                     new TranslationTextComponent(type.getDescriptionId())));
+        }
+        int mutation = mutation(stack);
+        if (mutation != DragonMutation.NONE) {
+            tooltip.add(new TranslationTextComponent("item.adamantium.dragon_egg.mutation",
+                    DragonMutation.name(mutation)).withStyle(DragonMutation.style(mutation)));
         }
         tooltip.add(new TranslationTextComponent("item.adamantium.dragon_egg.incubate"));
     }

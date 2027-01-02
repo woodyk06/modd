@@ -124,6 +124,7 @@ public class DragonIncubatorTile extends TileEntity implements ITickableTileEnti
             dragon.setOwnerUUID(owner);
         }
         dragon.setAgeInTicks(0);
+        dragon.setMutation(DragonEggItem.mutation(egg));
         dragon.setPersistenceRequired();
         dragon.moveTo(worldPosition.getX() + 0.5D, worldPosition.getY() + 1.0D, worldPosition.getZ() + 0.5D,
                 world.random.nextFloat() * 360.0F, 0.0F);

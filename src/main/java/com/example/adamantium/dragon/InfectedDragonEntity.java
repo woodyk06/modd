@@ -108,6 +108,9 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Equipped dragon armor: 2 bits per DragonArmorSlot, 0 = empty, otherwise tier index + 1. */
     private static final DataParameter<Integer> DATA_ARMOR =
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
+    /** Rare colour mutation (see DragonMutation); synced so every renderer picks the matching texture set. */
+    private static final DataParameter<Integer> DATA_MUTATION =
+            EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.INT);
     private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7c9e2a64-3b1d-4f5e-9a10-6d8c4b2f1a01");
     private static final UUID HEALTH_BONUS_UUID = UUID.fromString("7c9e2a64-3b1d-4f5e-9a10-6d8c4b2f1a02");
     /** Ice and Fire control bits: 0 = ascend, 1 = descend, 3 = strike (fire breath), 4 = dismounting. */
@@ -193,6 +196,16 @@ public class InfectedDragonEntity extends TameableEntity {
         entityData.define(DATA_CONTROL_STATE, (byte) 0);
         entityData.define(DATA_BREATHING, false);
         entityData.define(DATA_ARMOR, 0);
+        entityData.define(DATA_MUTATION, DragonMutation.NONE);
+    }
+
+    /** Rare colour mutation index, 0 = normal colours. */
+    public int getMutation() {
+        return DragonMutation.clamp(entityData.get(DATA_MUTATION));
+    }
+
+    public void setMutation(int mutation) {
+        entityData.set(DATA_MUTATION, DragonMutation.clamp(mutation));
     }
 
     /** Equipped armor tier of the slot, or -1 when the slot is empty. */
@@ -783,7 +796,8 @@ public class InfectedDragonEntity extends TameableEntity {
         double x = (this.getX() + partner.getX()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
         double y = Math.max(this.getY(), partner.getY());
         double z = (this.getZ() + partner.getZ()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
-        ItemStack egg = DragonEggItem.create(type, getOwnerUUID(), getUUID(), partner.getUUID());
+        int mutation = DragonMutation.inherit(random, getMutation(), partner.getMutation());
+        ItemStack egg = DragonEggItem.create(type, getOwnerUUID(), getUUID(), partner.getUUID(), mutation);
         ItemEntity drop = new ItemEntity(world, x, y + 0.4D, z, egg);
         drop.setDefaultPickUpDelay();
         world.addFreshEntity(drop);
@@ -892,6 +906,8 @@ public class InfectedDragonEntity extends TameableEntity {
         baby.setTame(true);
         baby.setOwnerUUID(getOwnerUUID());
         baby.setAgeInTicks(0);
+        baby.setMutation(DragonMutation.inherit(random, getMutation(),
+                ((InfectedDragonEntity) other).getMutation()));
         baby.setPersistenceRequired();
         return baby;
     }
@@ -1379,6 +1395,7 @@ public class InfectedDragonEntity extends TameableEntity {
         nbt.putInt("SpacebarTicks", spacebarTicks);
         nbt.putInt("BreedCooldown", breedCooldown);
         nbt.putInt("DragonArmor", entityData.get(DATA_ARMOR));
+        nbt.putInt("Mutation", getMutation());
     }
 
     @Override
@@ -1413,6 +1430,7 @@ public class InfectedDragonEntity extends TameableEntity {
         setAgingDisabled(nbt.getBoolean("AgingDisabled"));
         setAgeInTicks(loadedAge);
         entityData.set(DATA_ARMOR, nbt.getInt("DragonArmor") & 0x3F);
+        setMutation(nbt.getInt("Mutation"));
         applyArmorAttributes();
         // Vanilla read "Health" before the age raised the max health, so load the saved value again.
         // If the age was just raised on an existing dragon (e.g. /data merge), keep the full new health.

@@ -538,5 +538,10 @@ Crafting in the 6x6 table: dark and adamantium ingots, string and a regular bow.
   "container.adamantium.incubator.hatch": "Hatch",
   "item.adamantium.dragon_egg": "Dragon Egg",
   "item.adamantium.dragon_egg.species": "Species: %s",
-  "item.adamantium.dragon_egg.incubate": "Place in a Dragon Incubator to hatch"
+  "item.adamantium.dragon_egg.incubate": "Place in a Dragon Incubator to hatch",
+  "item.adamantium.dragon_egg.mutation": "Rare color: %s",
+  "gui.adamantium.pedigree.mutation": "Rare color: %s",
+  "dragon.adamantium.mutation.midnight": "Midnight",
+  "dragon.adamantium.mutation.golden": "Golden",
+  "dragon.adamantium.mutation.spectral": "Spectral"
 }

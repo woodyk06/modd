@@ -538,5 +538,10 @@
   "container.adamantium.incubator.hatch": "Вылупление",
   "item.adamantium.dragon_egg": "Яйцо дракона",
   "item.adamantium.dragon_egg.species": "Вид: %s",
-  "item.adamantium.dragon_egg.incubate": "Поместите в инкубатор драконов, чтобы вылупить дракона"
+  "item.adamantium.dragon_egg.incubate": "Поместите в инкубатор драконов, чтобы вылупить дракона",
+  "item.adamantium.dragon_egg.mutation": "Редкий окрас: %s",
+  "gui.adamantium.pedigree.mutation": "Редкий окрас: %s",
+  "dragon.adamantium.mutation.midnight": "Полночный",
+  "dragon.adamantium.mutation.golden": "Золотой",
+  "dragon.adamantium.mutation.spectral": "Призрачный"
 }
