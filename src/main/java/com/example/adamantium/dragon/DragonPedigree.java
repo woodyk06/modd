@@ -112,6 +112,13 @@ public final class DragonPedigree {
         }
     }
 
+    /** Registers a hatchling produced from an incubator egg, keeping the parent UUIDs stored in the egg. */
+    public static void onHatched(InfectedDragonEntity baby, @Nullable UUID parentA, @Nullable UUID parentB) {
+        if (!baby.level.isClientSide && baby.level instanceof ServerWorld) {
+            upsert(baby, parentA, parentB);
+        }
+    }
+
     private static Data data(ServerWorld world) {
         MinecraftServer server = world.getServer();
         ServerWorld overworld = server == null ? world : server.overworld();

@@ -532,5 +532,11 @@ Crafting in the 6x6 table: dark and adamantium ingots, string and a regular bow.
   "message.adamantium.dragon_not_yours": "This dragon is not yours",
   "message.adamantium.dragon_dead": "This dragon is dead",
   "message.adamantium.dragon_renamed": "Dragon renamed",
-  "message.adamantium.dragon_summoned": "Dragon summoned"
+  "message.adamantium.dragon_summoned": "Dragon summoned",
+  "block.adamantium.dragon_incubator": "Dragon Incubator",
+  "container.adamantium.incubator": "Dragon Incubator",
+  "container.adamantium.incubator.hatch": "Hatch",
+  "item.adamantium.dragon_egg": "Dragon Egg",
+  "item.adamantium.dragon_egg.species": "Species: %s",
+  "item.adamantium.dragon_egg.incubate": "Place in a Dragon Incubator to hatch"
 }

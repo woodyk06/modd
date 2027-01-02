@@ -1,0 +1,8 @@
+{
+  "parent": "block/cube_bottom_top",
+  "textures": {
+    "top": "adamantium:block/incubator_top",
+    "bottom": "adamantium:block/incubator_bottom",
+    "side": "adamantium:block/incubator_side"
+  }
+}

@@ -24,6 +24,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WaterAvoidingRandomWalkingGoal;
 import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.item.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Food;
 import net.minecraft.item.ItemStack;
@@ -762,13 +763,16 @@ public class InfectedDragonEntity extends TameableEntity {
         return best;
     }
 
-    /** Produces one tamed hatchling, puts both parents on a 7-day cooldown and resets their love. */
+    /**
+     * Lays one dragon egg with the chosen hatchling, puts both parents on a 7-day cooldown and resets
+     * their love. The dragon itself only appears later, when the egg is hatched in an incubator.
+     */
     private void breedWith(InfectedDragonEntity partner) {
         if (!(level instanceof ServerWorld)) {
             return;
         }
         ServerWorld world = (ServerWorld) level;
-        AgeableEntity offspring = getBreedOffspring(world, partner);
+        EntityType<? extends InfectedDragonEntity> type = chooseOffspringType(partner);
         this.loveTicks = 0;
         partner.loveTicks = 0;
         this.breedCooldown = BREED_COOLDOWN_TICKS;
@@ -776,16 +780,13 @@ public class InfectedDragonEntity extends TameableEntity {
         spawnLoveHearts(10);
         partner.spawnLoveHearts(10);
         playSound(getRoarSound(), 0.6F, 1.2F);
-        if (offspring != null) {
-            double x = (this.getX() + partner.getX()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
-            double y = Math.max(this.getY(), partner.getY());
-            double z = (this.getZ() + partner.getZ()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
-            offspring.moveTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
-            world.addFreshEntity(offspring);
-            if (offspring instanceof InfectedDragonEntity) {
-                DragonPedigree.onBorn((InfectedDragonEntity) offspring, this, partner);
-            }
-        }
+        double x = (this.getX() + partner.getX()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
+        double y = Math.max(this.getY(), partner.getY());
+        double z = (this.getZ() + partner.getZ()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
+        ItemStack egg = DragonEggItem.create(type, getOwnerUUID(), getUUID(), partner.getUUID());
+        ItemEntity drop = new ItemEntity(world, x, y + 0.4D, z, egg);
+        drop.setDefaultPickUpDelay();
+        world.addFreshEntity(drop);
     }
 
     /** All non-legendary dragon species, used for the 25% "some other kind" roll. */

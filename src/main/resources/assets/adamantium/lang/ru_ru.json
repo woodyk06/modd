@@ -532,5 +532,11 @@
   "message.adamantium.dragon_not_yours": "Этот дракон не ваш",
   "message.adamantium.dragon_dead": "Этот дракон погиб",
   "message.adamantium.dragon_renamed": "Дракон переименован",
-  "message.adamantium.dragon_summoned": "Дракон призван"
+  "message.adamantium.dragon_summoned": "Дракон призван",
+  "block.adamantium.dragon_incubator": "Инкубатор драконов",
+  "container.adamantium.incubator": "Инкубатор драконов",
+  "container.adamantium.incubator.hatch": "Вылупление",
+  "item.adamantium.dragon_egg": "Яйцо дракона",
+  "item.adamantium.dragon_egg.species": "Вид: %s",
+  "item.adamantium.dragon_egg.incubate": "Поместите в инкубатор драконов, чтобы вылупить дракона"
 }

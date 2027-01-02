@@ -12,6 +12,8 @@ import com.example.adamantium.creature.ChampionRenderer;
 import com.example.adamantium.creature.CreatureRegistry;
 import com.example.adamantium.creature.CreatureRenderer;
 import com.example.adamantium.demonlord.DarkBatRenderer;
+import com.example.adamantium.dragon.DragonIncubatorRegistry;
+import com.example.adamantium.dragon.DragonIncubatorScreen;
 import com.example.adamantium.dragon.DragonInventoryScreen;
 import com.example.adamantium.dragon.DragonKeys;
 import com.example.adamantium.dragon.InfectedDragonRenderer;
@@ -68,6 +70,7 @@ public class ClientSetup {
         event.enqueueWork(() -> ScreenManager.register(BigCraft.CONTAINER.get(), BigScreen::new));
         event.enqueueWork(() -> ScreenManager.register(SmelteryRegistry.CONTAINER.get(), SmelterScreen::new));
         event.enqueueWork(() -> ScreenManager.register(InfectedDragonRegistry.DRAGON_INVENTORY_CONTAINER.get(), DragonInventoryScreen::new));
+        event.enqueueWork(() -> ScreenManager.register(DragonIncubatorRegistry.CONTAINER.get(), DragonIncubatorScreen::new));
         // crystal clusters use an alpha-cutout texture, so they must not render on the solid layer
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(GolemRegistry.CRYSTAL.get(), RenderType.cutout()));
         event.enqueueWork(() -> RenderTypeLookup.setRenderLayer(AdamantiumMod.INFECTED_GRASS.get(), RenderType.cutout()));
