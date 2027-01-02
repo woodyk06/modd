@@ -46,6 +46,8 @@ public class ArcherPath {
             DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, AdamantiumMod.MOD_ID);
     public static final RegistryObject<BasicParticleType> TRAIL =
             PARTICLES.register("radiant_trail", () -> new BasicParticleType(false));
+    public static final RegistryObject<BasicParticleType> DARK_TRAIL =
+            PARTICLES.register("dark_trail", () -> new BasicParticleType(false));
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, AdamantiumMod.MOD_ID);
     public static final RegistryObject<SoundEvent> SHOOT = SOUNDS.register("item.radiant_bow.shoot",
@@ -92,6 +94,11 @@ public class ArcherPath {
     private static boolean radiant(Object source) {
         return source instanceof AbstractArrowEntity
                 && ((AbstractArrowEntity) source).getPersistentData().getBoolean(ARROW_TAG);
+    }
+
+    private static boolean dark(Object source) {
+        return source instanceof AbstractArrowEntity
+                && ((AbstractArrowEntity) source).getPersistentData().getBoolean(DarkBowItem.ARROW_TAG);
     }
 
     /** Only arrows released from a bow count, whatever the bow; crossbows do not. */
@@ -151,8 +158,8 @@ public class ArcherPath {
     private static void onImpact(ProjectileImpactEvent.Arrow event) {
         if (radiant(event.getArrow()) && event.getArrow().level instanceof ServerWorld) {
             AbstractArrowEntity arrow = event.getArrow();
-            ((ServerWorld) arrow.level).sendParticles(TRAIL.get(), arrow.getX(), arrow.getY(), arrow.getZ(),
-                    10, 0.15, 0.15, 0.15, 0.06);
+            ((ServerWorld) arrow.level).sendParticles(dark(arrow) ? DARK_TRAIL.get() : TRAIL.get(),
+                    arrow.getX(), arrow.getY(), arrow.getZ(), 10, 0.15, 0.15, 0.15, 0.06);
         }
     }
 
@@ -170,7 +177,8 @@ public class ArcherPath {
             if (arrow.level instanceof ServerWorld) {
                 // two points per tick so that the thin trail has no gaps
                 for (int i = 0; i < 2; i++) {
-                    ((ServerWorld) arrow.level).sendParticles(TRAIL.get(), arrow.getX() - motion.x * i * 0.5,
+                    ((ServerWorld) arrow.level).sendParticles(dark(arrow) ? DARK_TRAIL.get() : TRAIL.get(),
+                            arrow.getX() - motion.x * i * 0.5,
                             arrow.getY() - motion.y * i * 0.5, arrow.getZ() - motion.z * i * 0.5, 1, 0, 0, 0, 0);
                 }
             }
