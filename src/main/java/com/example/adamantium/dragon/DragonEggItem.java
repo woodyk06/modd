@@ -95,9 +95,12 @@ public class DragonEggItem extends Item {
                     new TranslationTextComponent(type.getDescriptionId())));
         }
         int mutation = mutation(stack);
-        if (mutation != DragonMutation.NONE) {
+        if (type != null && mutation != DragonMutation.NONE) {
+            ResourceLocation key = ForgeRegistries.ENTITIES.getKey(type);
+            String speciesId = key == null ? "" : key.toString();
             tooltip.add(new TranslationTextComponent("item.adamantium.dragon_egg.mutation",
-                    DragonMutation.name(mutation)).withStyle(DragonMutation.style(mutation)));
+                    DragonMutation.name(speciesId, mutation))
+                    .withStyle(DragonMutation.style(speciesId, mutation)));
         }
         tooltip.add(new TranslationTextComponent("item.adamantium.dragon_egg.incubate"));
     }

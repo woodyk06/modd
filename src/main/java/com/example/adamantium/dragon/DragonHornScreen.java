@@ -179,7 +179,7 @@ public class DragonHornScreen extends Screen {
             return 0xFF777080;
         }
         if (mutation != DragonMutation.NONE) {
-            return 0xFF000000 | DragonMutation.color(mutation);
+            return 0xFF000000 | DragonMutation.color(species, mutation);
         }
         switch (path(species)) {
             case "fire_dragon":
@@ -229,8 +229,8 @@ public class DragonHornScreen extends Screen {
                     .withStyle(TextFormatting.AQUA));
             if (hoverNode.entry.mutation != DragonMutation.NONE) {
                 lines.add(new TranslationTextComponent("gui.adamantium.pedigree.mutation",
-                        DragonMutation.name(hoverNode.entry.mutation))
-                        .withStyle(DragonMutation.style(hoverNode.entry.mutation)));
+                        DragonMutation.name(hoverNode.entry.species, hoverNode.entry.mutation))
+                        .withStyle(DragonMutation.style(hoverNode.entry.species, hoverNode.entry.mutation)));
             }
             lines.add(new TranslationTextComponent(hoverNode.entry.born
                     ? "gui.adamantium.pedigree.born" : "gui.adamantium.pedigree.tamed"));
@@ -286,7 +286,7 @@ public class DragonHornScreen extends Screen {
             boolean selected = entry.uuid.equals(selectedUuid);
             fill(stack, x, y, x + w, y + ROW_HEIGHT - 2, selected ? 0xF035284E : 0xC0231B36);
             fill(stack, x, y, x + 2, y + ROW_HEIGHT - 2, selected ? 0xFFFFC65C
-                    : entry.mutation != DragonMutation.NONE ? 0xFF000000 | DragonMutation.color(entry.mutation)
+                    : entry.mutation != DragonMutation.NONE ? 0xFF000000 | DragonMutation.color(entry.species, entry.mutation)
                     : 0xFF514070);
             ItemStack icon = iconFor(entry.species);
             itemRenderer.renderAndDecorateItem(icon, x + 5, y + 6);
@@ -304,9 +304,9 @@ public class DragonHornScreen extends Screen {
                 int mx = x + 31 + font.width(sub);
                 int maxWidth = x + w - SUMMON_WIDTH - 8 - mx;
                 if (maxWidth > 12) {
-                    String rare = "\u2726 " + DragonMutation.name(entry.mutation).getString();
+                    String rare = "\u2726 " + DragonMutation.name(entry.species, entry.mutation).getString();
                     rare = font.plainSubstrByWidth(rare, maxWidth);
-                    font.draw(stack, rare, mx, y + 15, DragonMutation.color(entry.mutation));
+                    font.draw(stack, rare, mx, y + 15, DragonMutation.color(entry.species, entry.mutation));
                 }
             }
 

@@ -541,7 +541,19 @@ Crafting in the 6x6 table: dark and adamantium ingots, string and a regular bow.
   "item.adamantium.dragon_egg.incubate": "Place in a Dragon Incubator to hatch",
   "item.adamantium.dragon_egg.mutation": "Rare color: %s",
   "gui.adamantium.pedigree.mutation": "Rare color: %s",
-  "dragon.adamantium.mutation.midnight": "Midnight",
-  "dragon.adamantium.mutation.golden": "Golden",
-  "dragon.adamantium.mutation.spectral": "Spectral"
+  "dragon.adamantium.mutation.infected_dragon.crimson": "Crimson",
+  "dragon.adamantium.mutation.infected_dragon.ethereal": "Ethereal",
+  "dragon.adamantium.mutation.infected_dragon.abyssal": "Abyssal",
+  "dragon.adamantium.mutation.fire_dragon.scarlet": "Scarlet",
+  "dragon.adamantium.mutation.fire_dragon.whitehot": "White-hot",
+  "dragon.adamantium.mutation.fire_dragon.ashen": "Ashen",
+  "dragon.adamantium.mutation.ice_dragon.polar": "Polar",
+  "dragon.adamantium.mutation.ice_dragon.snow": "Snowy",
+  "dragon.adamantium.mutation.ice_dragon.turquoise": "Turquoise",
+  "dragon.adamantium.mutation.poison_dragon.acid": "Acid",
+  "dragon.adamantium.mutation.poison_dragon.swamp": "Swamp",
+  "dragon.adamantium.mutation.poison_dragon.emerald": "Emerald",
+  "dragon.adamantium.mutation.legendary_dragon.bronze": "Bronze",
+  "dragon.adamantium.mutation.legendary_dragon.platinum": "Platinum",
+  "dragon.adamantium.mutation.legendary_dragon.ruby": "Ruby"
 }

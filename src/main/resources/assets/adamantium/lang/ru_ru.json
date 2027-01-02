@@ -541,7 +541,19 @@
   "item.adamantium.dragon_egg.incubate": "Поместите в инкубатор драконов, чтобы вылупить дракона",
   "item.adamantium.dragon_egg.mutation": "Редкий окрас: %s",
   "gui.adamantium.pedigree.mutation": "Редкий окрас: %s",
-  "dragon.adamantium.mutation.midnight": "Полночный",
-  "dragon.adamantium.mutation.golden": "Золотой",
-  "dragon.adamantium.mutation.spectral": "Призрачный"
+  "dragon.adamantium.mutation.infected_dragon.crimson": "Багровый",
+  "dragon.adamantium.mutation.infected_dragon.ethereal": "Эфирный",
+  "dragon.adamantium.mutation.infected_dragon.abyssal": "Бездонный",
+  "dragon.adamantium.mutation.fire_dragon.scarlet": "Алый",
+  "dragon.adamantium.mutation.fire_dragon.whitehot": "Раскалённый",
+  "dragon.adamantium.mutation.fire_dragon.ashen": "Пепельный",
+  "dragon.adamantium.mutation.ice_dragon.polar": "Полярный",
+  "dragon.adamantium.mutation.ice_dragon.snow": "Снежный",
+  "dragon.adamantium.mutation.ice_dragon.turquoise": "Бирюзовый",
+  "dragon.adamantium.mutation.poison_dragon.acid": "Кислотный",
+  "dragon.adamantium.mutation.poison_dragon.swamp": "Болотный",
+  "dragon.adamantium.mutation.poison_dragon.emerald": "Изумрудный",
+  "dragon.adamantium.mutation.legendary_dragon.bronze": "Бронзовый",
+  "dragon.adamantium.mutation.legendary_dragon.platinum": "Платиновый",
+  "dragon.adamantium.mutation.legendary_dragon.ruby": "Рубиновый"
 }
