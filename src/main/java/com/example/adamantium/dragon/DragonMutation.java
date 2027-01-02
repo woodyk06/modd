@@ -109,14 +109,14 @@ public final class DragonMutation {
     }
 
     /**
-     * Mutation chance for an offspring: 5% with no mutated parents, 15% with one, 25% with two.
+     * Mutation chance for an offspring: 10% with no mutated parents, 20% with one, 30% with two.
      * A mutated parent passes its own rare variant; two different variants pick one at random.
      * If neither parent is mutated, the roll grants a random rare variant of the species instead.
      */
     public static int inherit(Random random, int first, int second) {
         first = clamp(first);
         second = clamp(second);
-        int chance = 5 + (first != NONE ? 10 : 0) + (second != NONE ? 10 : 0);
+        int chance = 10 + (first != NONE ? 10 : 0) + (second != NONE ? 10 : 0);
         if (random.nextInt(100) >= chance) {
             return NONE;
         }
