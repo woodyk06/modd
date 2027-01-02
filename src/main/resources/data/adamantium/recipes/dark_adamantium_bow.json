@@ -1,0 +1,29 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  DDA ",
+    " D  S ",
+    " D  S ",
+    " DB S ",
+    " D  S ",
+    "  DDA "
+  ],
+  "key": {
+    "D": {
+      "item": "adamantium:dark_ingot"
+    },
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "B": {
+      "item": "minecraft:bow"
+    }
+  },
+  "result": {
+    "item": "adamantium:dark_adamantium_bow"
+  },
+  "time": 6000
+}

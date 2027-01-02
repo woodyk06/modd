@@ -3,6 +3,7 @@ package com.example.adamantium.dark;
 import java.util.function.Supplier;
 
 import com.example.adamantium.AdamantiumMod;
+import com.example.adamantium.path.DarkBowItem;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
@@ -21,6 +22,8 @@ public class DarkRegistry {
     private static final DarkTier SWORD_TIER = new DarkTier(5600, 14.5F);
     private static final DarkTier TOOL_TIER = new DarkTier(6500, 14.5F);
 
+    public static final RegistryObject<Item> BOW = item("dark_adamantium_bow",
+            () -> new DarkBowItem(new Item.Properties().durability(1100).tab(AdamantiumMod.TAB)));
     public static final RegistryObject<Item> SWORD = item("dark_adamantium_sword",
             () -> new SwordItem(SWORD_TIER, 13, -2.4F, props()));
     public static final RegistryObject<Item> PICKAXE = item("dark_adamantium_pickaxe",

@@ -1,5 +1,6 @@
 package com.example.adamantium.path;
 
+import com.example.adamantium.dark.DarkRegistry;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -76,6 +77,8 @@ public class ArcherScreen extends Screen {
                 itemRenderer.renderAndDecorateItem(new ItemStack(ArcherPath.BOW.get()), x + 9, y + 9);
                 drawCenteredString(stack, font, "+" + ArcherPath.BONUS + "%", x + 17, y + 40, open ? 0x9AF4FF : 0x9A92A8);
                 drawCenteredString(stack, font, String.valueOf(ArcherPath.KILLS), x + 17, y + 51, 0x77708A);
+            } else if (i == 1) {
+                itemRenderer.renderAndDecorateItem(new ItemStack(DarkRegistry.BOW.get()), x + 9, y + 9);
             } else {
                 drawCenteredString(stack, font, "?", x + 17, y + 13, 0x5A5470);
             }
@@ -100,6 +103,10 @@ public class ArcherScreen extends Screen {
                 lines.add(new TranslationTextComponent("path.adamantium.bow.bonus"));
                 lines.add(new TranslationTextComponent(open ? "path.adamantium.open" : "path.adamantium.locked")
                         .withStyle(open ? TextFormatting.GREEN : TextFormatting.GRAY));
+            } else if (hovered == 1) {
+                lines.add(new ItemStack(DarkRegistry.BOW.get()).getHoverName().copy().withStyle(TextFormatting.LIGHT_PURPLE));
+                lines.add(new TranslationTextComponent("tooltip.adamantium.dark_sword"));
+                lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
             } else {
                 lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
             }

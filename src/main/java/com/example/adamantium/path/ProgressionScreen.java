@@ -1,5 +1,6 @@
 package com.example.adamantium.path;
 
+import com.example.adamantium.dark.DarkRegistry;
 import com.example.adamantium.fire.FirePath;
 import com.example.adamantium.fire.FireRegistry;
 import com.mojang.blaze3d.matrix.MatrixStack;
@@ -197,7 +198,8 @@ public class ProgressionScreen extends Screen {
             node(stack, 0, i, i * STEP, SWORD_Y, state, PathScreen.icon(i), false, mouseX, mouseY);
         }
         node(stack, 1, 0, 0, BOW_Y, bowOpen ? 2 : 1, ArcherPath.BOW.get(), false, mouseX, mouseY);
-        for (int i = 1; i < 5; i++) node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, mouseX, mouseY);
+        node(stack, 1, 1, STEP, BOW_Y, 0, DarkRegistry.BOW.get(), false, mouseX, mouseY);
+        for (int i = 2; i < 5; i++) node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, mouseX, mouseY);
         for (int i = 0; i < 5; i++) {
             int state = i < fireOpen ? 2 : i == fireOpen ? 1 : 0;
             node(stack, 2, i, i * STEP, FIRE_Y, state, fireIcon(i), false, mouseX, mouseY);
@@ -226,6 +228,10 @@ public class ProgressionScreen extends Screen {
                     lines.add(new TranslationTextComponent("path.adamantium.bow.bonus"));
                     lines.add(new TranslationTextComponent(bowOpen ? "path.adamantium.open" : "path.adamantium.locked")
                             .withStyle(bowOpen ? TextFormatting.GREEN : TextFormatting.GRAY));
+                } else if (hoverNode == 1) {
+                    lines.add(new ItemStack(DarkRegistry.BOW.get()).getHoverName().copy().withStyle(TextFormatting.LIGHT_PURPLE));
+                    lines.add(new TranslationTextComponent("tooltip.adamantium.dark_sword"));
+                    lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
                 } else {
                     lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
                 }
