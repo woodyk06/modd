@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.button.Button;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.text.ITextComponent;
 import net.minecraft.util.text.TextFormatting;
@@ -30,6 +31,10 @@ public class ArcherScreen extends Screen {
         return (height - HEIGHT) / 2;
     }
 
+    private static Item bowIcon(int node) {
+        return node == 1 ? DarkRegistry.BOW.get() : ArcherPath.BOW.get();
+    }
+
     @Override
     protected void init() {
         addButton(new Button(left() + 93, top() + 152, 70, 20, new TranslationTextComponent("gui.back"), b -> onClose()));
@@ -51,7 +56,7 @@ public class ArcherScreen extends Screen {
         minecraft.getTextureManager().bind(PathScreen.TEXTURE);
         blit(stack, left(), top(), 0, 0, WIDTH, HEIGHT);
         int kills = ClientPath.bowKills;
-        boolean open = ArcherPath.unlocked(kills);
+        int stage = ArcherPath.stage(kills);
         long time = System.currentTimeMillis();
         for (int i = 0; i < 24; i++) {
             int x = left() + 10 + (i * 53) % (WIDTH - 20);
@@ -66,19 +71,20 @@ public class ArcherScreen extends Screen {
             int x = left() + 18 + i * 47;
             int y = top() + 53;
             if (i < 4) fill(stack, x + 34, y + 15, x + 47, y + 19, 0xFF201A28);
-            int state = i > 0 ? 0 : open ? 2 : 1;
+            int state = 0;
+            if (i < ArcherPath.KILLS.length) {
+                state = i < stage ? 2 : i == stage ? 1 : 0;
+            }
             if (state == 1) {
                 int glow = 40 + (int) (30 * Math.sin(time / 250.0));
                 fill(stack, x - 2, y - 2, x + 36, y + 36, glow << 24 | 0x50E0FF);
             }
             minecraft.getTextureManager().bind(PathScreen.TEXTURE);
             blit(stack, x, y, state * 34, 184, 34, 34);
-            if (i == 0) {
-                itemRenderer.renderAndDecorateItem(new ItemStack(ArcherPath.BOW.get()), x + 9, y + 9);
-                drawCenteredString(stack, font, "+" + ArcherPath.BONUS + "%", x + 17, y + 40, open ? 0x9AF4FF : 0x9A92A8);
-                drawCenteredString(stack, font, String.valueOf(ArcherPath.KILLS), x + 17, y + 51, 0x77708A);
-            } else if (i == 1) {
-                itemRenderer.renderAndDecorateItem(new ItemStack(DarkRegistry.BOW.get()), x + 9, y + 9);
+            if (i < ArcherPath.KILLS.length) {
+                itemRenderer.renderAndDecorateItem(new ItemStack(bowIcon(i)), x + 9, y + 9);
+                drawCenteredString(stack, font, "+" + ArcherPath.BONUS[i] + "%", x + 17, y + 40, i < stage ? 0x9AF4FF : 0x9A92A8);
+                drawCenteredString(stack, font, String.valueOf(ArcherPath.KILLS[i]), x + 17, y + 51, 0x77708A);
             } else {
                 drawCenteredString(stack, font, "?", x + 17, y + 13, 0x5A5470);
             }
@@ -87,26 +93,24 @@ public class ArcherScreen extends Screen {
 
         int barLeft = left() + 28;
         int barTop = top() + 128;
-        float part = Math.min(1.0F, kills / (float) ArcherPath.KILLS);
+        int target = stage >= ArcherPath.KILLS.length ? ArcherPath.KILLS[ArcherPath.KILLS.length - 1] : ArcherPath.KILLS[stage];
+        float part = Math.min(1.0F, kills / (float) target);
         fill(stack, barLeft, barTop, barLeft + 200, barTop + 12, 0xFF15101C);
         fill(stack, barLeft + 1, barTop + 1, barLeft + 1 + (int) (198 * part), barTop + 11, 0xFF1E9AB8);
         fill(stack, barLeft + 1, barTop + 1, barLeft + 1 + (int) (198 * part), barTop + 4, 0xFF6AE8FF);
-        drawCenteredString(stack, font, open ? new TranslationTextComponent("path.adamantium.bow.done")
-                : new TranslationTextComponent("path.adamantium.next", kills, ArcherPath.KILLS), width / 2, barTop + 2, 0xFFFFFF);
+        drawCenteredString(stack, font, stage >= ArcherPath.KILLS.length ? new TranslationTextComponent("path.adamantium.done")
+                : new TranslationTextComponent("path.adamantium.next", kills, target), width / 2, barTop + 2, 0xFFFFFF);
 
         super.render(stack, mouseX, mouseY, partialTicks);
         if (hovered >= 0) {
             List<ITextComponent> lines = new ArrayList<>();
-            if (hovered == 0) {
-                lines.add(new TranslationTextComponent("path.adamantium.stage", 1).withStyle(TextFormatting.AQUA));
-                lines.add(new TranslationTextComponent("path.adamantium.bow.need", ArcherPath.KILLS));
-                lines.add(new TranslationTextComponent("path.adamantium.bow.bonus"));
+            if (hovered < ArcherPath.KILLS.length) {
+                boolean open = hovered < stage;
+                lines.add(new TranslationTextComponent("path.adamantium.stage", hovered + 1).withStyle(TextFormatting.AQUA));
+                lines.add(new TranslationTextComponent("path.adamantium.bow.need", ArcherPath.KILLS[hovered]));
+                lines.add(new TranslationTextComponent("path.adamantium.bow.bonus", ArcherPath.BONUS[hovered]));
                 lines.add(new TranslationTextComponent(open ? "path.adamantium.open" : "path.adamantium.locked")
                         .withStyle(open ? TextFormatting.GREEN : TextFormatting.GRAY));
-            } else if (hovered == 1) {
-                lines.add(new ItemStack(DarkRegistry.BOW.get()).getHoverName().copy().withStyle(TextFormatting.LIGHT_PURPLE));
-                lines.add(new TranslationTextComponent("tooltip.adamantium.dark_sword"));
-                lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
             } else {
                 lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
             }

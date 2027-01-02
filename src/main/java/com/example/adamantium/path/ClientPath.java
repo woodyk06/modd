@@ -24,7 +24,7 @@ public class ClientPath {
         bowKills = newKills;
         if (unlocked) {
             Minecraft minecraft = Minecraft.getInstance();
-            minecraft.getToasts().addToast(new ArcherToast());
+            minecraft.getToasts().addToast(new ArcherToast(ArcherPath.stage(newKills)));
             minecraft.getSoundManager().play(SimpleSound.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0F, 1.0F));
         }
     }

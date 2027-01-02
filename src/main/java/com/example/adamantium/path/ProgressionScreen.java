@@ -168,7 +168,7 @@ public class ProgressionScreen extends Screen {
         int fireKills = ClientPath.fireKills;
         int swordOpen = SwordPath.stage(swordKills);
         int fireOpen = FirePath.stage(fireKills);
-        boolean bowOpen = ArcherPath.unlocked(bowKills);
+        int bowStage = ArcherPath.stage(bowKills);
 
         // edges
         for (int i = 0; i < 4; i++) {
@@ -176,7 +176,12 @@ public class ProgressionScreen extends Screen {
             edge(stack, SWORD_Y, i, part);
             float fpart = (fireKills - FirePath.KILLS[i]) / (float) (FirePath.KILLS[i + 1] - FirePath.KILLS[i]);
             edge(stack, FIRE_Y, i, fpart);
-            edge(stack, BOW_Y, i, i == 0 ? bowKills / (float) ArcherPath.KILLS : 0.0F);
+            float bpart = 0.0F;
+            if (i < ArcherPath.KILLS.length) {
+                int from = i == 0 ? 0 : ArcherPath.KILLS[i - 1];
+                bpart = (bowKills - from) / (float) (ArcherPath.KILLS[i] - from);
+            }
+            edge(stack, BOW_Y, i, bpart);
         }
 
         // branch labels, always in whole screen pixels
@@ -197,9 +202,15 @@ public class ProgressionScreen extends Screen {
             int state = i < swordOpen ? 2 : i == swordOpen ? 1 : 0;
             node(stack, 0, i, i * STEP, SWORD_Y, state, PathScreen.icon(i), false, mouseX, mouseY);
         }
-        node(stack, 1, 0, 0, BOW_Y, bowOpen ? 2 : 1, ArcherPath.BOW.get(), false, mouseX, mouseY);
-        node(stack, 1, 1, STEP, BOW_Y, 0, DarkRegistry.BOW.get(), false, mouseX, mouseY);
-        for (int i = 2; i < 5; i++) node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, mouseX, mouseY);
+        for (int i = 0; i < 5; i++) {
+            if (i < ArcherPath.KILLS.length) {
+                int state = i < bowStage ? 2 : i == bowStage ? 1 : 0;
+                Item icon = i == 0 ? ArcherPath.BOW.get() : DarkRegistry.BOW.get();
+                node(stack, 1, i, i * STEP, BOW_Y, state, icon, false, mouseX, mouseY);
+            } else {
+                node(stack, 1, i, i * STEP, BOW_Y, 0, ArcherPath.BOW.get(), true, mouseX, mouseY);
+            }
+        }
         for (int i = 0; i < 5; i++) {
             int state = i < fireOpen ? 2 : i == fireOpen ? 1 : 0;
             node(stack, 2, i, i * STEP, FIRE_Y, state, fireIcon(i), false, mouseX, mouseY);
@@ -222,16 +233,13 @@ public class ProgressionScreen extends Screen {
                 lines.add(new TranslationTextComponent(hoverNode < swordOpen ? "path.adamantium.open" : "path.adamantium.locked")
                         .withStyle(hoverNode < swordOpen ? TextFormatting.GREEN : TextFormatting.GRAY));
             } else if (hoverBranch == 1) {
-                if (hoverNode == 0) {
-                    lines.add(new TranslationTextComponent("path.adamantium.stage", 1).withStyle(TextFormatting.AQUA));
-                    lines.add(new TranslationTextComponent("path.adamantium.bow.need", ArcherPath.KILLS));
-                    lines.add(new TranslationTextComponent("path.adamantium.bow.bonus"));
-                    lines.add(new TranslationTextComponent(bowOpen ? "path.adamantium.open" : "path.adamantium.locked")
-                            .withStyle(bowOpen ? TextFormatting.GREEN : TextFormatting.GRAY));
-                } else if (hoverNode == 1) {
-                    lines.add(new ItemStack(DarkRegistry.BOW.get()).getHoverName().copy().withStyle(TextFormatting.LIGHT_PURPLE));
-                    lines.add(new TranslationTextComponent("tooltip.adamantium.dark_sword"));
-                    lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
+                if (hoverNode < ArcherPath.KILLS.length) {
+                    boolean open = hoverNode < bowStage;
+                    lines.add(new TranslationTextComponent("path.adamantium.stage", hoverNode + 1).withStyle(TextFormatting.AQUA));
+                    lines.add(new TranslationTextComponent("path.adamantium.bow.need", ArcherPath.KILLS[hoverNode]));
+                    lines.add(new TranslationTextComponent("path.adamantium.bow.bonus", ArcherPath.BONUS[hoverNode]));
+                    lines.add(new TranslationTextComponent(open ? "path.adamantium.open" : "path.adamantium.locked")
+                            .withStyle(open ? TextFormatting.GREEN : TextFormatting.GRAY));
                 } else {
                     lines.add(new TranslationTextComponent("path.adamantium.bow.soon").withStyle(TextFormatting.GRAY));
                 }
