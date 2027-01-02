@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " A ",
+    "A A",
+    " B "
+  ],
+  "key": {
+    "A": {
+      "item": "adamantium:adamantium_ingot"
+    },
+    "B": {
+      "item": "adamantium:dark_adamantium_shard"
+    }
+  },
+  "result": {
+    "item": "adamantium:dragon_horn"
+  }
+}

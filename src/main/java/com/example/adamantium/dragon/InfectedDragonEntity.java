@@ -632,6 +632,7 @@ public class InfectedDragonEntity extends TameableEntity {
                 if (!isTame()) {
                     consume(player, stack);
                     tame(player);
+                    DragonPedigree.onTamed(this);
                     setPersistenceRequired();
                     spawnTamingParticles(true);
                     level.broadcastEntityEvent(this, (byte) 7);
@@ -781,6 +782,9 @@ public class InfectedDragonEntity extends TameableEntity {
             double z = (this.getZ() + partner.getZ()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
             offspring.moveTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
             world.addFreshEntity(offspring);
+            if (offspring instanceof InfectedDragonEntity) {
+                DragonPedigree.onBorn((InfectedDragonEntity) offspring, this, partner);
+            }
         }
     }
 
@@ -934,6 +938,10 @@ public class InfectedDragonEntity extends TameableEntity {
         if (!level.isClientSide) {
             updateAge();
             updateBreeding();
+            // Keep the stored snapshot fresh so a dragon summoned from an unloaded chunk keeps its growth and gear.
+            if (isTame() && tickCount % 1200 == 0 && isAlive()) {
+                DragonPedigree.onTamed(this);
+            }
             // Natural regeneration: every 2 seconds heal 1% of max health (full heal in ~3:20).
             if (tickCount % 40 == 0 && isAlive() && getHealth() < getMaxHealth()) {
                 heal(Math.max(1.0F, getMaxHealth() * 0.01F));

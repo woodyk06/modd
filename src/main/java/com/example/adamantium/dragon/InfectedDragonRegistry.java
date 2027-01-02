@@ -36,6 +36,10 @@ public final class InfectedDragonRegistry {
             () -> new ForgeSpawnEggItem(() -> DRAGON.get(), 0x1B1026, 0x8C4BD6,
                     new Item.Properties().tab(AdamantiumMod.TAB)));
 
+    /** Craftable horn: right-click opens the tamed-dragon list and the pedigree tree. */
+    public static final RegistryObject<Item> DRAGON_HORN = AdamantiumMod.ITEMS.register("dragon_horn",
+            () -> new DragonHornItem(new Item.Properties().stacksTo(1).tab(AdamantiumMod.TAB)));
+
     /** Dragon armor pieces indexed by [tier index][slot index]: adamantium, reinforced and ancient. */
     @SuppressWarnings("unchecked")
     public static final RegistryObject<Item>[][] DRAGON_ARMOR = new RegistryObject[3][3];

@@ -5,10 +5,14 @@ import com.example.adamantium.artifact.ArtifactClient;
 import com.example.adamantium.artifact.ArtifactData;
 import com.example.adamantium.artifact.ArtifactEvents;
 import com.example.adamantium.bestiary.BestiaryClient;
+import com.example.adamantium.dragon.DragonHornClient;
 import com.example.adamantium.dragon.DragonInventoryContainer;
+import com.example.adamantium.dragon.DragonPedigree;
 import com.example.adamantium.dragon.InfectedDragonEntity;
 import com.example.adamantium.lore.LoreClient;
+import java.util.UUID;
 import java.util.function.Supplier;
+import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -340,6 +344,126 @@ public class PathNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new BestiarySync(mask, found));
     }
 
+    /** Server to one client: the tamed dragon list and the full pedigree. */
+    public static class DragonDataSync {
+        private final CompoundNBT data;
+
+        public DragonDataSync(CompoundNBT data) {
+            this.data = data == null ? new CompoundNBT() : data;
+        }
+
+        static void encode(DragonDataSync message, PacketBuffer buffer) {
+            buffer.writeNbt(message.data);
+        }
+
+        static DragonDataSync decode(PacketBuffer buffer) {
+            CompoundNBT tag = buffer.readNbt();
+            return new DragonDataSync(tag);
+        }
+
+        static void handle(DragonDataSync message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT,
+                    () -> () -> DragonHornClient.accept(message.data)));
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void sendDragonData(ServerPlayerEntity player, CompoundNBT data) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new DragonDataSync(data));
+    }
+
+    /** Client to server: open horn / refresh request for the dragon list and pedigree. */
+    public static class RequestDragonData {
+        static void encode(RequestDragonData message, PacketBuffer buffer) { }
+
+        static RequestDragonData decode(PacketBuffer buffer) {
+            return new RequestDragonData();
+        }
+
+        static void handle(RequestDragonData message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player != null) {
+                    DragonPedigree.sync(player);
+                }
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void requestDragonData() {
+        CHANNEL.sendToServer(new RequestDragonData());
+    }
+
+    /** Client to server: rename one of the player's tamed dragons. */
+    public static class RenameDragon {
+        private final UUID uuid;
+        private final String name;
+
+        public RenameDragon(UUID uuid, String name) {
+            this.uuid = uuid;
+            this.name = name == null ? "" : name;
+        }
+
+        static void encode(RenameDragon message, PacketBuffer buffer) {
+            buffer.writeUUID(message.uuid);
+            buffer.writeUtf(message.name, 64);
+        }
+
+        static RenameDragon decode(PacketBuffer buffer) {
+            return new RenameDragon(buffer.readUUID(), buffer.readUtf(64));
+        }
+
+        static void handle(RenameDragon message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player != null) {
+                    DragonPedigree.rename(player, message.uuid, message.name);
+                }
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void renameDragon(UUID uuid, String name) {
+        if (uuid != null) {
+            CHANNEL.sendToServer(new RenameDragon(uuid, name));
+        }
+    }
+
+    /** Client to server: summon one of the player's tamed dragons. */
+    public static class SummonDragon {
+        private final UUID uuid;
+
+        public SummonDragon(UUID uuid) {
+            this.uuid = uuid;
+        }
+
+        static void encode(SummonDragon message, PacketBuffer buffer) {
+            buffer.writeUUID(message.uuid);
+        }
+
+        static SummonDragon decode(PacketBuffer buffer) {
+            return new SummonDragon(buffer.readUUID());
+        }
+
+        static void handle(SummonDragon message, Supplier<NetworkEvent.Context> context) {
+            context.get().enqueueWork(() -> {
+                ServerPlayerEntity player = context.get().getSender();
+                if (player != null) {
+                    DragonPedigree.summon(player, message.uuid);
+                }
+            });
+            context.get().setPacketHandled(true);
+        }
+    }
+
+    public static void summonDragon(UUID uuid) {
+        if (uuid != null) {
+            CHANNEL.sendToServer(new SummonDragon(uuid));
+        }
+    }
+
     /** Client to server: dragon rider control bits (up/down/dismount) plus WASD input. */
     public static class DragonControl {
         private final int dragonId;
@@ -450,6 +574,10 @@ public class PathNetwork {
     }
 
     public static void register() {
+        CHANNEL.registerMessage(15, SummonDragon.class, SummonDragon::encode, SummonDragon::decode, SummonDragon::handle);
+        CHANNEL.registerMessage(14, RenameDragon.class, RenameDragon::encode, RenameDragon::decode, RenameDragon::handle);
+        CHANNEL.registerMessage(13, RequestDragonData.class, RequestDragonData::encode, RequestDragonData::decode, RequestDragonData::handle);
+        CHANNEL.registerMessage(12, DragonDataSync.class, DragonDataSync::encode, DragonDataSync::decode, DragonDataSync::handle);
         CHANNEL.registerMessage(11, OpenDragonInventory.class, OpenDragonInventory::encode, OpenDragonInventory::decode, OpenDragonInventory::handle);
         CHANNEL.registerMessage(10, DragonControl.class, DragonControl::encode, DragonControl::decode, DragonControl::handle);
         CHANNEL.registerMessage(9, BestiarySync.class, BestiarySync::encode, BestiarySync::decode, BestiarySync::handle);
