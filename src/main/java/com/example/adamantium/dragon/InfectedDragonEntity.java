@@ -117,6 +117,12 @@ public class InfectedDragonEntity extends TameableEntity {
             EntityDataManager.defineId(InfectedDragonEntity.class, DataSerializers.BOOLEAN);
     /** Ice and Fire warmup before the breath actually starts (isActuallyBreathingFire: fireTicks > 20). */
     private static final int BREATH_WARMUP_TICKS = 20;
+    /** Breeding unlocks at the second growth stage (age 25+ days, internal stage 1). */
+    public static final int BREED_MIN_STAGE = 1;
+    /** Seven in-game days of breeding cooldown on both parents after a successful breeding. */
+    public static final int BREED_COOLDOWN_TICKS = 7 * TICKS_PER_DAY;
+    /** Vanilla love window (600 ticks = 30 seconds) to find and reach a partner after being fed meat. */
+    public static final int BREED_LOVE_TICKS = 600;
 
     private static final Ingredient TEMPTATION_ITEMS = Ingredient.of(
             Items.BEEF, Items.COOKED_BEEF, Items.PORKCHOP, Items.COOKED_PORKCHOP,
@@ -136,6 +142,10 @@ public class InfectedDragonEntity extends TameableEntity {
     /** Server-side breath timers ported from Ice and Fire (fireTicks / fireStopTicks). */
     private int breathTicks;
     private int fireStopTicks;
+    /** Ticks left before this dragon may breed again (7 in-game days after breeding). */
+    private int breedCooldown;
+    /** Courtship timer: above zero after being fed meat until a partner is found or it expires. */
+    private int loveTicks;
     /** Client-side jaw-open progress, mirrors the synced breathing state for the model. */
     public float breathProgress;
     public float prevBreathProgress;
@@ -624,7 +634,21 @@ public class InfectedDragonEntity extends TameableEntity {
                     level.broadcastEntityEvent(this, (byte) 7);
                     playSound(getRoarSound(), 0.4F, 0.95F + random.nextFloat() * 0.1F);
                 } else if (isOwnedBy(player)) {
-                    if (getHealth() < getMaxHealth()) {
+                    if (isBreedingTired()) {
+                        // Feeding meat during the 7-day cooldown is an attempted breeding: tell the owner why it fails.
+                        player.displayClientMessage(
+                                new TranslationTextComponent("message.adamantium.dragons_tired"), false);
+                    } else if (stage >= BREED_MIN_STAGE && !player.isShiftKeyDown()) {
+                        // A grown dragon fed meat enters the vanilla-like love window; feed a second one to pair them.
+                        if (loveTicks <= 0) {
+                            consume(player, stack);
+                            if (getHealth() < getMaxHealth()) {
+                                heal(5.0F);
+                            }
+                            startBreedingLove();
+                            playSound(SoundEvents.GENERIC_EAT, 0.8F, 1.35F + random.nextFloat() * 0.1F);
+                        }
+                    } else if (getHealth() < getMaxHealth()) {
                         consume(player, stack);
                         heal(5.0F);
                         spawnTamingParticles(true);
@@ -651,15 +675,216 @@ public class InfectedDragonEntity extends TameableEntity {
         }
     }
 
+    /** True while the 7-day breeding cooldown is still running. */
+    public boolean isBreedingTired() {
+        return breedCooldown > 0;
+    }
+
+    public int getBreedCooldownTicks() {
+        return breedCooldown;
+    }
+
+    /** A tamed dragon at the second stage or older with no active cooldown. */
+    public boolean isReadyToBreed() {
+        return isTame() && stage >= BREED_MIN_STAGE && breedCooldown <= 0;
+    }
+
+    /** Starts the 30-second courtship window after the owner feeds a grown dragon meat. */
+    public void startBreedingLove() {
+        this.loveTicks = BREED_LOVE_TICKS;
+        setOrderedToSit(false);
+        setInSittingPose(false);
+        if (!level.isClientSide) {
+            spawnLoveHearts(8);
+        }
+    }
+
+    private void spawnLoveHearts(int count) {
+        if (level instanceof ServerWorld) {
+            ServerWorld world = (ServerWorld) level;
+            world.sendParticles(ParticleTypes.HEART, getX(), getY() + getBbHeight() * 0.75D, getZ(), count,
+                    getBbWidth() * 0.5D, getBbHeight() * 0.25D, getBbWidth() * 0.5D, 0.02D);
+        }
+    }
+
+    /** Server-side breeding: cooldown ticks down, hearts pulse, and two fed dragons seek each other. */
+    private void updateBreeding() {
+        if (breedCooldown > 0) {
+            breedCooldown--;
+        }
+        if (loveTicks <= 0) {
+            return;
+        }
+        loveTicks--;
+        if (loveTicks % 20 == 0) {
+            spawnLoveHearts(2);
+        }
+        if (loveTicks <= 0) {
+            return;
+        }
+        InfectedDragonEntity partner = findBreedingPartner();
+        if (partner == null) {
+            return;
+        }
+        getLookControl().setLookAt(partner, 30.0F, 30.0F);
+        if (distanceToSqr(partner) > 25.0D) {
+            if (tickCount % 10 == 0) {
+                getNavigation().moveTo(partner, 1.0D);
+            }
+        } else if (getId() < partner.getId()) {
+            // The lower entity id initiates, so both dragons never spawn a baby for the same pairing.
+            breedWith(partner);
+        }
+    }
+
+    @Nullable
+    private InfectedDragonEntity findBreedingPartner() {
+        if (getOwnerUUID() == null) {
+            return null;
+        }
+        InfectedDragonEntity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (InfectedDragonEntity candidate : level.getEntitiesOfClass(InfectedDragonEntity.class,
+                getBoundingBox().inflate(16.0D), other -> other != this
+                        && other.isAlive() && other.isTame()
+                        && other.getOwnerUUID() != null && getOwnerUUID().equals(other.getOwnerUUID())
+                        && other.stage >= BREED_MIN_STAGE && other.breedCooldown <= 0 && other.loveTicks > 0)) {
+            double distance = distanceToSqr(candidate);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = candidate;
+            }
+        }
+        return best;
+    }
+
+    /** Produces one tamed hatchling, puts both parents on a 7-day cooldown and resets their love. */
+    private void breedWith(InfectedDragonEntity partner) {
+        if (!(level instanceof ServerWorld)) {
+            return;
+        }
+        ServerWorld world = (ServerWorld) level;
+        AgeableEntity offspring = getBreedOffspring(world, partner);
+        this.loveTicks = 0;
+        partner.loveTicks = 0;
+        this.breedCooldown = BREED_COOLDOWN_TICKS;
+        partner.breedCooldown = BREED_COOLDOWN_TICKS;
+        spawnLoveHearts(10);
+        partner.spawnLoveHearts(10);
+        playSound(getRoarSound(), 0.6F, 1.2F);
+        if (offspring != null) {
+            double x = (this.getX() + partner.getX()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
+            double y = Math.max(this.getY(), partner.getY());
+            double z = (this.getZ() + partner.getZ()) * 0.5D + (random.nextDouble() - 0.5D) * 1.5D;
+            offspring.moveTo(x, y, z, random.nextFloat() * 360.0F, 0.0F);
+            world.addFreshEntity(offspring);
+        }
+    }
+
+    /** All non-legendary dragon species, used for the 20% "some other kind" roll. */
+    private static EntityType<? extends InfectedDragonEntity>[] commonDragonTypes() {
+        @SuppressWarnings("unchecked")
+        EntityType<? extends InfectedDragonEntity>[] types = new EntityType[] {
+                InfectedDragonRegistry.DRAGON.get(),
+                FireDragonRegistry.DRAGON.get(),
+                IceDragonRegistry.DRAGON.get(),
+                PoisonDragonRegistry.DRAGON.get()
+        };
+        return types;
+    }
+
+    private static EntityType<? extends InfectedDragonEntity> speciesOf(InfectedDragonEntity dragon) {
+        if (dragon instanceof LegendaryDragonEntity) {
+            return LegendaryDragonRegistry.DRAGON.get();
+        }
+        if (dragon instanceof PoisonDragonEntity) {
+            return PoisonDragonRegistry.DRAGON.get();
+        }
+        if (dragon instanceof IceDragonEntity) {
+            return IceDragonRegistry.DRAGON.get();
+        }
+        if (dragon instanceof FireDragonEntity) {
+            return FireDragonRegistry.DRAGON.get();
+        }
+        return InfectedDragonRegistry.DRAGON.get();
+    }
+
+    /**
+     * Breeding table. Same species: 70% parent species, 20% another common species, 10% legendary.
+     * Different species: 35% each parent species, 20% another common species, 10% legendary.
+     */
+    private EntityType<? extends InfectedDragonEntity> chooseOffspringType(InfectedDragonEntity partner) {
+        EntityType<? extends InfectedDragonEntity> first = speciesOf(this);
+        EntityType<? extends InfectedDragonEntity> second = speciesOf(partner);
+        EntityType<? extends InfectedDragonEntity> legendary = LegendaryDragonRegistry.DRAGON.get();
+        float roll = random.nextFloat();
+        if (first == second) {
+            if (roll < 0.70F) {
+                return first;
+            }
+            if (roll < 0.90F) {
+                return randomOtherSpecies(first, null);
+            }
+            return legendary;
+        }
+        if (roll < 0.35F) {
+            return first;
+        }
+        if (roll < 0.70F) {
+            return second;
+        }
+        if (roll < 0.90F) {
+            return randomOtherSpecies(first, second);
+        }
+        return legendary;
+    }
+
+    private EntityType<? extends InfectedDragonEntity> randomOtherSpecies(
+            EntityType<? extends InfectedDragonEntity> excludedA,
+            @Nullable EntityType<? extends InfectedDragonEntity> excludedB) {
+        EntityType<? extends InfectedDragonEntity>[] all = commonDragonTypes();
+        int count = 0;
+        for (EntityType<? extends InfectedDragonEntity> type : all) {
+            if (type != excludedA && type != excludedB) {
+                count++;
+            }
+        }
+        if (count == 0) {
+            return all[0];
+        }
+        int pick = random.nextInt(count);
+        for (EntityType<? extends InfectedDragonEntity> type : all) {
+            if (type != excludedA && type != excludedB) {
+                if (pick == 0) {
+                    return type;
+                }
+                pick--;
+            }
+        }
+        return all[0];
+    }
+
     @Override
     public boolean canBreed() {
-        return false;
+        return isReadyToBreed();
     }
 
     @Nullable
     @Override
     public AgeableEntity getBreedOffspring(ServerWorld world, AgeableEntity other) {
-        return null;
+        if (!(other instanceof InfectedDragonEntity)) {
+            return null;
+        }
+        EntityType<? extends InfectedDragonEntity> type = chooseOffspringType((InfectedDragonEntity) other);
+        InfectedDragonEntity baby = type.create(world);
+        if (baby == null) {
+            return null;
+        }
+        baby.setTame(true);
+        baby.setOwnerUUID(getOwnerUUID());
+        baby.setAgeInTicks(0);
+        baby.setPersistenceRequired();
+        return baby;
     }
 
     @Override
@@ -704,6 +929,7 @@ public class InfectedDragonEntity extends TameableEntity {
         super.aiStep();
         if (!level.isClientSide) {
             updateAge();
+            updateBreeding();
             // Natural regeneration: every 2 seconds heal 1% of max health (full heal in ~3:20).
             if (tickCount % 40 == 0 && isAlive() && getHealth() < getMaxHealth()) {
                 heal(Math.max(1.0F, getMaxHealth() * 0.01F));
@@ -1138,6 +1364,7 @@ public class InfectedDragonEntity extends TameableEntity {
         nbt.putBoolean("Flying", isFlying());
         nbt.putBoolean("Hovering", isHovering());
         nbt.putInt("SpacebarTicks", spacebarTicks);
+        nbt.putInt("BreedCooldown", breedCooldown);
         nbt.putInt("DragonArmor", entityData.get(DATA_ARMOR));
     }
 
@@ -1186,6 +1413,8 @@ public class InfectedDragonEntity extends TameableEntity {
         setFlying(nbt.getBoolean("Flying"));
         setHovering(nbt.getBoolean("Hovering"));
         spacebarTicks = nbt.getInt("SpacebarTicks");
+        breedCooldown = Math.max(0, nbt.getInt("BreedCooldown"));
+        loveTicks = 0;
     }
 
     @Override

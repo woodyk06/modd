@@ -495,5 +495,6 @@
   "subtitles.entity.poison_dragon.growl": "Poison Dragon growls",
   "subtitles.entity.poison_dragon.roar": "Poison Dragon roars",
   "subtitles.entity.poison_dragon.breath": "Poison Dragon breathes venom",
-  "death.attack.adamantiumPoisonFire": "%1$s was poisoned to death"
+  "death.attack.adamantiumPoisonFire": "%1$s was poisoned to death",
+  "message.adamantium.dragons_tired": "The dragons are tired"
 }
