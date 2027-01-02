@@ -554,7 +554,10 @@ public class InfectedDragonEntity extends TameableEntity {
         float xzMod = 0.15F * renderSize + extraAgeScale;
         double angle = Math.toRadians(yRot + 90.0F);
         double x = getX() + xzMod * Math.cos(angle);
-        double y = getY() + (0.7F + sitProg + flyProg) * renderSize * 0.3F + extraAgeScale;
+        // Extra seat lift in flight, scaled for large dragons: the animated neck/back otherwise covers the camera.
+        double sizeLiftFactor = MathHelper.clamp((renderScale - 1.0F) / 2.0F, 0.0F, 1.0F);
+        double flightLift = flyProg * 2.0F * sizeLiftFactor;
+        double y = getY() + (0.7F + sitProg + flyProg) * renderSize * 0.3F + extraAgeScale + flightLift;
         double z = getZ() + xzMod * Math.sin(angle);
         return new Vector3d(x, y, z);
     }
@@ -781,7 +784,7 @@ public class InfectedDragonEntity extends TameableEntity {
         }
     }
 
-    /** All non-legendary dragon species, used for the 20% "some other kind" roll. */
+    /** All non-legendary dragon species, used for the 25% "some other kind" roll. */
     private static EntityType<? extends InfectedDragonEntity>[] commonDragonTypes() {
         @SuppressWarnings("unchecked")
         EntityType<? extends InfectedDragonEntity>[] types = new EntityType[] {
@@ -810,8 +813,9 @@ public class InfectedDragonEntity extends TameableEntity {
     }
 
     /**
-     * Breeding table. Same species: 70% parent species, 20% another common species, 10% legendary.
-     * Different species: 35% each parent species, 20% another common species, 10% legendary.
+     * Breeding table. Same species: 70% parent species, 25% another common species, 5% legendary.
+     * Different species: 35% each parent species, 25% another common species, 5% legendary.
+     * "Another species" is split evenly among the remaining non-legendary dragon species.
      */
     private EntityType<? extends InfectedDragonEntity> chooseOffspringType(InfectedDragonEntity partner) {
         EntityType<? extends InfectedDragonEntity> first = speciesOf(this);
@@ -822,7 +826,7 @@ public class InfectedDragonEntity extends TameableEntity {
             if (roll < 0.70F) {
                 return first;
             }
-            if (roll < 0.90F) {
+            if (roll < 0.95F) {
                 return randomOtherSpecies(first, null);
             }
             return legendary;
@@ -833,7 +837,7 @@ public class InfectedDragonEntity extends TameableEntity {
         if (roll < 0.70F) {
             return second;
         }
-        if (roll < 0.90F) {
+        if (roll < 0.95F) {
             return randomOtherSpecies(first, second);
         }
         return legendary;
