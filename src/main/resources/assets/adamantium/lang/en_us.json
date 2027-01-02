@@ -485,5 +485,15 @@
   "subtitles.entity.legendary_dragon.death": "Legendary Dragon whimpers",
   "subtitles.entity.legendary_dragon.growl": "Legendary Dragon growls",
   "subtitles.entity.legendary_dragon.roar": "Legendary Dragon roars",
-  "subtitles.entity.legendary_dragon.breath": "Legendary Dragon breathes golden fire"
+  "subtitles.entity.legendary_dragon.breath": "Legendary Dragon breathes golden fire",
+  "entity.adamantium.poison_dragon": "Poison Dragon",
+  "entity.adamantium.poison_dragon_elder": "Ancient Poison Dragon",
+  "item.adamantium.poison_dragon_spawn_egg": "Poison Dragon Spawn Egg",
+  "subtitles.entity.poison_dragon.ambient": "Poison Dragon chirps",
+  "subtitles.entity.poison_dragon.hurt": "Poison Dragon yelps",
+  "subtitles.entity.poison_dragon.death": "Poison Dragon whimpers",
+  "subtitles.entity.poison_dragon.growl": "Poison Dragon growls",
+  "subtitles.entity.poison_dragon.roar": "Poison Dragon roars",
+  "subtitles.entity.poison_dragon.breath": "Poison Dragon breathes venom",
+  "death.attack.adamantiumPoisonFire": "%1$s was poisoned to death"
 }

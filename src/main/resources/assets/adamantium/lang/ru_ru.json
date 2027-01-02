@@ -485,5 +485,15 @@
   "subtitles.entity.legendary_dragon.death": "Легендарный дракон хнычет",
   "subtitles.entity.legendary_dragon.growl": "Легендарный дракон рычит",
   "subtitles.entity.legendary_dragon.roar": "Легендарный дракон ревёт",
-  "subtitles.entity.legendary_dragon.breath": "Легендарный дракон дышит золотым пламенем"
+  "subtitles.entity.legendary_dragon.breath": "Легендарный дракон дышит золотым пламенем",
+  "entity.adamantium.poison_dragon": "Ядовитый дракон",
+  "entity.adamantium.poison_dragon_elder": "Древний ядовитый дракон",
+  "item.adamantium.poison_dragon_spawn_egg": "Яйцо призыва ядовитого дракона",
+  "subtitles.entity.poison_dragon.ambient": "Ядовитый дракон щебечет",
+  "subtitles.entity.poison_dragon.hurt": "Ядовитый дракон скулит",
+  "subtitles.entity.poison_dragon.death": "Ядовитый дракон хнычет",
+  "subtitles.entity.poison_dragon.growl": "Ядовитый дракон рычит",
+  "subtitles.entity.poison_dragon.roar": "Ядовитый дракон ревёт",
+  "subtitles.entity.poison_dragon.breath": "Ядовитый дракон дышит ядом",
+  "death.attack.adamantiumPoisonFire": "%1$s отравился насмерть"
 }
