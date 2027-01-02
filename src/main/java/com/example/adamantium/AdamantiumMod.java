@@ -231,6 +231,7 @@ public class AdamantiumMod {
         GuideBook.register();
         com.example.adamantium.progression.ProgressionRegistry.register(bus);
         com.example.adamantium.perfect.PerfectRegistry.register(bus);
+        com.example.adamantium.dark.DarkRegistry.register(bus);
         com.example.adamantium.golem.GolemRegistry.register(bus);
         com.example.adamantium.path.SwordPath.register();
         com.example.adamantium.path.SwordStorm.registerSounds(bus);

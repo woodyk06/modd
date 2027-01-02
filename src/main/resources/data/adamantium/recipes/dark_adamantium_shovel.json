@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "  X   ",
+    " X X  ",
+    "  T   ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:dark_ingot"
+    },
+    "T": {
+      "item": "adamantium:adamantium_shovel"
+    }
+  },
+  "result": {
+    "item": "adamantium:dark_adamantium_shovel"
+  },
+  "time": 9600
+}

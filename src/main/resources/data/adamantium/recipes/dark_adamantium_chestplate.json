@@ -1,0 +1,23 @@
+{
+  "type": "adamantium:big",
+  "pattern": [
+    "X    X",
+    " XTXX ",
+    " XXX  ",
+    "      ",
+    "      ",
+    "      "
+  ],
+  "key": {
+    "X": {
+      "item": "adamantium:dark_ingot"
+    },
+    "T": {
+      "item": "adamantium:adamantium_chestplate"
+    }
+  },
+  "result": {
+    "item": "adamantium:dark_adamantium_chestplate"
+  },
+  "time": 9600
+}
