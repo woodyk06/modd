@@ -323,35 +323,40 @@ public class DragonHornScreen extends Screen {
                 (int) (panelW * guiScale),
                 (int) ((treeBottom - treeTop) * guiScale));
         try {
-            // connectors first
+            // Connectors are built from the same rounded screen boxes as the nodes below, so every
+            // line ends exactly on its parent's bottom edge and on the child's top edge.
+            int boxW = boxWidth();
+            int boxH = boxHeight();
+            int color = 0xFF6E5A8A;
             for (Node node : nodes.values()) {
                 Node a = node.parentA;
                 Node b = node.parentB;
                 if (a == null && b == null) {
                     continue;
                 }
-                double childX = node.x + NODE_W * 0.5D;
-                int color = 0xFF6E5A8A;
+                int childTop = sy(node.y);
+                int childX = sx(node.x) + boxW / 2;
                 if (a != null && b != null) {
-                    double ax = a.x + NODE_W * 0.5D;
-                    double bx = b.x + NODE_W * 0.5D;
-                    double parentBottom = Math.max(a.y + NODE_H, b.y + NODE_H);
-                    double midY = (parentBottom + node.y) * 0.5D;
-                    vline(stack, ax, parentBottom, midY, color);
-                    vline(stack, bx, parentBottom, midY, color);
-                    hline(stack, Math.min(ax, bx), Math.max(ax, bx), midY, color);
-                    vline(stack, childX, midY, node.y, color);
+                    int ax = sx(a.x) + boxW / 2;
+                    int bx = sx(b.x) + boxW / 2;
+                    int aBottom = sy(a.y) + boxH;
+                    int bBottom = sy(b.y) + boxH;
+                    int midY = (Math.max(aBottom, bBottom) + childTop) / 2;
+                    vlinePx(stack, ax, midY, aBottom + 1, color);
+                    vlinePx(stack, bx, midY, bBottom + 1, color);
+                    hlinePx(stack, Math.min(ax, bx), Math.max(ax, bx), midY, color);
+                    vlinePx(stack, childX, midY, childTop + 1, color);
                 } else {
                     Node p = a != null ? a : b;
-                    double px = p.x + NODE_W * 0.5D;
-                    double parentBottom = p.y + NODE_H;
-                    if (Math.abs(px - childX) < 1.0D) {
-                        vline(stack, px, parentBottom, node.y, color);
+                    int px = sx(p.x) + boxW / 2;
+                    int parentBottom = sy(p.y) + boxH;
+                    if (Math.abs(px - childX) <= 1) {
+                        vlinePx(stack, px, parentBottom + 1, childTop + 1, color);
                     } else {
-                        double midY = (parentBottom + node.y) * 0.5D;
-                        vline(stack, px, parentBottom, midY, color);
-                        hline(stack, Math.min(px, childX), Math.max(px, childX), midY, color);
-                        vline(stack, childX, midY, node.y, color);
+                        int midY = (parentBottom + childTop) / 2;
+                        vlinePx(stack, px, midY, parentBottom + 1, color);
+                        hlinePx(stack, Math.min(px, childX), Math.max(px, childX), midY, color);
+                        vlinePx(stack, childX, midY, childTop + 1, color);
                     }
                 }
             }
@@ -359,8 +364,8 @@ public class DragonHornScreen extends Screen {
             for (Node node : nodes.values()) {
                 int fx = sx(node.x);
                 int fy = sy(node.y);
-                int fw = Math.max(6, (int) Math.round(NODE_W * zoom));
-                int fh = Math.max(4, (int) Math.round(NODE_H * zoom));
+                int fw = boxW;
+                int fh = boxH;
                 int border = Math.max(1, (int) Math.round(2.0D * zoom));
                 fill(stack, fx, fy, fx + fw, fy + fh, speciesBorder(node.entry.species, node.entry.alive));
                 fill(stack, fx + border, fy + border, fx + fw - border, fy + fh - border,
@@ -396,6 +401,28 @@ public class DragonHornScreen extends Screen {
 
     private static int lineWidth(double zoom) {
         return Math.max(1, (int) Math.round(2.0D * zoom));
+    }
+
+    private int boxWidth() {
+        return Math.max(6, (int) Math.round(NODE_W * zoom));
+    }
+
+    private int boxHeight() {
+        return Math.max(4, (int) Math.round(NODE_H * zoom));
+    }
+
+    private void vlinePx(MatrixStack stack, int x, int y1, int y2, int color) {
+        int ya = Math.min(y1, y2);
+        int yb = Math.max(y1, y2);
+        int t = lineWidth(zoom);
+        fill(stack, x - t / 2, ya, x - t / 2 + t, yb, color);
+    }
+
+    private void hlinePx(MatrixStack stack, int x1, int x2, int y, int color) {
+        int xa = Math.min(x1, x2);
+        int xb = Math.max(x1, x2);
+        int t = lineWidth(zoom);
+        fill(stack, xa, y - t / 2, xb, y - t / 2 + t, color);
     }
 
     private void vline(MatrixStack stack, double canvasX, double y1, double y2, int color) {
@@ -518,11 +545,12 @@ public class DragonHornScreen extends Screen {
     private void fitTree() {
         double canvasW = Math.max(1.0D, maxX - minX);
         double canvasH = Math.max(1.0D, maxY - minY);
-        double availW = Math.max(80.0D, width - 40.0D);
-        double availH = Math.max(50.0D, treeBottom - treeTop);
+        // Fit inside the scissored tree viewport, not the whole window, so no parent is clipped.
+        double availW = Math.max(40.0D, panelW - 24.0D);
+        double availH = Math.max(30.0D, treeBottom - treeTop - 12.0D);
         zoom = clamp(Math.min(availW / canvasW, availH / canvasH), 0.20D, 1.25D);
-        panX = width / 2.0D - (minX + maxX) * 0.5D * zoom;
-        panY = (treeTop + treeBottom) * 0.5D - (minY + maxY) * 0.5D * zoom;
+        panX = left + panelW / 2.0D - (minX + maxX) * 0.5D * zoom;
+        panY = (treeTop + treeBottom) / 2.0D - (minY + maxY) * 0.5D * zoom;
     }
 
     private static int clamp(int value, int min, int max) {
