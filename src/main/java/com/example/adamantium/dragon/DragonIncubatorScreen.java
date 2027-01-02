@@ -42,16 +42,17 @@ public class DragonIncubatorScreen extends ContainerScreen<DragonIncubatorContai
     protected void renderBg(MatrixStack stack, float partialTicks, int mouseX, int mouseY) {
         minecraft.getTextureManager().bind(TEXTURE);
         blit(stack, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-        // Draw the player inventory slot frames from the vanilla container sheet so items sit in proper slots.
+        // Draw slot frames from the vanilla container sheet: player inventory and the single egg slot.
         minecraft.getTextureManager().bind(INVENTORY);
         blit(stack, leftPos + 7, topPos + 83, 7, 83, 162, 54);
         blit(stack, leftPos + 7, topPos + 141, 7, 141, 162, 18);
+        blit(stack, leftPos + 79, topPos + 25, 7, 83, 18, 18);
         int progress = menu.getProgress();
         int total = menu.getTotal();
-        fill(stack, leftPos + 58, topPos + 50, leftPos + 112, topPos + 57, 0xFF373737);
+        fill(stack, leftPos + 58, topPos + 47, leftPos + 112, topPos + 57, 0xFF373737);
         if (progress > 0) {
             int width = Math.min(52, 52 * progress / total);
-            fill(stack, leftPos + 59, topPos + 51, leftPos + 59 + width, topPos + 56,
+            fill(stack, leftPos + 59, topPos + 48, leftPos + 59 + width, topPos + 56,
                     progress >= total ? 0xFF7CFC00 : 0xFFB76BFF);
         }
     }
@@ -62,6 +63,6 @@ public class DragonIncubatorScreen extends ContainerScreen<DragonIncubatorContai
         int progress = menu.getProgress();
         int total = menu.getTotal();
         String percent = Math.min(100, 100 * progress / total) + "%";
-        font.draw(stack, percent, 116, 50, 0x404040);
+        drawCenteredString(stack, font, percent, 85, 48, 0xFFFFFF);
     }
 }
